@@ -122,3 +122,13 @@ end; $$;
 insert into public.certificate_templates(title,completion_required,min_quiz_score,active)
 select 'قالب مِداد الافتراضي',true,70,true
 where not exists(select 1 from public.certificate_templates);
+
+-- Enrollment is self-service only for published courses; progress requires enrollment.
+drop policy if exists "student submits own attempts" on public.quiz_attempts;
+revoke insert on public.quiz_attempts from authenticated;
+drop policy if exists "student manages own progress" on public.lesson_progress;
+create policy "enrolled student records own progress" on public.lesson_progress for all
+using(student_id=auth.uid() and exists(select 1 from public.lessons l join public.course_modules m on m.id=l.module_id join public.enrollments e on e.course_id=m.course_id where l.id=lesson_id and e.student_id=auth.uid() and e.status in ('active','completed')) or public.is_admin())
+with check(student_id=auth.uid() and exists(select 1 from public.lessons l join public.course_modules m on m.id=l.module_id join public.enrollments e on e.course_id=m.course_id where l.id=lesson_id and e.student_id=auth.uid() and e.status in ('active','completed')) or public.is_admin());
+create policy "student enrolls in published courses" on public.enrollments for insert
+with check(student_id=auth.uid() and status='active' and exists(select 1 from public.courses c where c.id=course_id and c.published));
