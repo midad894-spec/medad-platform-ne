@@ -118,3 +118,7 @@ begin
  update public.enrollments set status='completed' where student_id=v_student and course_id=p_course_id;
  return v_certificate;
 end; $$;
+
+insert into public.certificate_templates(title,completion_required,min_quiz_score,active)
+select 'قالب مِداد الافتراضي',true,70,true
+where not exists(select 1 from public.certificate_templates);
