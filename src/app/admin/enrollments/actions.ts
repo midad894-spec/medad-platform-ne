@@ -1,0 +1,5 @@
+"use server";
+import {revalidatePath} from "next/cache";import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";
+async function admin(){const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");const {data:p}=await db.from("profiles").select("role").eq("id",user.id).single();if(p?.role!=="admin")redirect("/dashboard");return db;}
+export async function addEnrollment(form:FormData){const db=await admin();const student_id=String(form.get("student_id")||"");const course_id=String(form.get("course_id")||"");if(!student_id||!course_id)throw new Error("اختر الطالب والدورة");const {error}=await db.from("enrollments").upsert({student_id,course_id,status:"active"},{onConflict:"student_id,course_id"});if(error)throw new Error(error.message);revalidatePath("/admin/enrollments");revalidatePath("/dashboard");}
+export async function changeEnrollmentStatus(id:string,status:"active"|"completed"|"suspended"){const db=await admin();const {error}=await db.from("enrollments").update({status}).eq("id",id);if(error)throw new Error(error.message);revalidatePath("/admin/enrollments");}
