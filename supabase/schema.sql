@@ -35,3 +35,27 @@ language sql stable security definer set search_path=public as $$
  where c.verification_token=p_token limit 1;
 $$;
 grant execute on function public.verify_certificate(uuid) to anon,authenticated;
+
+-- Quiz answer protection: never expose correct_option to student clients.
+revoke all on public.quiz_questions from anon,authenticated;
+create or replace function public.get_quiz_questions(p_quiz_id uuid)
+returns table(question_id uuid,question text,options jsonb,sort_order int)
+language sql stable security definer set search_path=public as $$
+ select qq.id,qq.question,qq.options,qq.sort_order from public.quiz_questions qq join public.quizzes q on q.id=qq.quiz_id
+ where q.id=p_quiz_id and q.published and (public.is_admin() or exists(select 1 from public.enrollments e where e.course_id=q.course_id and e.student_id=auth.uid() and e.status='active')) order by qq.sort_order;
+$$;
+grant execute on function public.get_quiz_questions(uuid) to authenticated;
+create or replace function public.submit_quiz_attempt(p_quiz_id uuid,p_answers jsonb)
+returns table(attempt_id uuid,score numeric,passed boolean)
+language plpgsql security definer set search_path=public as $$
+declare v_total int; v_correct int; v_pass int; v_score numeric; v_id uuid;
+begin
+ if auth.uid() is null then raise exception 'authentication required'; end if;
+ if not exists(select 1 from public.quizzes q join public.enrollments e on e.course_id=q.course_id where q.id=p_quiz_id and q.published and e.student_id=auth.uid() and e.status='active') then raise exception 'not enrolled or quiz unavailable'; end if;
+ select count(*),count(*) filter(where (p_answers->>qq.id::text)::int=qq.correct_option),q.pass_percentage into v_total,v_correct,v_pass from public.quiz_questions qq join public.quizzes q on q.id=qq.quiz_id where q.id=p_quiz_id group by q.pass_percentage;
+ if coalesce(v_total,0)=0 then raise exception 'quiz has no questions'; end if;
+ v_score=round(v_correct::numeric*100/v_total,2);
+ insert into public.quiz_attempts(quiz_id,student_id,score,passed,answers) values(p_quiz_id,auth.uid(),v_score,v_score>=v_pass,p_answers) returning id into v_id;
+ return query select v_id,v_score,v_score>=v_pass;
+end; $$;
+grant execute on function public.submit_quiz_attempt(uuid,jsonb) to authenticated;
