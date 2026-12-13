@@ -88,3 +88,12 @@ grant execute on function public.issue_certificate_if_eligible(uuid) to authenti
 drop policy if exists "questions visible with published quiz" on public.quiz_questions;
 create policy "only admins read question keys" on public.quiz_questions for select using(public.is_admin());
 grant select,insert,update,delete on public.quiz_questions to authenticated;
+
+create or replace function public.get_my_course_progress()
+returns table(course_id uuid,total_lessons bigint,completed_lessons bigint,progress_percent int)
+language sql stable security definer set search_path=public as $$
+ select e.course_id,count(l.id),count(lp.id),case when count(l.id)=0 then 0 else round(count(lp.id)::numeric*100/count(l.id))::int end
+ from public.enrollments e left join public.course_modules m on m.course_id=e.course_id left join public.lessons l on l.module_id=m.id left join public.lesson_progress lp on lp.lesson_id=l.id and lp.student_id=e.student_id
+ where e.student_id=auth.uid() group by e.course_id;
+$$;
+grant execute on function public.get_my_course_progress() to authenticated;
