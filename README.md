@@ -19,7 +19,8 @@
 1. أنشئ مشروعًا في Supabase.
 2. انسخ `.env.example` إلى `.env.local` وأدخل `NEXT_PUBLIC_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 3. نفّذ `supabase/schema.sql` مرة واحدة في Supabase SQL Editor.
-4. من إعدادات Supabase Auth اضبط Site URL على عنوان موقعك، وأضف مسارات العودة `/auth/callback` و`/reset-password` إلى Redirect URLs.\n5. أنشئ حسابك من صفحة التسجيل، ثم امنحه صلاحية المدير من SQL Editor بتشغيل:
+4. من إعدادات Supabase Auth اضبط Site URL على عنوان موقعك، وأضف مسارات العودة `/auth/callback` و`/reset-password` إلى Redirect URLs.
+5. أنشئ حسابك من صفحة التسجيل، ثم امنحه صلاحية المدير من SQL Editor بتشغيل:
    `update public.profiles set role='admin' where id=(select id from auth.users where email='YOUR_EMAIL');`
 6. شغّل `npm install` ثم `npm run dev`.
 
@@ -27,4 +28,6 @@
 اربط المستودع بمشروع Vercel وأضف متغيري Supabase السابقين و`NEXT_PUBLIC_SITE_URL`. للنشر الآلي من GitHub Actions أضف أسرار المستودع `VERCEL_TOKEN` و`VERCEL_ORG_ID` و`VERCEL_PROJECT_ID`، ثم أضف متغير المستودع `ENABLE_VERCEL_DEPLOY=true`.
 
 ## تنبيه الحالة
-الكود والبناء الأساسي موجودان في المستودع، لكن قاعدة Supabase لم تُنشأ أو تُربط من هذه الجلسة، ولم يُنشر الموقع على Vercel لعدم توفر صلاحيات حسابي Supabase وVercel. يلزم تنفيذ إعدادات الربط أعلاه قبل تشغيل المنصة على الإنترنت. الشهادة مصممة للطباعة والحفظ بصيغة PDF من المتصفح، وليس توليد PDF خادمي مباشر حتى الآن.\n\nملاحظة خصوصية: المستودع الحالي عام بحسب إعداد GitHub؛ حوّله إلى Private من Settings → General → Change repository visibility إذا كانت الشيفرة غير مخصصة للنشر العام.\n
+الكود والبناء الأساسي موجودان في المستودع، لكن قاعدة Supabase لم تُنشأ أو تُربط من هذه الجلسة، ولم يُنشر الموقع على Vercel لعدم توفر صلاحيات حسابي Supabase وVercel. يلزم تنفيذ إعدادات الربط أعلاه قبل تشغيل المنصة على الإنترنت. الشهادة مصممة للطباعة والحفظ بصيغة PDF من المتصفح، وليس توليد PDF خادمي مباشر حتى الآن.
+
+ملاحظة خصوصية: المستودع الحالي عام بحسب إعداد GitHub؛ حوّله إلى Private من Settings → General → Change repository visibility إذا كانت الشيفرة غير مخصصة للنشر العام.
