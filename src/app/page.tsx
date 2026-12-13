@@ -1,4 +1,90 @@
 import Link from "next/link";
-import {BookOpen,GraduationCap, Award, Compass, ArrowLeft, Sparkles, ShieldCheck} from "lucide-react";
-const features=[{icon:BookOpen,title:"دورات علمية",desc:"مسارات تعليمية مرتبة، ودروس ومواد علمية في مكان واحد."},{icon:GraduationCap,title:"تعلّم بتقدّم واضح",desc:"تابع إنجازك، وأكمل دروسك واختباراتك خطوةً خطوة."},{icon:Award,title:"شهادات موثّقة",desc:"شهادات يدوية وآلية، مع صفحة تحقق مستقلة لكل إصدار."}];
-export default function Home(){return <main className="min-h-screen"><header className="container flex h-20 items-center justify-between"><Link href="/" className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-medad-green text-medad-gold"><BookOpen size={23}/></span><span><b className="block text-xl">مِداد</b><small className="text-xs text-stone-500">يسري بنور اليقين</small></span></Link><nav className="hidden items-center gap-8 text-sm md:flex"><a href="#about">عن المنصة</a><a href="#courses">الدورات</a><a href="#features">المزايا</a></nav><Link href="/login" className="rounded-full border border-medad-green px-5 py-2.5 text-sm font-bold hover:bg-medad-green hover:text-white">دخول الطلاب</Link></header><section className="hero-pattern relative overflow-hidden py-24 text-white md:py-32"><div className="container relative"><div className="max-w-2xl"><span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm text-medad-gold"><Sparkles size={15}/> بيئة علمية تجمع التعلّم والعمل</span><h1 className="text-4xl font-bold leading-[1.5] md:text-6xl">خطوةٌ في طريق العلم،<br/><span className="text-medad-gold">وأثرٌ يبقى.</span></h1><p className="mt-6 max-w-xl text-lg leading-9 text-white/75">مِداد منصة تعليمية تُعينك على طلب العلم في مسارات واضحة، ومتابعة إنجازك، والاحتفاء بثمرة تعلّمك.</p><div className="mt-9 flex flex-wrap gap-3"><Link href="/courses" className="flex items-center gap-3 rounded-full bg-medad-gold px-7 py-3.5 font-bold text-medad-deep">استكشف الدورات <ArrowLeft size={18}/></Link><Link href="/login" className="rounded-full border border-white/30 px-7 py-3.5 font-bold">مساحة الطالب</Link></div></div><div className="mt-16 grid max-w-xl grid-cols-3 gap-3"><div className="rounded-2xl border border-white/15 bg-white/10 p-4"><BookOpen className="mb-3 text-medad-gold"/><b>علم نافع</b></div><div className="rounded-2xl border border-white/15 bg-white/10 p-4"><Compass className="mb-3 text-medad-gold"/><b>مسار واضح</b></div><div className="rounded-2xl border border-white/15 bg-white/10 p-4"><ShieldCheck className="mb-3 text-medad-gold"/><b>توثيق موثوق</b></div></div></div></section><section id="about" className="container py-20 text-center"><p className="mb-3 text-sm font-bold text-amber-700">مرحبًا بك في مِداد</p><h2 className="text-3xl font-bold">رحلة تعلّم أكثر تنظيمًا ووضوحًا</h2><p className="mx-auto mt-5 max-w-2xl leading-8 text-stone-600">مساحة تجمع الدورات ومحتواها، وتضع بين يدي الطالب أدوات لمتابعة الدروس والاختبارات والإنجازات، ضمن تجربة عربية ميسّرة.</p></section><section id="features" className="container grid gap-5 pb-20 md:grid-cols-3">{features.map((f,i)=><article key={f.title} className="glass rounded-3xl p-7"><span className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-medad-cream text-medad-green"><f.icon size={24}/></span><h3 className="text-xl font-bold">{f.title}</h3><p className="mt-3 leading-7 text-stone-600">{f.desc}</p></article>)}</section><section id="courses" className="container pb-20"><div className="glass flex flex-col items-start justify-between gap-5 rounded-3xl p-8 md:flex-row md:items-center"><div><h2 className="text-2xl font-bold">ابدأ رحلتك العلمية</h2><p className="mt-2 text-stone-600">تصفّح الدورات المتاحة وتعرّف إلى مساراتها التعليمية.</p></div><Link href="/courses" className="flex items-center gap-2 rounded-full bg-medad-green px-6 py-3 font-bold text-white">عرض الدورات <ArrowLeft size={17}/></Link></div></section><footer className="border-t border-stone-200 py-8 text-center text-sm text-stone-500">مِداد © {new Date().getFullYear()} — يسري بنور اليقين</footer></main>}
+import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video } from "lucide-react";
+
+const pillars = [
+  { icon: BookOpen, title: "مسارات علمية مرتبة", text: "دورات وسلاسل ومقررات تُعرض في بنية واضحة، حتى يعرف الطالب من أين يبدأ وإلى أين يمضي." },
+  { icon: Video, title: "محتوى في موضعه", text: "الدروس وموادها وروابطها واختباراتها ضمن صفحة الدورة، بدل تشتت الطالب بين صفحات متفرقة." },
+  { icon: CheckCircle2, title: "متابعة الإنجاز", text: "مساحة شخصية تجمع الدورات الملتحق بها، ونسبة التقدم، وما أتمّه الطالب وما بقي له." },
+  { icon: Award, title: "شهادات قابلة للتحقق", text: "إصدارات يدوية وآلية، بأرقام مستقلة ورمز تحقق وصفحة مخصصة لكل شهادة." },
+  { icon: Users, title: "إدارة تعليمية", text: "تنظيم الطلاب والتسجيلات والمحتوى من لوحة إدارة محمية بالصلاحيات." },
+  { icon: LibraryBig, title: "مكتبة ومواد إثرائية", text: "مساحة قابلة للتوسع لتجميع الكتب والملفات والمواد المرتبطة بالبرامج." },
+];
+
+const stages = [
+  { n: "01", title: "تعرّف إلى المسار", text: "استكشف البرامج والدورات، واقرأ وصف كل مسار ومحتواه." },
+  { n: "02", title: "التحق وابدأ", text: "سجّل دخولك، والتحق بالدورة المتاحة، وابدأ دروسك بالترتيب." },
+  { n: "03", title: "تابع تقدّمك", text: "أكمل الدروس والاختبارات، وارجع إلى مساحة الطالب لمراجعة إنجازك." },
+  { n: "04", title: "وثّق ثمرة التعلّم", text: "اعرض شهادتك الصادرة وشارك رابط التحقق الخاص بها." },
+];
+
+export default function Home() {
+  return (
+    <main className="min-h-screen overflow-hidden">
+      <header className="site-header">
+        <div className="container flex h-[82px] items-center justify-between gap-4">
+          <Link href="/" className="brand-lockup">
+            <span className="brand-mark"><BookOpen size={25} strokeWidth={1.8} /></span>
+            <span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span>
+          </Link>
+          <nav className="hidden items-center gap-8 text-sm font-semibold text-[#385647] md:flex">
+            <a href="#about">عن مِداد</a><a href="#features">ماذا تجد هنا؟</a><a href="#journey">رحلتك التعليمية</a>
+            <Link href="/courses">الدورات</Link>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link href="/login" className="header-login">دخول الطلاب</Link>
+            <Link href="/register" className="header-register hidden sm:inline-flex">إنشاء حساب</Link>
+          </div>
+        </div>
+      </header>
+
+      <section className="medad-hero">
+        <div className="hero-ornament hero-ornament-one" /><div className="hero-ornament hero-ornament-two" />
+        <div className="container relative z-10 grid items-center gap-12 py-20 md:grid-cols-[1.12fr_.88fr] md:py-28">
+          <div className="max-w-2xl">
+            <div className="hero-kicker"><Sparkles size={15}/> مَسَاحَةٌ لِلْعِلْمِ وَالْبِنَاءِ وَالْأَثَر</div>
+            <h1>لِلْعِلْمِ خُطًى،<br/><span>وَلِلْأَثَرِ امْتِدَاد.</span></h1>
+            <p className="hero-lead">مِداد بيئة تعليمية تجمع البرامج والدورات ومحتواها، وتعين الطالب على متابعة رحلته العلمية، وتمنح العمل التعليمي مساحةً أوضح للتنظيم والإدارة.</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href="/courses" className="hero-primary">تصفّح الدورات <ArrowLeft size={18}/></Link>
+              <Link href="/register" className="hero-secondary">ابدأ رحلتك <ArrowUpLeft size={17}/></Link>
+            </div>
+            <div className="hero-trust"><span><CheckCircle2 size={16}/> تجربة عربية من اليمين إلى اليسار</span><span><LockKeyhole size={16}/> حساب ومساحة خاصة بالطالب</span></div>
+          </div>
+          <div className="hero-showcase" aria-label="مكونات الرحلة التعليمية">
+            <div className="showcase-top"><span className="showcase-dot"/><span className="showcase-dot"/><span className="showcase-dot"/><small>رِحْلَتُكَ فِي مِداد</small></div>
+            <div className="showcase-heading"><span>مسار التعلّم</span><b>خطوة بعد خطوة</b></div>
+            <div className="showcase-course"><span className="showcase-icon"><BookMarked size={22}/></span><div><b>الدورات والمسارات</b><small>محتوى مرتب ووحدات واضحة</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><ListChecks size={22}/></span><div><b>الدروس والاختبارات</b><small>تعلّم، طبّق، وتابع إنجازك</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><Award size={22}/></span><div><b>الشهادات والإنجازات</b><small>إصدارات موثّقة قابلة للتحقق</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-foot"><span className="showcase-seal"><GraduationCap size={22}/></span><div><b>العلمُ بناءٌ متدرّج</b><small>ومع كل خطوة يزداد الأثر</small></div></div>
+          </div>
+        </div>
+        <div className="hero-bottom-line"/>
+      </section>
+
+      <section id="about" className="container intro-section">
+        <div className="section-eyebrow">مِنْ هُنَا تَبْدَأُ الرِّحْلَة</div>
+        <h2>منصةٌ تجمع أطرافَ الرحلة العلمية</h2>
+        <p>ليست الغاية أن تجد درسًا فحسب؛ بل أن تجد مسارًا مفهومًا، ومادةً منظمة، ومتابعةً تحفظ لك موضعك، وإدارةً تعين القائمين على البرامج على أداء رسالتهم.</p>
+      </section>
+
+      <section id="features" className="features-section">
+        <div className="container">
+          <div className="section-heading-row"><div><div className="section-eyebrow">مَاذَا تَجِدُ فِي مِداد؟</div><h2>كلُّ خطوةٍ في موضعها</h2></div><p>بنية تعليمية وإدارية تنمو مع البرامج، وتضع وضوح التجربة وسهولة الوصول في المقدمة.</p></div>
+          <div className="feature-grid">{pillars.map((item, i) => { const Icon = item.icon; return <article className="feature-card" key={item.title}><div className="feature-card-top"><span className="feature-icon"><Icon size={22}/></span><span className="feature-number">0{i+1}</span></div><h3>{item.title}</h3><p>{item.text}</p></article>; })}</div>
+        </div>
+      </section>
+
+      <section id="journey" className="container journey-section">
+        <div className="section-eyebrow">خُطُوَاتٌ وَاضِحَة</div><h2>كيف تسير رحلتك؟</h2>
+        <div className="journey-grid">{stages.map((stage) => <article className="journey-step" key={stage.n}><span>{stage.n}</span><h3>{stage.title}</h3><p>{stage.text}</p></article>)}</div>
+      </section>
+
+      <section className="container final-cta">
+        <div className="cta-pattern"/><div className="relative z-10"><span className="section-eyebrow text-[#e9cf91]">مِداد | يَسْرِي بِنُورِ الْيَقِين</span><h2>اجعل لطلب العلم مسارًا،<br/>وللعمل الصالح أثرًا.</h2><p>ابدأ بالتعرّف إلى الدورات المتاحة، أو ادخل إلى مساحتك لمتابعة ما بدأت.</p><div className="mt-7 flex flex-wrap gap-3"><Link href="/courses" className="cta-button">استكشف الدورات <ArrowLeft size={18}/></Link><Link href="/login" className="cta-link">دخول مساحة الطالب</Link></div></div>
+      </section>
+
+      <footer className="site-footer"><div className="container flex flex-col items-center justify-between gap-4 py-8 text-center sm:flex-row sm:text-right"><Link href="/" className="brand-lockup footer-brand"><span className="brand-mark"><BookOpen size={21}/></span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link><p>مِداد © {new Date().getFullYear()} — منصةٌ للعلم والبناء والأثر</p><div className="flex gap-5 text-sm"><Link href="/courses">الدورات</Link><Link href="/login">تسجيل الدخول</Link><Link href="/register">إنشاء حساب</Link></div></div></footer>
+    </main>
+  );
+}
