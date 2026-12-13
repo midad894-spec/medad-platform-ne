@@ -59,3 +59,27 @@ begin
  return query select v_id,v_score,v_score>=v_pass;
 end; $$;
 grant execute on function public.submit_quiz_attempt(uuid,jsonb) to authenticated;
+
+-- Automatic certificates: award only after every lesson is complete and each published quiz is passed.
+create unique index if not exists one_auto_certificate_per_student_course on public.certificates(student_id,course_id) where issue_type='automatic';
+create or replace function public.issue_certificate_if_eligible(p_course_id uuid)
+returns uuid language plpgsql security definer set search_path=public as $$
+declare v_student uuid:=auth.uid(); v_total int; v_done int; v_quizzes int; v_passed int; v_certificate uuid; v_template uuid;
+begin
+ if v_student is null then raise exception 'authentication required'; end if;
+ if not exists(select 1 from public.enrollments where student_id=v_student and course_id=p_course_id and status='active') then raise exception 'active enrollment required'; end if;
+ select count(*) into v_total from public.lessons l join public.course_modules m on m.id=l.module_id where m.course_id=p_course_id;
+ select count(*) into v_done from public.lesson_progress lp join public.lessons l on l.id=lp.lesson_id join public.course_modules m on m.id=l.module_id where m.course_id=p_course_id and lp.student_id=v_student;
+ if v_total=0 or v_done<v_total then return null; end if;
+ select count(*) into v_quizzes from public.quizzes where course_id=p_course_id and published;
+ select count(*) into v_passed from public.quizzes q where q.course_id=p_course_id and q.published and exists(select 1 from public.quiz_attempts a where a.quiz_id=q.id and a.student_id=v_student and a.passed);
+ if v_passed<v_quizzes then return null; end if;
+ select id into v_template from public.certificate_templates where active order by created_at desc limit 1;
+ insert into public.certificates(student_id,course_id,template_id,issue_type,metadata)
+ values(v_student,p_course_id,v_template,'automatic',jsonb_build_object('source','course_completion'))
+ on conflict (student_id,course_id) where issue_type='automatic' do nothing returning id into v_certificate;
+ if v_certificate is null then select id into v_certificate from public.certificates where student_id=v_student and course_id=p_course_id and issue_type='automatic' limit 1; end if;
+ update public.enrollments set status='completed' where student_id=v_student and course_id=p_course_id;
+ return v_certificate;
+end; $$;
+grant execute on function public.issue_certificate_if_eligible(uuid) to authenticated;
