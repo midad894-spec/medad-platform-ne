@@ -83,3 +83,8 @@ begin
  return v_certificate;
 end; $$;
 grant execute on function public.issue_certificate_if_eligible(uuid) to authenticated;
+
+-- Keep answer keys private while allowing administrators to author questions.
+drop policy if exists "questions visible with published quiz" on public.quiz_questions;
+create policy "only admins read question keys" on public.quiz_questions for select using(public.is_admin());
+grant select,insert,update,delete on public.quiz_questions to authenticated;
