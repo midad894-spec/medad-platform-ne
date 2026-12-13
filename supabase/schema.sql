@@ -132,3 +132,5 @@ using(student_id=auth.uid() and exists(select 1 from public.lessons l join publi
 with check(student_id=auth.uid() and exists(select 1 from public.lessons l join public.course_modules m on m.id=l.module_id join public.enrollments e on e.course_id=m.course_id where l.id=lesson_id and e.student_id=auth.uid() and e.status in ('active','completed')) or public.is_admin());
 create policy "student enrolls in published courses" on public.enrollments for insert
 with check(student_id=auth.uid() and status='active' and exists(select 1 from public.courses c where c.id=course_id and c.published));
+
+alter table public.lessons add column if not exists resource_url text;
