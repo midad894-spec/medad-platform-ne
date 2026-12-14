@@ -227,3 +227,7 @@ select p.user_id,coalesce(pr.full_name,'عضو مِداد') as full_name,
 from public.points_ledger p join public.profiles pr on pr.id=p.user_id
 group by p.user_id,pr.full_name;
 grant select on public.admin_points_leaderboard to authenticated;
+
+-- Optional committee-specific calendar entries.
+alter table public.events add column if not exists committee_id uuid references public.committees(id) on delete set null;
+create index if not exists events_committee_starts_idx on public.events(committee_id,starts_at);
