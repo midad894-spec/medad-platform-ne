@@ -1,15 +1,7 @@
 "use server";
 import {revalidatePath} from "next/cache";
-import {redirect} from "next/navigation";
-import {createClient} from "@/lib/supabase/server";
-async function requireAdmin(){
- const db=await createClient();
- const {data:{user}}=await db.auth.getUser();
- if(!user)redirect("/login");
- const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).single();
- if(profile?.role!=="admin")redirect("/dashboard");
- return {db,user};
-}
+import {requireStaffPermission} from "@/lib/admin-access";
+async function requireAdmin(){return requireStaffPermission("manage_notifications");}
 export async function createNotification(form:FormData){
  const {db,user}=await requireAdmin();
  const title=String(form.get("title")||"").trim();
