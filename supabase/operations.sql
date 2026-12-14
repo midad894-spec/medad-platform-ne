@@ -73,3 +73,15 @@ create index if not exists tasks_assigned_idx on public.tasks(assigned_to,status
 create index if not exists events_starts_idx on public.events(starts_at);
 create index if not exists points_ledger_user_idx on public.points_ledger(user_id,created_at desc);
 create index if not exists library_resources_published_idx on public.library_resources(is_published,created_at desc);
+
+-- Allow an authenticated assignee to complete only their own task.
+create or replace function public.complete_my_task(p_task_id uuid)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+ if auth.uid() is null then raise exception 'authentication required'; end if;
+ update public.tasks set status='done',updated_at=now()
+ where id=p_task_id and assigned_to=auth.uid() and status in ('open','in_progress');
+ if not found then raise exception 'task unavailable or already completed'; end if;
+end; $$;
+revoke all on function public.complete_my_task(uuid) from public;
+grant execute on function public.complete_my_task(uuid) to authenticated;
