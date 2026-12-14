@@ -1,15 +1,10 @@
 import Link from "next/link";
-import {redirect} from "next/navigation";
-import {createClient} from "@/lib/supabase/server";
+import {requireStaffPermission} from "@/lib/admin-access";
 import AdminFrame from "@/components/admin-frame";
 import {Download,Users,GraduationCap,Award,BookOpen,FileSpreadsheet} from "lucide-react";
 
 export default async function AdminReports(){
- const db=await createClient();
- const {data:{user}}=await db.auth.getUser();
- if(!user)redirect("/login");
- const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).single();
- if(profile?.role!=="admin")redirect("/dashboard");
+ const {db}=await requireStaffPermission("view_reports");
  const [{count:students},{count:enrollments},{count:certificates},{count:courses}]=await Promise.all([
   db.from("profiles").select("id",{count:"exact",head:true}).eq("role","member"),
   db.from("enrollments").select("id",{count:"exact",head:true}),
