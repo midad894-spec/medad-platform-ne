@@ -219,3 +219,11 @@ begin
 end; $$;
 revoke all on function public.update_challenge_progress(uuid,integer) from public;
 grant execute on function public.update_challenge_progress(uuid,integer) to authenticated;
+
+-- Admin-only leaderboard; the view runs with caller RLS so only admins see all members.
+create or replace view public.admin_points_leaderboard with (security_invoker=true) as
+select p.user_id,coalesce(pr.full_name,'عضو مِداد') as full_name,
+       sum(p.points)::bigint as total_points,count(*)::bigint as awards_count
+from public.points_ledger p join public.profiles pr on pr.id=p.user_id
+group by p.user_id,pr.full_name;
+grant select on public.admin_points_leaderboard to authenticated;
