@@ -28,7 +28,7 @@ export default function Home() {
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-semibold text-[#385647] md:flex">
             <a href="#about">عن مِداد</a><a href="#features">ماذا تجد هنا؟</a><a href="#journey">رحلتك التعليمية</a>
-            <Link href="/courses">الدورات</Link><Link href="/initiatives">المبادرات</Link><Link href="/announcements">الإعلانات</Link>
+            <Link href="/courses">الدورات</Link><Link href="/initiatives">المبادرات</Link><Link href="/announcements">الإعلانات</Link><Link href="/calendar">التقويم</Link><Link href="/library">المكتبة</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Link href="/login" className="header-login">دخول الطلاب</Link>
