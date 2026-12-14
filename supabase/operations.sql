@@ -269,3 +269,92 @@ grant select,insert,update,delete on public.notifications to authenticated;
 grant select,insert,update on public.notification_reads to authenticated;
 create index if not exists notifications_audience_created_idx on public.notifications(is_published,recipient_id,created_at desc);
 create index if not exists notification_reads_user_read_idx on public.notification_reads(user_id,read_at desc);
+
+
+-- Granular staff permissions. Members retain role='member'; these grants never confer root admin.
+grant select on public.profiles to authenticated;
+create table if not exists public.staff_permissions (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ permission_key text not null check(permission_key in (
+  'manage_students','manage_enrollments','manage_certificates','manage_operations',
+  'manage_initiatives','manage_announcements','manage_notifications','manage_support','view_reports'
+ )),
+ granted_by uuid references public.profiles(id) on delete set null,
+ created_at timestamptz not null default now(),
+ unique(user_id,permission_key)
+);
+create index if not exists staff_permissions_user_idx on public.staff_permissions(user_id);
+create index if not exists staff_permissions_granted_by_idx on public.staff_permissions(granted_by);
+alter table public.staff_permissions enable row level security;
+grant select,insert,update,delete on public.staff_permissions to authenticated;
+drop policy if exists "staff permissions own or admin read" on public.staff_permissions;
+create policy "staff permissions own or admin read" on public.staff_permissions
+ for select to authenticated using(user_id=(select auth.uid()) or (select public.is_admin()));
+drop policy if exists "staff permissions admin insert" on public.staff_permissions;
+create policy "staff permissions admin insert" on public.staff_permissions
+ for insert to authenticated with check((select public.is_admin()) and (select role from public.profiles where id=user_id)='member');
+drop policy if exists "staff permissions admin update" on public.staff_permissions;
+create policy "staff permissions admin update" on public.staff_permissions
+ for update to authenticated using((select public.is_admin()))
+ with check((select public.is_admin()) and (select role from public.profiles where id=user_id)='member');
+drop policy if exists "staff permissions admin delete" on public.staff_permissions;
+create policy "staff permissions admin delete" on public.staff_permissions
+ for delete to authenticated using((select public.is_admin()));
+
+create table if not exists public.staff_permission_audit (
+ id bigint generated always as identity primary key,
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ permission_key text not null,
+ action text not null check(action in ('granted','revoked')),
+ changed_by uuid references public.profiles(id) on delete set null,
+ changed_at timestamptz not null default now()
+);
+create index if not exists staff_permission_audit_user_idx on public.staff_permission_audit(user_id,changed_at desc);
+create index if not exists staff_permission_audit_changed_by_idx on public.staff_permission_audit(changed_by);
+alter table public.staff_permission_audit enable row level security;
+grant select,insert on public.staff_permission_audit to authenticated;
+drop policy if exists "staff permission audit admin read" on public.staff_permission_audit;
+create policy "staff permission audit admin read" on public.staff_permission_audit
+ for select to authenticated using((select public.is_admin()));
+drop policy if exists "staff permission audit admin insert" on public.staff_permission_audit;
+create policy "staff permission audit admin insert" on public.staff_permission_audit
+ for insert to authenticated with check((select public.is_admin()));
+
+create or replace function public.log_staff_permission_change()
+returns trigger language plpgsql security invoker set search_path=public as $$
+begin
+ if tg_op='INSERT' then
+  insert into public.staff_permission_audit(user_id,permission_key,action,changed_by)
+  values(new.user_id,new.permission_key,'granted',new.granted_by);
+  return new;
+ elsif tg_op='DELETE' then
+  insert into public.staff_permission_audit(user_id,permission_key,action,changed_by)
+  values(old.user_id,old.permission_key,'revoked',auth.uid());
+  return old;
+ end if;
+ return null;
+end;
+$$;
+drop trigger if exists staff_permission_audit_trigger on public.staff_permissions;
+create trigger staff_permission_audit_trigger after insert or delete on public.staff_permissions
+ for each row execute function public.log_staff_permission_change();
+
+create or replace function public.set_staff_permissions(target_user uuid,permission_keys text[])
+returns void language plpgsql security invoker set search_path=public as $$
+begin
+ if not public.is_admin() then raise exception 'not authorized' using errcode='42501'; end if;
+ if target_user=auth.uid() or not exists(select 1 from public.profiles where id=target_user and role='member') then
+  raise exception 'target must be another member account' using errcode='22023';
+ end if;
+ if exists(select 1 from unnest(coalesce(permission_keys,array[]::text[])) as p where p not in (
+  'manage_students','manage_enrollments','manage_certificates','manage_operations',
+  'manage_initiatives','manage_announcements','manage_notifications','manage_support','view_reports'
+ )) then raise exception 'invalid permission key' using errcode='22023'; end if;
+ delete from public.staff_permissions where user_id=target_user;
+ insert into public.staff_permissions(user_id,permission_key,granted_by)
+ select target_user,p,auth.uid() from (select distinct unnest(coalesce(permission_keys,array[]::text[])) as p) selected;
+end;
+$$;
+revoke all on function public.set_staff_permissions(uuid,text[]) from public,anon;
+grant execute on function public.set_staff_permissions(uuid,text[]) to authenticated;
