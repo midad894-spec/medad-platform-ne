@@ -128,3 +128,28 @@ grant select,insert,update,delete on public.faqs to authenticated;
 grant select on public.faqs to anon;
 grant insert on public.contact_messages to anon,authenticated;
 grant select,update on public.contact_messages to authenticated;
+
+-- Multiple external learning sources per lesson.
+create table if not exists public.lesson_resources (
+ id uuid primary key default gen_random_uuid(),
+ lesson_id uuid not null references public.lessons(id) on delete cascade,
+ title text not null,
+ provider text not null default 'website' check(provider in ('youtube','telegram','soundcloud','website','file')),
+ url text not null,
+ sort_order integer not null default 0,
+ created_at timestamptz not null default now()
+);
+alter table public.lesson_resources enable row level security;
+drop policy if exists "admin manages lesson resources" on public.lesson_resources;
+create policy "admin manages lesson resources" on public.lesson_resources for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "students read accessible lesson resources" on public.lesson_resources;
+create policy "students read accessible lesson resources" on public.lesson_resources for select to authenticated using(
+ public.is_admin() or exists (
+  select 1 from public.lessons l
+  where l.id=lesson_resources.lesson_id and (
+   l.is_preview or exists(select 1 from public.enrollments e where e.course_id=l.course_id and e.user_id=(select auth.uid()) and e.status in ('active','completed'))
+  )
+ )
+);
+grant select,insert,update,delete on public.lesson_resources to authenticated;
+create index if not exists lesson_resources_order_idx on public.lesson_resources(lesson_id,sort_order);
