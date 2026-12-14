@@ -153,3 +153,69 @@ create policy "students read accessible lesson resources" on public.lesson_resou
 );
 grant select,insert,update,delete on public.lesson_resources to authenticated;
 create index if not exists lesson_resources_order_idx on public.lesson_resources(lesson_id,sort_order);
+
+-- Projects and weekly challenges with member progress and one-time points rewards.
+create table if not exists public.projects (
+ id uuid primary key default gen_random_uuid(), title text not null, description text not null default '',
+ committee_id uuid references public.committees(id) on delete set null,
+ status text not null default 'planned' check(status in ('planned','active','paused','completed')),
+ starts_on date, ends_on date, owner_id uuid references public.profiles(id) on delete set null,
+ created_by uuid references public.profiles(id), created_at timestamptz not null default now()
+);
+create table if not exists public.weekly_challenges (
+ id uuid primary key default gen_random_uuid(), title text not null, description text not null default '',
+ starts_on date not null, ends_on date not null, goal_type text not null default 'count',
+ goal_value integer not null default 1 check(goal_value>0), points integer not null default 0 check(points>=0),
+ is_published boolean not null default false, created_by uuid references public.profiles(id),
+ created_at timestamptz not null default now(), check(ends_on>=starts_on)
+);
+create table if not exists public.challenge_participations (
+ id uuid primary key default gen_random_uuid(),
+ challenge_id uuid not null references public.weekly_challenges(id) on delete cascade,
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ progress integer not null default 0 check(progress>=0),
+ status text not null default 'active' check(status in ('active','completed')),
+ joined_at timestamptz not null default now(), completed_at timestamptz,
+ unique(challenge_id,user_id)
+);
+alter table public.projects enable row level security;
+alter table public.weekly_challenges enable row level security;
+alter table public.challenge_participations enable row level security;
+drop policy if exists "admin manages projects" on public.projects;
+create policy "admin manages projects" on public.projects for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "members read projects" on public.projects;
+create policy "members read projects" on public.projects for select to authenticated using(public.is_admin() or owner_id=(select auth.uid()));
+drop policy if exists "admin manages challenges" on public.weekly_challenges;
+create policy "admin manages challenges" on public.weekly_challenges for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "read published challenges" on public.weekly_challenges;
+create policy "read published challenges" on public.weekly_challenges for select to anon,authenticated using(is_published);
+drop policy if exists "admin manages challenge participations" on public.challenge_participations;
+create policy "admin manages challenge participations" on public.challenge_participations for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "members read own challenge participations" on public.challenge_participations;
+create policy "members read own challenge participations" on public.challenge_participations for select to authenticated using(user_id=(select auth.uid()) or public.is_admin());
+grant select,insert,update,delete on public.projects,public.weekly_challenges,public.challenge_participations to authenticated;
+grant select on public.weekly_challenges to anon;
+create index if not exists projects_committee_status_idx on public.projects(committee_id,status);
+create index if not exists weekly_challenges_dates_idx on public.weekly_challenges(is_published,starts_on,ends_on);
+create index if not exists challenge_participations_user_idx on public.challenge_participations(user_id,status);
+create unique index if not exists points_weekly_challenge_once_idx on public.points_ledger(user_id,reference_type,reference_id) where reference_type='weekly_challenge';
+create or replace function public.update_challenge_progress(p_challenge_id uuid,p_progress integer)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_goal integer; v_points integer; v_title text;
+begin
+ if auth.uid() is null then raise exception 'authentication required'; end if;
+ if p_progress<0 then raise exception 'invalid progress'; end if;
+ select goal_value,points,title into v_goal,v_points,v_title from public.weekly_challenges where id=p_challenge_id and is_published=true;
+ if not found then raise exception 'challenge unavailable'; end if;
+ if p_progress>v_goal then raise exception 'progress exceeds goal'; end if;
+ insert into public.challenge_participations(challenge_id,user_id,progress,status,completed_at)
+ values(p_challenge_id,auth.uid(),p_progress,case when p_progress>=v_goal then 'completed' else 'active' end,case when p_progress>=v_goal then now() else null end)
+ on conflict(challenge_id,user_id) do update set progress=excluded.progress,status=excluded.status,completed_at=case when excluded.status='completed' then coalesce(challenge_participations.completed_at,now()) else null end;
+ if p_progress>=v_goal and v_points>0 then
+  insert into public.points_ledger(user_id,points,reason,reference_type,reference_id)
+  values(auth.uid(),v_points,'إتمام تحدي: '||v_title,'weekly_challenge',p_challenge_id)
+  on conflict(user_id,reference_type,reference_id) where reference_type='weekly_challenge' do nothing;
+ end if;
+end; $$;
+revoke all on function public.update_challenge_progress(uuid,integer) from public;
+grant execute on function public.update_challenge_progress(uuid,integer) to authenticated;
