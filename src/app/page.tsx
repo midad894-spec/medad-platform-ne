@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
 
 const pillars = [
   { icon: BookOpen, title: "مسارات علمية مرتبة", text: "دورات وسلاسل ومقررات تُعرض في بنية واضحة، حتى يعرف الطالب من أين يبدأ وإلى أين يمضي." },
@@ -8,6 +8,8 @@ const pillars = [
   { icon: Award, title: "شهادات قابلة للتحقق", text: "إصدارات يدوية وآلية، بأرقام مستقلة ورمز تحقق وصفحة مخصصة لكل شهادة." },
   { icon: Users, title: "إدارة تعليمية", text: "تنظيم الطلاب والتسجيلات والمحتوى من لوحة إدارة محمية بالصلاحيات." },
   { icon: LibraryBig, title: "مكتبة ومواد إثرائية", text: "مساحة قابلة للتوسع لتجميع الكتب والملفات والمواد المرتبطة بالبرامج." },
+  { icon: CalendarDays, title: "مبادرات وتقويم", text: "مساحات للمشاركة العملية، ومواعيد البرامج واللقاءات والأنشطة في تقويم واحد." },
+  { icon: MessageCircle, title: "دعم وتواصل", text: "إجابات للأسئلة الشائعة، وقناة مباشرة لإرسال الاستفسارات والمقترحات إلى الإدارة." },
 ];
 
 const stages = [
@@ -84,7 +86,7 @@ export default function Home() {
         <div className="cta-pattern"/><div className="relative z-10"><span className="section-eyebrow text-[#e9cf91]">مِداد | يَسْرِي بِنُورِ الْيَقِين</span><h2>اجعل لطلب العلم مسارًا،<br/>وللعمل الصالح أثرًا.</h2><p>ابدأ بالتعرّف إلى الدورات المتاحة، أو ادخل إلى مساحتك لمتابعة ما بدأت.</p><div className="mt-7 flex flex-wrap gap-3"><Link href="/courses" className="cta-button">استكشف الدورات <ArrowLeft size={18}/></Link><Link href="/login" className="cta-link">دخول مساحة الطالب</Link></div></div>
       </section>
 
-      <footer className="site-footer"><div className="container flex flex-col items-center justify-between gap-4 py-8 text-center sm:flex-row sm:text-right"><Link href="/" className="brand-lockup footer-brand"><span className="brand-mark"><BookOpen size={21}/></span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link><p>مِداد © {new Date().getFullYear()} — منصةٌ للعلم والبناء والأثر</p><div className="flex gap-5 text-sm"><Link href="/courses">الدورات</Link><Link href="/login">تسجيل الدخول</Link><Link href="/register">إنشاء حساب</Link></div></div></footer>
+      <footer className="site-footer"><div className="container flex flex-col items-center justify-between gap-4 py-8 text-center sm:flex-row sm:text-right"><Link href="/" className="brand-lockup footer-brand"><span className="brand-mark"><BookOpen size={21}/></span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link><p>مِداد © {new Date().getFullYear()} — منصةٌ للعلم والبناء والأثر</p><div className="flex flex-wrap justify-center gap-4 text-xs sm:justify-end"><Link href="/courses">الدورات</Link><Link href="/initiatives">المبادرات</Link><Link href="/calendar">التقويم</Link><Link href="/library">المكتبة</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/contact">تواصل معنا</Link><Link href="/login">تسجيل الدخول</Link><Link href="/register">إنشاء حساب</Link></div></div></footer>
     </main>
   );
 }
