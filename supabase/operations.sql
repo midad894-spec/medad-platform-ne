@@ -120,3 +120,11 @@ drop policy if exists "admin updates contact messages" on public.contact_message
 create policy "admin updates contact messages" on public.contact_messages for update to authenticated using(public.is_admin()) with check(public.is_admin());
 create index if not exists faqs_public_sort_idx on public.faqs(is_published,sort_order);
 create index if not exists contact_messages_status_idx on public.contact_messages(status,created_at desc);
+
+-- Explicit Data API grants (RLS policies remain the row-level gate).
+grant select,insert,update,delete on public.committees,public.committee_members,public.tasks,public.events,public.points_ledger,public.library_resources to authenticated;
+grant select on public.events,public.library_resources to anon;
+grant select,insert,update,delete on public.faqs to authenticated;
+grant select on public.faqs to anon;
+grant insert on public.contact_messages to anon,authenticated;
+grant select,update on public.contact_messages to authenticated;
