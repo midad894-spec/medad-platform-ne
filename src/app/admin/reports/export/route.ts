@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
+import {userCanAccess} from "@/lib/admin-access";
 
 function safeCell(value:unknown){
  let text=value===null||value===undefined?"":String(value);
@@ -23,8 +24,7 @@ export async function GET(request:Request){
  const db=await createClient();
  const {data:{user}}=await db.auth.getUser();
  if(!user)return NextResponse.json({error:"يلزم تسجيل الدخول."},{status:401});
- const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).single();
- if(profile?.role!=="admin")return NextResponse.json({error:"غير مصرح."},{status:403});
+ if(!await userCanAccess(db,user.id,"view_reports"))return NextResponse.json({error:"غير مصرح."},{status:403});
  const type=new URL(request.url).searchParams.get("type")||"";
  try{
   let headers:string[]=[];
