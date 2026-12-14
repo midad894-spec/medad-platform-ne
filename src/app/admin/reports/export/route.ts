@@ -30,7 +30,7 @@ export async function GET(request:Request){
   let headers:string[]=[];
   let rows:unknown[][]=[];
   if(type==="students"){
-   const data=await collect(()=>db.from("profiles").select("id,full_name,role,created_at").order("created_at",{ascending:false}));
+   const data=await collect(()=>db.from("profiles").select("id,full_name,role,created_at").eq("role","member").order("created_at",{ascending:false}));
    headers=["معرّف الحساب","الاسم","الدور","تاريخ الإنشاء"];
    rows=data.map((x:any)=>[x.id,x.full_name,x.role,x.created_at]);
   }else if(type==="enrollments"){
