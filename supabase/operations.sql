@@ -93,3 +93,30 @@ alter table public.courses add column if not exists program_type text not null d
 alter table public.courses add column if not exists featured boolean not null default false;
 alter table public.courses add column if not exists enrollment_open boolean not null default true;
 create index if not exists courses_category_published_idx on public.courses(category,published,created_at desc);
+
+-- Public support: frequently asked questions and contact inbox.
+create table if not exists public.faqs (
+ id uuid primary key default gen_random_uuid(), question text not null, answer text not null,
+ sort_order integer not null default 0, is_published boolean not null default false,
+ created_at timestamptz not null default now()
+);
+create table if not exists public.contact_messages (
+ id uuid primary key default gen_random_uuid(), name text not null, email text not null,
+ subject text not null default '', message text not null,
+ status text not null default 'open' check(status in ('open','replied','closed')),
+ created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+alter table public.faqs enable row level security;
+alter table public.contact_messages enable row level security;
+drop policy if exists "admin manages faqs" on public.faqs;
+create policy "admin manages faqs" on public.faqs for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "read published faqs" on public.faqs;
+create policy "read published faqs" on public.faqs for select to anon,authenticated using(is_published or public.is_admin());
+drop policy if exists "anyone can send contact message" on public.contact_messages;
+create policy "anyone can send contact message" on public.contact_messages for insert to anon,authenticated with check(char_length(name) between 2 and 100 and char_length(email) between 5 and 254 and char_length(message) between 10 and 5000);
+drop policy if exists "admin reads contact messages" on public.contact_messages;
+create policy "admin reads contact messages" on public.contact_messages for select to authenticated using(public.is_admin());
+drop policy if exists "admin updates contact messages" on public.contact_messages;
+create policy "admin updates contact messages" on public.contact_messages for update to authenticated using(public.is_admin()) with check(public.is_admin());
+create index if not exists faqs_public_sort_idx on public.faqs(is_published,sort_order);
+create index if not exists contact_messages_status_idx on public.contact_messages(status,created_at desc);
