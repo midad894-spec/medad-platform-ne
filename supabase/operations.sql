@@ -358,3 +358,123 @@ end;
 $$;
 revoke all on function public.set_staff_permissions(uuid,text[]) from public,anon;
 grant execute on function public.set_staff_permissions(uuid,text[]) to authenticated;
+
+
+-- Permission-aware RLS for delegated staff. This helper is SECURITY INVOKER:
+-- it can only see the current user's own staff_permissions rows under that table's RLS.
+create or replace function public.has_staff_permission(required_permission text)
+returns boolean language sql stable security invoker set search_path=public as $$
+ select auth.uid() is not null and exists(
+  select 1 from public.staff_permissions sp
+  where sp.user_id=(select auth.uid()) and sp.permission_key=required_permission
+ );
+$$;
+revoke all on function public.has_staff_permission(text) from public,anon;
+grant execute on function public.has_staff_permission(text) to authenticated;
+
+-- Data API grants are paired with RLS; the grants alone do not expose rows.
+grant select on public.profiles,public.courses,public.enrollments,public.certificates,
+ public.certificate_templates,public.initiatives,public.initiative_participations,
+ public.announcements,public.tasks,public.projects,public.events,public.points_ledger,
+ public.weekly_challenges,public.challenge_participations,public.committees,public.committee_members
+ to authenticated;
+grant select,insert,update,delete on public.courses,public.certificates,public.certificate_templates,
+ public.initiatives,public.announcements to authenticated;
+grant select on public.initiative_participations to authenticated;
+grant select,update on public.contact_messages to authenticated;
+
+drop policy if exists "staff can read profiles for assigned modules" on public.profiles;
+create policy "staff can read profiles for assigned modules" on public.profiles for select to authenticated
+using(public.has_staff_permission('manage_students') or public.has_staff_permission('manage_enrollments')
+ or public.has_staff_permission('manage_certificates') or public.has_staff_permission('manage_operations')
+ or public.has_staff_permission('manage_notifications') or public.has_staff_permission('view_reports'));
+drop policy if exists "staff can read course catalogue for admin modules" on public.courses;
+create policy "staff can read course catalogue for admin modules" on public.courses for select to authenticated
+using(public.has_staff_permission('manage_enrollments') or public.has_staff_permission('manage_certificates')
+ or public.has_staff_permission('view_reports'));
+
+drop policy if exists "staff manages enrollments" on public.enrollments;
+create policy "staff manages enrollments" on public.enrollments for all to authenticated
+using(public.has_staff_permission('manage_enrollments')) with check(public.has_staff_permission('manage_enrollments'));
+drop policy if exists "staff reports read enrollments" on public.enrollments;
+create policy "staff reports read enrollments" on public.enrollments for select to authenticated
+using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff manages certificates" on public.certificates;
+create policy "staff manages certificates" on public.certificates for all to authenticated
+using(public.has_staff_permission('manage_certificates')) with check(public.has_staff_permission('manage_certificates'));
+drop policy if exists "staff reports read certificates" on public.certificates;
+create policy "staff reports read certificates" on public.certificates for select to authenticated
+using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff manages certificate templates" on public.certificate_templates;
+create policy "staff manages certificate templates" on public.certificate_templates for all to authenticated
+using(public.has_staff_permission('manage_certificates')) with check(public.has_staff_permission('manage_certificates'));
+
+drop policy if exists "staff manages initiatives" on public.initiatives;
+create policy "staff manages initiatives" on public.initiatives for all to authenticated
+using(public.has_staff_permission('manage_initiatives')) with check(public.has_staff_permission('manage_initiatives'));
+drop policy if exists "staff reads initiative participation counts" on public.initiative_participations;
+create policy "staff reads initiative participation counts" on public.initiative_participations for select to authenticated
+using(public.has_staff_permission('manage_initiatives') or public.has_staff_permission('view_reports'));
+drop policy if exists "staff manages announcements" on public.announcements;
+create policy "staff manages announcements" on public.announcements for all to authenticated
+using(public.has_staff_permission('manage_announcements')) with check(public.has_staff_permission('manage_announcements'));
+
+drop policy if exists "staff manages faqs" on public.faqs;
+create policy "staff manages faqs" on public.faqs for all to authenticated
+using(public.has_staff_permission('manage_support')) with check(public.has_staff_permission('manage_support'));
+drop policy if exists "staff reads contact messages" on public.contact_messages;
+create policy "staff reads contact messages" on public.contact_messages for select to authenticated
+using(public.has_staff_permission('manage_support'));
+drop policy if exists "staff updates contact messages" on public.contact_messages;
+create policy "staff updates contact messages" on public.contact_messages for update to authenticated
+using(public.has_staff_permission('manage_support')) with check(public.has_staff_permission('manage_support'));
+drop policy if exists "staff manages notifications" on public.notifications;
+create policy "staff manages notifications" on public.notifications for all to authenticated
+using(public.has_staff_permission('manage_notifications')) with check(public.has_staff_permission('manage_notifications'));
+
+drop policy if exists "staff manages operations committees" on public.committees;
+create policy "staff manages operations committees" on public.committees for all to authenticated
+using(public.has_staff_permission('manage_operations')) with check(public.has_staff_permission('manage_operations'));
+drop policy if exists "staff manages operations committee members" on public.committee_members;
+create policy "staff manages operations committee members" on public.committee_members for all to authenticated
+using(public.has_staff_permission('manage_operations')) with check(public.has_staff_permission('manage_operations'));
+drop policy if exists "staff manages operations tasks" on public.tasks;
+create policy "staff manages operations tasks" on public.tasks for all to authenticated
+using(public.has_staff_permission('manage_operations')) with check(public.has_staff_permission('manage_operations'));
+drop policy if exists "staff manages operations events" on public.events;
+create policy "staff manages operations events" on public.events for all to authenticated
+using(public.has_staff_permission('manage_operations')) with check(public.has_staff_permission('manage_operations'));
+drop policy if exists "staff manages operations library" on public.library_resources;
+create policy "staff manages operations library" on public.library_resources for all to authenticated
+using(public.has_staff_permission('manage_operations')) with check(public.has_staff_permission('manage_operations'));
+drop policy if exists "staff manages operations points" on public.points_ledger;
+create policy "staff manages operations points" on public.points_ledger for all to authenticated
+using(public.has_staff_permission('manage_operations')) with check(public.has_staff_permission('manage_operations'));
+drop policy if exists "staff manages operations projects" on public.projects;
+create policy "staff manages operations projects" on public.projects for all to authenticated
+using(public.has_staff_permission('manage_operations')) with check(public.has_staff_permission('manage_operations'));
+drop policy if exists "staff manages operations challenges" on public.weekly_challenges;
+create policy "staff manages operations challenges" on public.weekly_challenges for all to authenticated
+using(public.has_staff_permission('manage_operations')) with check(public.has_staff_permission('manage_operations'));
+drop policy if exists "staff manages challenge participation records" on public.challenge_participations;
+create policy "staff manages challenge participation records" on public.challenge_participations for all to authenticated
+using(public.has_staff_permission('manage_operations')) with check(public.has_staff_permission('manage_operations'));
+
+drop policy if exists "staff reports read tasks" on public.tasks;
+create policy "staff reports read tasks" on public.tasks for select to authenticated using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff reports read projects" on public.projects;
+create policy "staff reports read projects" on public.projects for select to authenticated using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff reports read events" on public.events;
+create policy "staff reports read events" on public.events for select to authenticated using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff reports read points" on public.points_ledger;
+create policy "staff reports read points" on public.points_ledger for select to authenticated using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff reports read challenges" on public.weekly_challenges;
+create policy "staff reports read challenges" on public.weekly_challenges for select to authenticated using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff reports read challenge participations" on public.challenge_participations;
+create policy "staff reports read challenge participations" on public.challenge_participations for select to authenticated using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff reports read committees" on public.committees;
+create policy "staff reports read committees" on public.committees for select to authenticated using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff reports read committee members" on public.committee_members;
+create policy "staff reports read committee members" on public.committee_members for select to authenticated using(public.has_staff_permission('view_reports'));
+drop policy if exists "staff reports read announcements" on public.announcements;
+create policy "staff reports read announcements" on public.announcements for select to authenticated using(public.has_staff_permission('view_reports'));
