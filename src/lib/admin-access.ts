@@ -5,6 +5,7 @@ export const STAFF_PERMISSION_OPTIONS = [
  {key:"manage_students",label:"إدارة الطلاب",group:"شؤون الطلاب"},
  {key:"manage_enrollments",label:"إدارة التسجيلات",group:"شؤون الطلاب"},
  {key:"manage_certificates",label:"إدارة الشهادات",group:"التعليم"},
+ {key:"manage_courses",label:"إدارة الدورات ومحتواها",group:"التعليم"},
  {key:"manage_operations",label:"اللجان والمهام والتقويم والنقاط والمكتبة",group:"التشغيل"},
  {key:"manage_initiatives",label:"إدارة المبادرات",group:"التواصل"},
  {key:"manage_announcements",label:"إدارة الإعلانات",group:"التواصل"},
