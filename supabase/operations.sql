@@ -482,3 +482,48 @@ create policy "staff reports read announcements" on public.announcements for sel
 drop policy if exists "staff reports read initiatives" on public.initiatives;
 create policy "staff reports read initiatives" on public.initiatives
  for select to authenticated using(public.has_staff_permission('view_reports'));
+
+
+-- Delegated course content management. The permission does not grant root dashboard access.
+alter table public.staff_permissions drop constraint if exists staff_permissions_permission_key_check;
+alter table public.staff_permissions add constraint staff_permissions_permission_key_check
+check(permission_key in ('manage_students','manage_enrollments','manage_certificates','manage_courses','manage_operations','manage_initiatives','manage_announcements','manage_notifications','manage_support','view_reports'));
+create or replace function public.set_staff_permissions(target_user uuid,permission_keys text[])
+returns void language plpgsql security invoker set search_path=public as $$
+begin
+ if not public.is_admin() then raise exception 'not authorized' using errcode='42501'; end if;
+ if target_user=auth.uid() or not exists(select 1 from public.profiles where id=target_user and role='member') then
+  raise exception 'target must be another member account' using errcode='22023';
+ end if;
+ if exists(select 1 from unnest(coalesce(permission_keys,array[]::text[])) as p where p not in (
+  'manage_students','manage_enrollments','manage_certificates','manage_courses','manage_operations',
+  'manage_initiatives','manage_announcements','manage_notifications','manage_support','view_reports'
+ )) then raise exception 'invalid permission key' using errcode='22023'; end if;
+ delete from public.staff_permissions where user_id=target_user;
+ insert into public.staff_permissions(user_id,permission_key,granted_by)
+ select target_user,p,auth.uid() from (select distinct unnest(coalesce(permission_keys,array[]::text[])) as p) selected;
+end;
+$$;
+revoke all on function public.set_staff_permissions(uuid,text[]) from public,anon;
+grant execute on function public.set_staff_permissions(uuid,text[]) to authenticated;
+
+grant select,insert,update,delete on public.courses,public.course_modules,public.lessons,
+ public.lesson_resources,public.quizzes,public.quiz_questions to authenticated;
+drop policy if exists "staff manages courses" on public.courses;
+create policy "staff manages courses" on public.courses for all to authenticated
+using(public.has_staff_permission('manage_courses')) with check(public.has_staff_permission('manage_courses'));
+drop policy if exists "staff manages course modules" on public.course_modules;
+create policy "staff manages course modules" on public.course_modules for all to authenticated
+using(public.has_staff_permission('manage_courses')) with check(public.has_staff_permission('manage_courses'));
+drop policy if exists "staff manages course lessons" on public.lessons;
+create policy "staff manages course lessons" on public.lessons for all to authenticated
+using(public.has_staff_permission('manage_courses')) with check(public.has_staff_permission('manage_courses'));
+drop policy if exists "staff manages lesson resources" on public.lesson_resources;
+create policy "staff manages lesson resources" on public.lesson_resources for all to authenticated
+using(public.has_staff_permission('manage_courses')) with check(public.has_staff_permission('manage_courses'));
+drop policy if exists "staff manages quizzes" on public.quizzes;
+create policy "staff manages quizzes" on public.quizzes for all to authenticated
+using(public.has_staff_permission('manage_courses')) with check(public.has_staff_permission('manage_courses'));
+drop policy if exists "staff manages quiz questions" on public.quiz_questions;
+create policy "staff manages quiz questions" on public.quiz_questions for all to authenticated
+using(public.has_staff_permission('manage_courses')) with check(public.has_staff_permission('manage_courses'));
