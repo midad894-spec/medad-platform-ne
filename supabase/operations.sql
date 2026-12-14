@@ -85,3 +85,11 @@ begin
 end; $$;
 revoke all on function public.complete_my_task(uuid) from public;
 grant execute on function public.complete_my_task(uuid) to authenticated;
+
+-- Additional catalog metadata for structured educational programs.
+alter table public.courses add column if not exists category text not null default 'عام';
+alter table public.courses add column if not exists duration_label text not null default '';
+alter table public.courses add column if not exists program_type text not null default 'course';
+alter table public.courses add column if not exists featured boolean not null default false;
+alter table public.courses add column if not exists enrollment_open boolean not null default true;
+create index if not exists courses_category_published_idx on public.courses(category,published,created_at desc);
