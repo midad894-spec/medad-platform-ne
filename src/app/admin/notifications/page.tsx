@@ -1,14 +1,9 @@
-import {redirect} from "next/navigation";
-import {createClient} from "@/lib/supabase/server";
+import {requireStaffPermission} from "@/lib/admin-access";
 import AdminFrame from "@/components/admin-frame";
 import {createNotification,toggleNotification} from "./actions";
 import {Bell,Send} from "lucide-react";
 export default async function AdminNotifications(){
- const db=await createClient();
- const {data:{user}}=await db.auth.getUser();
- if(!user)redirect("/login");
- const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).single();
- if(profile?.role!=="admin")redirect("/dashboard");
+ const {db}=await requireStaffPermission("manage_notifications");
  const [{data:rows},{data:members}]=await Promise.all([
   db.from("notifications").select("id,title,body,recipient_id,href,kind,is_published,created_at").order("created_at",{ascending:false}).limit(100),
   db.from("profiles").select("id,full_name,role").neq("role","admin").order("full_name")
