@@ -1,0 +1,75 @@
+-- مِداد: جداول مساحة العمل التشغيلية
+-- أُنشئت هذه الجداول على مشروع Supabase المتصل مع تفعيل RLS.
+-- آمن لإعادة التنفيذ؛ لا يحذف بيانات أو جداول قائمة.
+
+create table if not exists public.committees (
+ id uuid primary key default gen_random_uuid(), name text not null,
+ description text not null default '', is_active boolean not null default true,
+ created_at timestamptz not null default now()
+);
+create table if not exists public.committee_members (
+ id uuid primary key default gen_random_uuid(),
+ committee_id uuid not null references public.committees(id) on delete cascade,
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ member_role text not null default 'member', created_at timestamptz not null default now(),
+ unique(committee_id,user_id)
+);
+create table if not exists public.tasks (
+ id uuid primary key default gen_random_uuid(), title text not null,
+ description text not null default '', committee_id uuid references public.committees(id) on delete set null,
+ assigned_to uuid references public.profiles(id) on delete set null, due_date date,
+ status text not null default 'open' check(status in ('open','in_progress','done','cancelled')),
+ priority text not null default 'normal' check(priority in ('low','normal','high','urgent')),
+ created_by uuid references public.profiles(id), created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create table if not exists public.events (
+ id uuid primary key default gen_random_uuid(), title text not null,
+ description text not null default '', starts_at timestamptz not null, ends_at timestamptz,
+ visibility text not null default 'public' check(visibility in ('public','members','private')),
+ created_by uuid references public.profiles(id), created_at timestamptz not null default now()
+);
+create table if not exists public.points_ledger (
+ id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles(id) on delete cascade,
+ points integer not null check(points > 0), reason text not null, reference_type text, reference_id uuid,
+ created_by uuid references public.profiles(id), created_at timestamptz not null default now()
+);
+create table if not exists public.library_resources (
+ id uuid primary key default gen_random_uuid(), title text not null, description text not null default '',
+ resource_type text not null default 'link' check(resource_type in ('book','document','audio','video','link')),
+ file_url text, external_url text, is_published boolean not null default false,
+ created_by uuid references public.profiles(id), created_at timestamptz not null default now()
+);
+alter table public.committees enable row level security;
+alter table public.committee_members enable row level security;
+alter table public.tasks enable row level security;
+alter table public.events enable row level security;
+alter table public.points_ledger enable row level security;
+alter table public.library_resources enable row level security;
+drop policy if exists "admin manages committees" on public.committees;
+create policy "admin manages committees" on public.committees for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "admin manages committee members" on public.committee_members;
+create policy "admin manages committee members" on public.committee_members for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "members see own committee membership" on public.committee_members;
+create policy "members see own committee membership" on public.committee_members for select to authenticated using(user_id=(select auth.uid()) or public.is_admin());
+drop policy if exists "admin manages tasks" on public.tasks;
+create policy "admin manages tasks" on public.tasks for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "assignees read own tasks" on public.tasks;
+create policy "assignees read own tasks" on public.tasks for select to authenticated using(assigned_to=(select auth.uid()) or public.is_admin());
+drop policy if exists "admin manages events" on public.events;
+create policy "admin manages events" on public.events for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "members read visible events" on public.events;
+create policy "members read visible events" on public.events for select to anon,authenticated using(visibility='public' or (visibility='members' and (select auth.uid()) is not null) or public.is_admin());
+drop policy if exists "admin manages points ledger" on public.points_ledger;
+create policy "admin manages points ledger" on public.points_ledger for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "members read own points" on public.points_ledger;
+create policy "members read own points" on public.points_ledger for select to authenticated using(user_id=(select auth.uid()) or public.is_admin());
+drop policy if exists "admin manages library" on public.library_resources;
+create policy "admin manages library" on public.library_resources for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "read published library" on public.library_resources;
+create policy "read published library" on public.library_resources for select to anon,authenticated using(is_published or public.is_admin());
+create index if not exists committee_members_user_idx on public.committee_members(user_id);
+create index if not exists tasks_assigned_idx on public.tasks(assigned_to,status,due_date);
+create index if not exists events_starts_idx on public.events(starts_at);
+create index if not exists points_ledger_user_idx on public.points_ledger(user_id,created_at desc);
+create index if not exists library_resources_published_idx on public.library_resources(is_published,created_at desc);
