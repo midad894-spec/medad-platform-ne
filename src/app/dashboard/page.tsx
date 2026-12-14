@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
-import {createClient} from "@/lib/supabase/server";\nimport {completeAssignedTask} from "./actions";
+import {createClient} from "@/lib/supabase/server";
+import {completeAssignedTask} from "./actions";
 import {Award,BookOpen,LogOut,ArrowLeft,CheckCircle2,GraduationCap,Megaphone,CalendarDays,Star,ClipboardList} from "lucide-react";
 export default async function Dashboard(){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
