@@ -2,7 +2,7 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {createCourse,toggleCourse} from "./actions";
-import {ArrowLeft,Award,BookOpen,CalendarDays,GraduationCap,LayoutDashboard,ListChecks,Plus,Settings,Users,Megaphone,ClipboardList,HelpCircle,Star,Bell,FileSpreadsheet} from "lucide-react";
+import {ArrowLeft,Award,BookOpen,CalendarDays,GraduationCap,LayoutDashboard,ListChecks,Plus,Settings,Users,Megaphone,ClipboardList,HelpCircle,Star,Bell,FileSpreadsheet,ShieldCheck} from "lucide-react";
 export default async function Admin(){
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
  const {data:profile}=await db.from("profiles").select("role,full_name").eq("id",user.id).single();if(profile?.role!=="admin")redirect("/dashboard");
