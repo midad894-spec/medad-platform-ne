@@ -1,8 +1,7 @@
 "use server";
 import {revalidatePath} from "next/cache";
-import {redirect} from "next/navigation";
-import {createClient} from "@/lib/supabase/server";
-async function admin(){const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");const {data:p}=await db.from("profiles").select("role").eq("id",user.id).single();if(p?.role!=="admin")redirect("/dashboard");return {db,user};}
+import {requireStaffPermission} from "@/lib/admin-access";
+async function admin(){return requireStaffPermission("manage_operations");}
 export async function createCommittee(form:FormData){const {db}=await admin();const name=String(form.get("name")||"").trim();if(!name)throw new Error("اسم اللجنة مطلوب");const {error}=await db.from("committees").insert({name,description:String(form.get("description")||"")});if(error)throw new Error(error.message);revalidatePath("/admin/operations");}
 export async function addCommitteeMember(form:FormData){const {db}=await admin();const committee_id=String(form.get("committee_id")||""),user_id=String(form.get("user_id")||"");if(!committee_id||!user_id)throw new Error("اختر اللجنة والعضو");const {error}=await db.from("committee_members").upsert({committee_id,user_id,member_role:String(form.get("member_role")||"member")},{onConflict:"committee_id,user_id"});if(error)throw new Error(error.message);revalidatePath("/admin/operations");}
 export async function updateTaskStatus(id:string,status:"open"|"in_progress"|"done"|"cancelled"){const {db}=await admin();const {error}=await db.from("tasks").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error)throw new Error(error.message);revalidatePath("/admin/operations");revalidatePath("/dashboard");}

@@ -1,11 +1,9 @@
-import {redirect} from "next/navigation";
-import {createClient} from "@/lib/supabase/server";
+import {requireStaffPermission} from "@/lib/admin-access";
 import {addEnrollment,changeEnrollmentStatus} from "./actions";
 import AdminFrame from "@/components/admin-frame";
 import {GraduationCap,ArrowLeft} from "lucide-react";
 export default async function EnrollmentAdmin(){
- const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
- const {data:p}=await db.from("profiles").select("role").eq("id",user.id).single();if(p?.role!=="admin")redirect("/dashboard");
+ const {db}=await requireStaffPermission("manage_enrollments");
  const [{data:students},{data:courses},{data:rows}]=await Promise.all([
   db.from("profiles").select("id,full_name").eq("role","member").order("full_name"),
   db.from("courses").select("id,title").order("title"),
