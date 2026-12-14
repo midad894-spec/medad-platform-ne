@@ -478,3 +478,7 @@ drop policy if exists "staff reports read committee members" on public.committee
 create policy "staff reports read committee members" on public.committee_members for select to authenticated using(public.has_staff_permission('view_reports'));
 drop policy if exists "staff reports read announcements" on public.announcements;
 create policy "staff reports read announcements" on public.announcements for select to authenticated using(public.has_staff_permission('view_reports'));
+
+drop policy if exists "staff reports read initiatives" on public.initiatives;
+create policy "staff reports read initiatives" on public.initiatives
+ for select to authenticated using(public.has_staff_permission('view_reports'));
