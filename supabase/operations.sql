@@ -231,3 +231,41 @@ grant select on public.admin_points_leaderboard to authenticated;
 -- Optional committee-specific calendar entries.
 alter table public.events add column if not exists committee_id uuid references public.committees(id) on delete set null;
 create index if not exists events_committee_starts_idx on public.events(committee_id,starts_at);
+
+ 
+-- Personal and broadcast notifications with per-member read receipts.
+-- All notification content is private to authenticated members and administrators.
+create table if not exists public.notifications (
+ id uuid primary key default gen_random_uuid(),
+ recipient_id uuid references public.profiles(id) on delete cascade,
+ title text not null check(char_length(title) between 2 and 180),
+ body text not null check(char_length(body) between 1 and 5000),
+ href text,
+ kind text not null default 'general' check(kind in ('general','course','certificate','task','initiative','system')),
+ is_published boolean not null default false,
+ created_by uuid references public.profiles(id) on delete set null,
+ created_at timestamptz not null default now(),
+ constraint notifications_href_internal check(href is null or (left(href,1)='/' and left(href,2)<>'//'))
+);
+create table if not exists public.notification_reads (
+ notification_id uuid not null references public.notifications(id) on delete cascade,
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ read_at timestamptz not null default now(),
+ primary key(notification_id,user_id)
+);
+alter table public.notifications enable row level security;
+alter table public.notification_reads enable row level security;
+drop policy if exists "admin manages notifications" on public.notifications;
+create policy "admin manages notifications" on public.notifications for all to authenticated using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "members read their notifications" on public.notifications;
+create policy "members read their notifications" on public.notifications for select to authenticated using(is_published and (recipient_id is null or recipient_id=(select auth.uid())));
+drop policy if exists "members read own notification receipts" on public.notification_reads;
+create policy "members read own notification receipts" on public.notification_reads for select to authenticated using(user_id=(select auth.uid()) or public.is_admin());
+drop policy if exists "members create own notification receipts" on public.notification_reads;
+create policy "members create own notification receipts" on public.notification_reads for insert to authenticated with check(user_id=(select auth.uid()));
+drop policy if exists "members update own notification receipts" on public.notification_reads;
+create policy "members update own notification receipts" on public.notification_reads for update to authenticated using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()));
+grant select,insert,update,delete on public.notifications to authenticated;
+grant select,insert,update on public.notification_reads to authenticated;
+create index if not exists notifications_audience_created_idx on public.notifications(is_published,recipient_id,created_at desc);
+create index if not exists notification_reads_user_read_idx on public.notification_reads(user_id,read_at desc);
