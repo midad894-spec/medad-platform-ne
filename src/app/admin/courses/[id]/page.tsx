@@ -2,20 +2,21 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {requireStaffPermission} from "@/lib/admin-access";
 import {addModule,addLesson,addLessonResource,renameModule,moveModule,updateLesson,moveLesson} from "./actions";
-import {ArrowDown,ArrowUp,BookOpen,ExternalLink,FilePlus2,Layers3,Plus,Save,Video} from "lucide-react";
+import {ArrowDown,ArrowUp,BookOpen,ExternalLink,FilePlus2,Layers3,Plus,Save,Video,ClipboardList} from "lucide-react";
+import CourseEditor from "../course-editor";
 
 export default async function ManageCourse({params}:{params:Promise<{id:string}>}){
  const {id}=await params;
  const {db}=await requireStaffPermission("manage_courses");
  const [{data:course},{data:modules}]=await Promise.all([
-  db.from("courses").select("id,title,description,level,category,published").eq("id",id).maybeSingle(),
+  db.from("courses").select("id,title,slug,description,cover_url,level,category,duration_label,program_type,featured,enrollment_open,published").eq("id",id).maybeSingle(),
   db.from("course_modules").select("id,title,sort_order,lessons(id,title,content,video_url,file_url,sort_order,is_preview,lesson_resources(id,title,provider,url,sort_order))").eq("course_id",id).order("sort_order")
  ]);
  if(!course)notFound();
  return <main className="min-h-screen bg-[#f7f5ee] text-[#183d2d]" dir="rtl">
   <header className="border-b border-[#e7e1d3] bg-white"><div className="container flex min-h-20 items-center justify-between gap-3 py-3"><Link href="/" className="text-2xl font-bold">مِداد</Link><Link href="/admin/courses" className="rounded-xl border border-[#d9dfd6] px-4 py-2 text-sm font-bold">العودة إلى الدورات</Link></div></header>
   <div className="container max-w-5xl py-8">
-   <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-bold text-[#a17d37]">إدارة المحتوى التعليمي</p><h1 className="mt-2 text-3xl font-bold">{course.title}</h1><p className="mt-2 text-sm text-stone-500">{course.category||"دون تصنيف"} · {course.level||"مستوى عام"} · {course.published?"منشورة للطلاب":"مسودة"}</p></div><Link href={"/courses/"+id} className="inline-flex items-center gap-2 text-sm font-bold text-[#286044]">معاينة الدورة <ExternalLink size={15}/></Link></div>
+   <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-bold text-[#a17d37]">إعداد المحتوى التعليمي</p><h1 className="mt-2 text-3xl font-bold">{course.title}</h1><p className="mt-2 text-sm text-stone-500">{course.category||"دون تصنيف"} · {course.level||"مستوى عام"} · {course.published?"منشورة للطلاب":"مسودة"}</p></div><div className="flex flex-wrap items-center gap-2"><CourseEditor course={course}/><Link href="/admin/exams" className="inline-flex items-center gap-2 rounded-xl border border-[#d9dfd6] bg-white px-4 py-2 text-sm font-bold"><ClipboardList size={15}/> الاختبارات والنتائج</Link><Link href={"/courses/"+id} className="inline-flex items-center gap-2 text-sm font-bold text-[#286044]">معاينة الدورة <ExternalLink size={15}/></Link></div></div>
    <section className="rounded-3xl border border-[#e6e0d3] bg-white p-5 shadow-sm sm:p-7"><div className="flex items-center gap-3"><span className="rounded-xl bg-[#edf3ed] p-3"><Layers3 size={21}/></span><div><h2 className="text-xl font-bold">إضافة وحدة تعليمية</h2><p className="mt-1 text-sm text-stone-500">قسّم الدورة إلى وحدات مرتبة تسهّل متابعة المحتوى.</p></div></div><form action={addModule.bind(null,id)} className="mt-5 flex flex-col gap-3 sm:flex-row"><input name="title" required maxLength={160} placeholder="اسم الوحدة الجديدة" className="min-w-0 flex-1 rounded-xl border border-stone-200 bg-[#fffefa] p-3 outline-none focus:border-[#47765a]"/><button className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#174832] px-6 py-3 font-bold text-white"><Plus size={17}/> إضافة الوحدة</button></form></section>
    <div className="mt-7 space-y-6">
     {modules?.map((m:any,index:number)=><section key={m.id} className="overflow-hidden rounded-3xl border border-[#e6e0d3] bg-white shadow-sm">
