@@ -3,7 +3,9 @@ import {requireStaffPermission} from "@/lib/admin-access";
 import AdminFrame from "@/components/admin-frame";
 import {Users,ArrowLeft,UserRoundSearch} from "lucide-react";
 export default async function StudentsAdmin(){
- const {db,user}=await requireStaffPermission("manage_students");\n const {data:viewer}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();\n const canOpenProgress=viewer?.role==="admin";
+ const {db,user}=await requireStaffPermission("manage_students");
+ const {data:viewer}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
+ const canOpenProgress=viewer?.role==="admin";
  const {data:students}=await db.from("profiles").select("id,full_name,created_at").eq("role","member").order("created_at",{ascending:false});
  return <AdminFrame title="إدارة الطلاب" description="استعراض حسابات الطلاب وفتح الملف التعليمي لمتابعة التقدم والنتائج.">
   <section className="admin-panel">
