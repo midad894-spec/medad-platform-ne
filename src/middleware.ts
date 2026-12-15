@@ -9,7 +9,7 @@ export async function middleware(request:NextRequest){
   {
    cookies:{
     getAll(){return request.cookies.getAll();},
-    setAll(values){
+    setAll(values:Array<{name:string;value:string;options?:any}>){
      values.forEach(({name,value})=>request.cookies.set(name,value));
      response=NextResponse.next({request});
      values.forEach(({name,value,options})=>response.cookies.set(name,value,options));
