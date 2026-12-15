@@ -25,9 +25,9 @@ export default async function LessonPage({params}:{params:Promise<{lessonId:stri
   lesson.audio_path?db.storage.from("course-media").createSignedUrl(lesson.audio_path,3600):Promise.resolve({data:null}),
   lesson.pdf_path?db.storage.from("course-media").createSignedUrl(lesson.pdf_path,3600):Promise.resolve({data:null})
  ]);
- const videoSrc=videoSigned?.data?.signedUrl||lesson.video_url;
- const audioSrc=audioSigned?.data?.signedUrl||lesson.audio_url;
- const pdfSrc=pdfSigned?.data?.signedUrl||lesson.pdf_url||lesson.file_url;
+ const videoSrc=videoSigned?.signedUrl||lesson.video_url;
+ const audioSrc=audioSigned?.signedUrl||lesson.audio_url;
+ const pdfSrc=pdfSigned?.signedUrl||lesson.pdf_url||lesson.file_url;
  const videoEmbed=videoSrc?youtubeEmbed(videoSrc):null;
  return <main dir="rtl" className="min-h-screen bg-[#f7f6f0]"><header className="border-b bg-white"><div className="container flex h-20 items-center justify-between"><Link href="/" className="text-2xl font-bold text-[#123d2c]">مِداد</Link><Link href="/dashboard" className="text-sm underline">مساحة الطالب</Link></div></header>
  <article className="container max-w-4xl py-10 sm:py-12"><p className="text-sm text-amber-700">{moduleData?.courses?.title||"الدورة"} · {moduleData?.title}</p><h1 className="mt-3 text-3xl font-bold text-[#173d32]">{lesson.title}</h1>{lesson.description&&<p className="mt-3 leading-8 text-stone-500">{lesson.description}</p>}
