@@ -20,7 +20,7 @@ export async function saveTemplateDesign(templateId:string,layout:unknown,backgr
   const align=["right","center","left"].includes(String(item.align))?String(item.align):"center";
   return {key:String(item.key),label:String(item.label||item.key).slice(0,80),x,y,fontSize,color,align,bold:item.bold===true};
  });
- if(backgroundPath&&!/^templates\\/[a-zA-Z0-9_-]+\\/[a-zA-Z0-9_.-]+$/.test(backgroundPath))throw new Error("مسار خلفية القالب غير صالح");
+ if(backgroundPath&&!/^templates[/][a-zA-Z0-9_-]+[/][a-zA-Z0-9_.-]+$/.test(backgroundPath))throw new Error("مسار خلفية القالب غير صالح");
  const {error}=await db.from("certificate_templates").update({layout:{version:1,fields},background_path:backgroundPath}).eq("id",templateId);
  if(error)throw new Error("تعذّر حفظ تصميم القالب: "+error.message);
  revalidatePath("/admin/certificates");
