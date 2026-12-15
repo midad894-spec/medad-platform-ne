@@ -52,7 +52,7 @@ begin
     into v_template, v_min_score, v_issue_mode
   from public.certificate_templates
   where active and (course_id = p_course_id or course_id is null)
-  order by (course_id = p_course_id) desc, created_at desc
+  order by case when course_id = p_course_id then 1 else 0 end desc, created_at desc
   limit 1;
 
   if v_template is null or v_issue_mode = 'manual' then
