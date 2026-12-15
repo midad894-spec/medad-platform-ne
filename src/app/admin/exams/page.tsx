@@ -10,7 +10,8 @@ export default async function ExamsAdmin(){
   db.from("quizzes").select("id,course_id,title,pass_percentage,published,quiz_questions(id,question,options,correct_option,sort_order)").order("title"),
   db.from("quiz_attempts").select("id,score,passed,submitted_at,quizzes(title,course_id),profiles(full_name)").order("submitted_at",{ascending:false}).limit(200)
  ]);
- const rows=(quizzes||[]) as any[];\n const attemptRows=(attempts||[]) as any[];
+ const rows=(quizzes||[]) as any[];
+ const attemptRows=(attempts||[]) as any[];
  return <AdminFrame title="الاختبارات والنتائج" description="مساحة مستقلة لإنشاء اختبارات الدورات وتحرير أسئلتها ونشرها ومراجعة إعداداتها.">
   <div className="mb-6 rounded-3xl bg-[#174832] p-6 text-white">
    <div className="flex items-center gap-3"><span className="rounded-xl bg-white/10 p-3"><ClipboardList size={23}/></span><div><p className="text-xs text-[#e8c77f]">إدارة التقييم</p><h2 className="mt-1 text-2xl font-bold">الاختبارات منفصلة عن المحاضرات</h2></div></div>
