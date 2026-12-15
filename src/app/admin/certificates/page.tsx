@@ -1,4 +1,53 @@
-import Link from "next/link";import {requireStaffPermission} from "@/lib/admin-access";import {issueManual,revokeCertificate,createTemplate,setTemplateActive} from "./actions";import {Award} from "lucide-react";import AdminFrame from "@/components/admin-frame";
-export default async function CertificatesAdmin(){const {db}=await requireStaffPermission("manage_certificates");const [{data:students},{data:courses},{data:certs},{data:templates}]=await Promise.all([db.from("profiles").select("id,full_name").eq("role","member").order("full_name"),db.from("courses").select("id,title").order("title"),db.from("certificates").select("id,student_id,certificate_number,issue_type,issued_at,revoked_at,profiles!certificates_student_id_fkey(full_name),courses(title)").order("issued_at",{ascending:false}).limit(100),db.from("certificate_templates").select("id,title,active,min_quiz_score").order("created_at",{ascending:false})]);return <AdminFrame title="إدارة الشهادات" description="قوالب الشهادات وإصداراتها اليدوية والآلية وسجل التحقق."><section className="admin-panel"><div className="admin-panel-heading"><div><span className="section-eyebrow">إصدار مباشر</span><h2>إصدار شهادة يدوية</h2></div><span className="admin-panel-icon"><Award size={20}/></span></div><form action={issueManual} className="admin-course-form"><label>الطالب<select name="student_id" required><option value="">اختر الطالب</option>{students?.map(s=><option key={s.id} value={s.id}>{s.full_name||s.id}</option>)}</select></label><label>الدورة<select name="course_id" required><option value="">اختر الدورة</option>{courses?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><button type="submit">إصدار الشهادة</button></form></section>
-<section className="admin-panel mt-4"><div className="admin-panel-heading"><div><span className="section-eyebrow">إعدادات الإصدار الآلي</span><h2>قوالب الشهادات</h2></div><span className="admin-panel-icon"><Award size={20}/></span></div><form action={createTemplate} className="admin-course-form"><label>اسم القالب<input name="title" required placeholder="اسم القالب"/></label><label>أدنى درجة للاختبار<input name="min_quiz_score" type="number" min="0" max="100" defaultValue="70"/></label><label className="admin-check"><input type="checkbox" name="active" defaultChecked/> قالب نشط</label><button type="submit">إضافة قالب</button></form>{templates?.map(t=><div key={t.id} className="admin-course-row"><span className="admin-course-symbol"><Award size={18}/></span><div className="admin-course-info"><b>{t.title}</b><small>أدنى درجة للاختبار: {t.min_quiz_score}%</small></div><span className={t.active?"admin-status published":"admin-status draft"}>{t.active?"نشط":"متوقف"}</span><form action={async()=>{"use server";await setTemplateActive(t.id,!t.active)}}><button className="admin-toggle-button">{t.active?"تعطيل":"تفعيل"}</button></form></div>)}</section>
-<section className="admin-panel mt-4"><div className="admin-panel-heading"><div><span className="section-eyebrow">الأرشيف</span><h2>سجل الشهادات</h2></div></div>{certs?.map((c:any)=><article key={c.id} className="admin-course-row"><span className="admin-course-symbol"><Award size={18}/></span><div className="admin-course-info"><b>{c.profiles?.full_name||"طالب"} — {c.courses?.title||"دورة"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div><span className={c.revoked_at?"admin-status cancelled":"admin-status published"}>{c.revoked_at?"ملغاة":"سارية"}</span><div className="admin-row-actions"><Link href={`/certificates/${c.id}`}>عرض</Link>{!c.revoked_at&&<form action={async()=>{"use server";await revokeCertificate(c.id)}}><button>إلغاء</button></form>}</div></article>)}</section></AdminFrame>}
+import Link from "next/link";
+import {requireStaffPermission} from "@/lib/admin-access";
+import {issueManual,revokeCertificate,createTemplate,setTemplateActive} from "./actions";
+import CertificateTemplateEditor from "./template-editor";
+import {Award} from "lucide-react";
+import AdminFrame from "@/components/admin-frame";
+
+export default async function CertificatesAdmin(){
+ const {db}=await requireStaffPermission("manage_certificates");
+ const [{data:students},{data:courses},{data:certs},{data:templates}]=await Promise.all([
+  db.from("profiles").select("id,full_name").eq("role","member").order("full_name"),
+  db.from("courses").select("id,title").order("title"),
+  db.from("certificates").select("id,student_id,certificate_number,issue_type,issued_at,revoked_at,profiles!certificates_student_id_fkey(full_name),courses(title)").order("issued_at",{ascending:false}).limit(100),
+  db.from("certificate_templates").select("id,title,active,min_quiz_score,background_path,layout").order("created_at",{ascending:false})
+ ]);
+ return <AdminFrame title="إدارة الشهادات" description="قوالب الشهادات وإصداراتها اليدوية والآلية وسجل التحقق.">
+  <section className="admin-panel">
+   <div className="admin-panel-heading"><div><span className="section-eyebrow">إصدار مباشر</span><h2>إصدار شهادة يدوية</h2></div><span className="admin-panel-icon"><Award size={20}/></span></div>
+   <form action={issueManual} className="admin-course-form">
+    <label>الطالب<select name="student_id" required><option value="">اختر الطالب</option>{students?.map(s=><option key={s.id} value={s.id}>{s.full_name||s.id}</option>)}</select></label>
+    <label>الدورة<select name="course_id" required><option value="">اختر الدورة</option>{courses?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+    <button type="submit">إصدار الشهادة</button>
+   </form>
+  </section>
+  <section className="admin-panel mt-4">
+   <div className="admin-panel-heading"><div><span className="section-eyebrow">إعدادات الإصدار الآلي</span><h2>قوالب الشهادات</h2><p className="admin-panel-desc">أنشئ القالب، وارفع خلفيته، ثم اسحب عناصر الشهادة إلى مواضعها وشاهد المعاينة قبل الحفظ.</p></div><span className="admin-panel-icon"><Award size={20}/></span></div>
+   <form action={createTemplate} className="admin-course-form">
+    <label>اسم القالب<input name="title" required placeholder="اسم القالب"/></label>
+    <label>أدنى درجة للاختبار<input name="min_quiz_score" type="number" min="0" max="100" defaultValue="70"/></label>
+    <label className="admin-check"><input type="checkbox" name="active" defaultChecked/> قالب نشط</label>
+    <button type="submit">إضافة قالب جديد</button>
+   </form>
+   {templates?.length?templates.map((t:any)=><div key={t.id} className="mt-5 border-t border-stone-100 pt-4">
+    <div className="admin-course-row">
+     <span className="admin-course-symbol"><Award size={18}/></span>
+     <div className="admin-course-info"><b>{t.title}</b><small>أدنى درجة للاختبار: {t.min_quiz_score}%</small></div>
+     <span className={t.active?"admin-status published":"admin-status draft"}>{t.active?"نشط":"متوقف"}</span>
+     <form action={async()=>{"use server";await setTemplateActive(t.id,!t.active)}}><button className="admin-toggle-button">{t.active?"تعطيل":"تفعيل"}</button></form>
+    </div>
+    <CertificateTemplateEditor templateId={t.id} title={t.title} backgroundPath={t.background_path||null} layout={t.layout||null}/>
+   </div>):<div className="admin-empty"><Award size={25}/><b>لم تُنشأ قوالب بعد</b><p>أنشئ قالبًا للبدء في إعداد شكل الشهادة الآلية.</p></div>}
+  </section>
+  <section className="admin-panel mt-4">
+   <div className="admin-panel-heading"><div><span className="section-eyebrow">الأرشيف</span><h2>سجل الشهادات</h2></div></div>
+   {certs?.map((c:any)=><article key={c.id} className="admin-course-row">
+    <span className="admin-course-symbol"><Award size={18}/></span>
+    <div className="admin-course-info"><b>{c.profiles?.full_name||"طالب"} — {c.courses?.title||"دورة"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div>
+    <span className={c.revoked_at?"admin-status cancelled":"admin-status published"}>{c.revoked_at?"ملغاة":"سارية"}</span>
+    <div className="admin-row-actions"><Link href={`/certificates/${c.id}`}>عرض</Link>{!c.revoked_at&&<form action={async()=>{"use server";await revokeCertificate(c.id)}}><button>إلغاء</button></form>}</div>
+   </article>)}
+  </section>
+ </AdminFrame>;
+}
