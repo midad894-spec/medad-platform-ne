@@ -10,7 +10,7 @@ export default async function ManageCourse({params}:{params:Promise<{id:string}>
  const {db}=await requireStaffPermission("manage_courses");
  const [{data:course},{data:quizzes},{data:modules}]=await Promise.all([
   db.from("courses").select("id,title,description,level,category,published").eq("id",id).maybeSingle(),
-  db.from("quizzes").select("id,title,pass_percentage,published").eq("course_id",id).order("title"),
+  db.from("quizzes").select("id,title,pass_percentage,published,quiz_questions(id,question,options,correct_option,sort_order)").eq("course_id",id).order("title"),
   db.from("course_modules").select("id,title,sort_order,lessons(id,title,content,video_url,file_url,sort_order,is_preview,lesson_resources(id,title,provider,url,sort_order))").eq("course_id",id).order("sort_order")
  ]);
  if(!course)notFound();
