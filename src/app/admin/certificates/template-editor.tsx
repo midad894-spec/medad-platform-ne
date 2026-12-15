@@ -58,16 +58,6 @@ export default function CertificateTemplateEditor({templateId,title,backgroundPa
   catch(e){setError(e instanceof Error?e.message:"تعذّر حفظ التصميم.");}
   finally{setSaving(false);}
  };
- const move=(event:React.DragEvent<HTMLButtonElement>)=>{
-  event.preventDefault();
-  const rect=event.currentTarget.parentElement?.getBoundingClientRect();
-  const key=event.dataTransfer.getData("text/medad-field") as FieldKey;
-  if(!rect||!DEFAULT_FIELDS.some(f=>f.key===key))return;
-  const x=Math.max(3,Math.min(97,((event.clientX-rect.left)/rect.width)*100));
-  const y=Math.max(4,Math.min(96,((event.clientY-rect.top)/rect.height)*100));
-  setDesign(current=>({...current,fields:current.fields.map(f=>f.key===key?{...f,x,y}:f)}));
-  setSelected(key);
- };
  const sample=(key:FieldKey)=>({brand:"مِنصَّة مِداد التعليمية",heading:"شهادة إتمام",intro:"تُشهد منصة مِداد بأن",student:"اسم الطالب",courseIntro:"قد أتمّ متطلبات الدورة التعليمية",course:"اسم الدورة التعليمية",date:"١٥ ديسمبر ٢٠٢٦",serial:"MD-XXXXXXXXXXXX",qr:"QR",signature:"إدارة مِداد"}[key]);
  return <section className="mt-5 rounded-2xl border border-[#e8e4d8] bg-[#fbfaf5] p-4 sm:p-5">
   <div className="flex flex-wrap items-center justify-between gap-3">
