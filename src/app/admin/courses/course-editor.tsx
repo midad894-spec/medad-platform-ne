@@ -14,12 +14,11 @@ export default function CourseEditor({course=null}:{course?:any|null}){
   const form=new FormData(event.currentTarget);
   setError("");
   startTransition(async()=>{
-   try{await saveCourse(course?.id??null,form);setOpen(false);useRouterRefresh();}
+   try{await saveCourse(course?.id??null,form);setOpen(false);router.refresh();}
    catch(e){setError(e instanceof Error?e.message:"تعذّر حفظ بيانات الدورة.");}
   });
  }
  const router=useRouter();
- function useRouterRefresh(){router.refresh();}
  return <>
   <button type="button" onClick={()=>setOpen(true)} className={editing?"inline-flex items-center gap-2 rounded-xl border border-[#cbd8ca] bg-white px-3 py-2 text-xs font-bold text-[#315e43] hover:bg-[#f4f7f1]":"inline-flex items-center gap-2 rounded-xl bg-[#174832] px-4 py-3 text-sm font-bold text-white hover:bg-[#123d2c]"}>
    {editing?<Pencil size={15}/>:<Plus size={17}/>} {editing?"تعديل بيانات الدورة":"إضافة دورة جديدة"}
