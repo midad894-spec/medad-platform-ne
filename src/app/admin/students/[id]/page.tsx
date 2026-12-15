@@ -20,8 +20,8 @@ export default async function StudentProgressPage({params}:{params:Promise<{id:s
   db.from("certificates").select("id,certificate_number,issue_type,issued_at,revoked_at,course_id,courses(title)").eq("student_id",id).order("issued_at",{ascending:false})
  ]);
  if(!student)notFound();
- const completedIds=new Set((progress||[]).map((x:any)=>x.lesson_id));
- const totalLessons=(enrollments||[]).reduce((n:any,e:any)=>n+((Array.isArray(e.courses)?e.courses[0]:e.courses)?.course_modules||[]).reduce((m:number,mod:any)=>m+(mod.lessons||[]).length,0),0);
+ const enrollmentRows=(enrollments||[]) as any[];\n const attemptRows=(attempts||[]) as any[];\n const certificateRows=(certificates||[]) as any[];\n const completedIds=new Set((progress||[]).map((x:any)=>x.lesson_id));
+ const totalLessons=enrollmentRows.reduce((n:number,e:any)=>{const course=Array.isArray(e.courses)?e.courses[0]:e.courses;return n+(course?.course_modules||[]).reduce((m:number,mod:any)=>m+(mod.lessons||[]).length,0);},0);
  const completedLessons=(progress||[]).length;
  const passedAttempts=(attempts||[]).filter((x:any)=>x.passed).length;
  return <AdminFrame title="ملف الطالب" description="متابعة الالتحاقات وإنجاز الدروس ونتائج الاختبارات والشهادات الصادرة.">
@@ -29,10 +29,10 @@ export default async function StudentProgressPage({params}:{params:Promise<{id:s
   <section className="admin-panel">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">الملف التعليمي</span><h2>{student.full_name||"طالب بلا اسم"}</h2><p className="admin-panel-desc">تاريخ إنشاء الحساب: {new Date(student.created_at).toLocaleDateString("ar")}</p></div><span className="admin-panel-icon"><GraduationCap size={22}/></span></div>
    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-    <div className="rounded-2xl bg-[#f6f7f2] p-4"><BookOpen size={19}/><small className="mt-2 block text-stone-500">الدورات</small><b className="mt-1 block text-2xl">{enrollments?.length||0}</b></div>
+    <div className="rounded-2xl bg-[#f6f7f2] p-4"><BookOpen size={19}/><small className="mt-2 block text-stone-500">الدورات</small><b className="mt-1 block text-2xl">{enrollmentRows.length}</b></div>
     <div className="rounded-2xl bg-[#f6f7f2] p-4"><CheckCircle2 size={19}/><small className="mt-2 block text-stone-500">الدروس المنجزة</small><b className="mt-1 block text-2xl">{completedLessons}</b><small className="text-stone-500">من {totalLessons} درسًا</small></div>
-    <div className="rounded-2xl bg-[#f6f7f2] p-4"><ClipboardList size={19}/><small className="mt-2 block text-stone-500">محاولات الاختبار</small><b className="mt-1 block text-2xl">{attempts?.length||0}</b></div>
-    <div className="rounded-2xl bg-[#f6f7f2] p-4"><Award size={19}/><small className="mt-2 block text-stone-500">الشهادات السارية</small><b className="mt-1 block text-2xl">{(certificates||[]).filter((x:any)=>!x.revoked_at).length}</b></div>
+    <div className="rounded-2xl bg-[#f6f7f2] p-4"><ClipboardList size={19}/><small className="mt-2 block text-stone-500">محاولات الاختبار</small><b className="mt-1 block text-2xl">{attemptRows.length}</b></div>
+    <div className="rounded-2xl bg-[#f6f7f2] p-4"><Award size={19}/><small className="mt-2 block text-stone-500">الشهادات السارية</small><b className="mt-1 block text-2xl">{certificateRows.filter((x:any)=>!x.revoked_at).length}</b></div>
    </div>
   </section>
 
@@ -55,13 +55,13 @@ export default async function StudentProgressPage({params}:{params:Promise<{id:s
 
   <section className="admin-panel mt-4">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">التقييم والتحصيل</span><h2>سجل محاولات الاختبارات</h2><p className="admin-panel-desc">تُعرض الدرجات وحالة الاجتياز فقط، دون كشف إجابات الطالب أو مفاتيح التصحيح.</p></div><span className="admin-panel-icon"><ClipboardList size={20}/></span></div>
-   {attempts?.length?attempts.map((a:any)=><article key={a.id} className="admin-course-row"><span className="admin-course-symbol"><ClipboardList size={18}/></span><div className="admin-course-info"><b>{a.quizzes?.title||"اختبار"}</b><small>{a.quizzes?.courses?.title||"دورة"} · {new Date(a.submitted_at).toLocaleString("ar")}</small></div><b className="text-sm">{Number(a.score).toFixed(1)}%</b><span className={a.passed?"admin-status published":"admin-status cancelled"}>{a.passed?"اجتاز":"لم يجتز"}</span></article>):<div className="admin-empty"><ClipboardList size={25}/><b>لا توجد محاولات مسجلة</b></div>}
+   {attemptRows.length?attemptRows.map((a:any)=>{const quiz=Array.isArray(a.quizzes)?a.quizzes[0]:a.quizzes;const quizCourse=Array.isArray(quiz?.courses)?quiz.courses[0]:quiz?.courses;return <article key={a.id} className="admin-course-row"><span className="admin-course-symbol"><ClipboardList size={18}/></span><div className="admin-course-info"><b>{quiz?.title||"اختبار"}</b><small>{quizCourse?.title||"دورة"} · {new Date(a.submitted_at).toLocaleString("ar")}</small></div><b className="text-sm">{Number(a.score).toFixed(1)}%</b><span className={a.passed?"admin-status published":"admin-status cancelled"}>{a.passed?"اجتاز":"لم يجتز"}</span></article>}):<div className="admin-empty"><ClipboardList size={25}/><b>لا توجد محاولات مسجلة</b></div>}
    <p className="mt-3 text-xs text-stone-500">عدد مرات الاجتياز: {passedAttempts}</p>
   </section>
 
   <section className="admin-panel mt-4">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">ثمرة التعلم</span><h2>الشهادات الصادرة</h2></div><span className="admin-panel-icon"><Award size={20}/></span></div>
-   {certificates?.length?certificates.map((c:any)=><article key={c.id} className="admin-course-row"><span className="admin-course-symbol"><Award size={18}/></span><div className="admin-course-info"><b>{c.courses?.title||"شهادة"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div><span className={c.revoked_at?"admin-status cancelled":"admin-status published"}>{c.revoked_at?"ملغاة":"سارية"}</span><Link href={"/certificates/"+c.id} className="text-xs font-bold text-[#315e43]">عرض</Link></article>):<div className="admin-empty"><Award size={25}/><b>لا توجد شهادات صادرة لهذا الطالب</b></div>}
+   {certificateRows.length?certificateRows.map((c:any)=>{const certCourse=Array.isArray(c.courses)?c.courses[0]:c.courses;return <article key={c.id} className="admin-course-row"><span className="admin-course-symbol"><Award size={18}/></span><div className="admin-course-info"><b>{certCourse?.title||"شهادة"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div><span className={c.revoked_at?"admin-status cancelled":"admin-status published"}>{c.revoked_at?"ملغاة":"سارية"}</span><Link href={"/certificates/"+c.id} className="text-xs font-bold text-[#315e43]">عرض</Link></article>}):<div className="admin-empty"><Award size={25}/><b>لا توجد شهادات صادرة لهذا الطالب</b></div>}
   </section>
  </AdminFrame>;
 }
