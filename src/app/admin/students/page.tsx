@@ -3,7 +3,7 @@ import {requireStaffPermission} from "@/lib/admin-access";
 import AdminFrame from "@/components/admin-frame";
 import {Users,ArrowLeft,UserRoundSearch} from "lucide-react";
 export default async function StudentsAdmin(){
- const {db}=await requireStaffPermission("manage_students");
+ const {db,user}=await requireStaffPermission("manage_students");\n const {data:viewer}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();\n const canOpenProgress=viewer?.role==="admin";
  const {data:students}=await db.from("profiles").select("id,full_name,created_at").eq("role","member").order("created_at",{ascending:false});
  return <AdminFrame title="إدارة الطلاب" description="استعراض حسابات الطلاب وفتح الملف التعليمي لمتابعة التقدم والنتائج.">
   <section className="admin-panel">
@@ -13,7 +13,7 @@ export default async function StudentsAdmin(){
     <span className="admin-course-symbol"><Users size={18}/></span>
     <div className="admin-course-info"><b>{s.full_name||"طالب بلا اسم"}</b><small>انضم في {new Date(s.created_at).toLocaleDateString("ar")}</small></div>
     <span className="admin-status published">حساب طالب</span>
-    <Link href={"/admin/students/"+s.id} className="inline-flex items-center gap-2 rounded-xl border border-[#cbd8ca] px-3 py-2 text-xs font-bold text-[#315e43]"><UserRoundSearch size={15}/> الملف التعليمي <ArrowLeft size={13}/></Link>
+    {canOpenProgress?<Link href={"/admin/students/"+s.id} className="inline-flex items-center gap-2 rounded-xl border border-[#cbd8ca] px-3 py-2 text-xs font-bold text-[#315e43]"><UserRoundSearch size={15}/> الملف التعليمي <ArrowLeft size={13}/></Link>:<span className="admin-id-short">{s.id.slice(0,8)}…</span> }
    </article>):<div className="admin-empty"><Users size={27}/><b>لا يوجد طلاب مسجلون حتى الآن</b><p>ستظهر الحسابات الجديدة هنا.</p></div>}
   </section>
   <div className="admin-bottom-link"><Link href="/admin/enrollments">إدارة تسجيلات الدورات <ArrowLeft size={15}/></Link></div>
