@@ -34,6 +34,18 @@ export default async function AdminReports(){
  const pendingTasks=counts[17].count||0;
  const publishedChallenges=counts[18].count||0;
  const validCertificates=counts[19].count||0;
+ const since=new Date();since.setDate(1);since.setHours(0,0,0,0);since.setMonth(since.getMonth()-5);const sinceIso=since.toISOString();
+ const [{data:leaderboard},{data:recentEnrollments},{data:recentCertificates},{data:recentPoints}]=await Promise.all([
+  db.from("admin_points_leaderboard").select("user_id,full_name,total_points,awards_count").order("total_points",{ascending:false}).limit(10),
+  db.from("enrollments").select("created_at").gte("created_at",sinceIso),
+  db.from("certificates").select("issued_at").gte("issued_at",sinceIso),
+  db.from("points_ledger").select("created_at,points").gte("created_at",sinceIso)
+ ]);
+ const months=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);d.setMonth(d.getMonth()-5+i);return {key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString("ar",{month:"short"})};});
+ const keyOf=(value:string)=>{const d=new Date(value);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");};
+ const monthly=months.map(m=>({...m,enrollments:(recentEnrollments||[]).filter(x=>keyOf(x.created_at)===m.key).length,certificates:(recentCertificates||[]).filter(x=>keyOf(x.issued_at)===m.key).length,points:(recentPoints||[]).filter(x=>keyOf(x.created_at)===m.key).reduce((n,x)=>n+(x.points||0),0)}));
+ const maxEnrollments=Math.max(1,...monthly.map(x=>x.enrollments)),maxCertificates=Math.max(1,...monthly.map(x=>x.certificates)),maxPoints=Math.max(1,...monthly.map(x=>x.points));
+
  const enrollmentBase=activeEnrollments+completedEnrollments;
  const taskBase=doneTasks+pendingTasks;
  const enrollmentRate=enrollmentBase?Math.round(completedEnrollments/enrollmentBase*100):0;
@@ -65,6 +77,14 @@ export default async function AdminReports(){
     <article className="admin-stat-card"><span className="admin-stat-icon"><Target size={21}/></span><div><small>تحديات منشورة</small><b>{publishedChallenges}</b><span>تحديات ظاهرة للأعضاء</span></div></article>
     <article className="admin-stat-card"><span className="admin-stat-icon"><Award size={21}/></span><div><small>شهادات سارية</small><b>{validCertificates}</b><span>غير ملغاة</span></div></article>
    </div>
+  </section>
+  <section className="admin-panel mt-4"><div className="admin-panel-heading"><div><span className="section-eyebrow">الحركة خلال آخر ستة أشهر</span><h2>النشاط الشهري</h2></div><span className="admin-panel-icon"><TrendingUp size={20}/></span></div>
+   <p className="admin-panel-desc">تسجيلات الدورات والشهادات الصادرة والنقاط الممنوحة، بحسب تاريخ كل سجل.</p>
+   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{monthly.map(m=><article key={m.key} className="admin-shortcut"><div className="w-full"><b>{m.label}</b><div className="mt-3 space-y-3"><div><div className="mb-1 flex justify-between text-xs"><span>تسجيلات</span><strong>{m.enrollments}</strong></div><div className="h-2 overflow-hidden rounded-full bg-[#e8e2d4]"><div className="h-full rounded-full bg-[#41694a]" style={{width:(m.enrollments/maxEnrollments*100)+"%"}}/></div></div><div><div className="mb-1 flex justify-between text-xs"><span>شهادات</span><strong>{m.certificates}</strong></div><div className="h-2 overflow-hidden rounded-full bg-[#e8e2d4]"><div className="h-full rounded-full bg-[#b18a48]" style={{width:(m.certificates/maxCertificates*100)+"%"}}/></div></div><div><div className="mb-1 flex justify-between text-xs"><span>نقاط ممنوحة</span><strong>{m.points}</strong></div><div className="h-2 overflow-hidden rounded-full bg-[#e8e2d4]"><div className="h-full rounded-full bg-[#8c7652]" style={{width:(m.points/maxPoints*100)+"%"}}/></div></div></div></div></article>)}</div>
+  </section>
+  <section className="admin-panel mt-4"><div className="admin-panel-heading"><div><span className="section-eyebrow">الإنجاز والتحفيز</span><h2>لوحة صدارة النقاط</h2></div><span className="admin-panel-icon"><Star size={20}/></span></div>
+   <p className="admin-panel-desc">ترتيب الأعضاء وفق مجموع النقاط المسجلة، دون إظهار تفاصيل شخصية أو بيانات دخول.</p>
+   {leaderboard?.length?<div className="space-y-2">{leaderboard.map((entry:any,index:number)=><article key={entry.user_id} className="admin-course-row"><span className="admin-course-symbol font-bold">{index+1}</span><div className="admin-course-info"><b>{entry.full_name||"عضو مِداد"}</b><small>{entry.awards_count} عملية منح</small></div><strong className="text-[#41694a]">{entry.total_points} نقطة</strong></article>)}</div>:<div className="admin-empty">لم تُسجَّل نقاط بعد.</div>}
   </section>
   <section className="admin-panel mt-4"><div className="admin-panel-heading"><div><span className="section-eyebrow">ملفات قابلة للتنزيل</span><h2>تصدير البيانات</h2></div><span className="admin-panel-icon"><FileSpreadsheet size={20}/></span></div>
    <p className="admin-panel-desc">تُنشأ الملفات عند الطلب من أحدث البيانات. لا تتضمن كلمات مرور أو مفاتيح دخول أو عناوين البريد الإلكتروني لرسائل التواصل.</p>
