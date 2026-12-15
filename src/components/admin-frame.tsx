@@ -9,6 +9,7 @@ export default async function AdminFrame({title,description,children}:{title:str
   {href:"/admin/enrollments",label:"التسجيلات",icon:GraduationCap,permission:"manage_enrollments"},
   {href:"/admin/certificates",label:"الشهادات",icon:Award,permission:"manage_certificates"},
   {href:"/admin/courses",label:"إدارة الدورات",icon:BookOpen,permission:"manage_courses"},
+  {href:"/admin/exams",label:"الاختبارات والنتائج",icon:ClipboardList,permission:"manage_courses"},
   {href:"/admin/operations",label:"اللجان والمهام والتقويم",icon:ClipboardList,permission:"manage_operations"},
   {href:"/admin/support",label:"الدعم والتواصل",icon:HelpCircle,permission:"manage_support"},
   {href:"/admin/initiatives",label:"المبادرات والأنشطة",icon:CalendarDays,permission:"manage_initiatives"},
