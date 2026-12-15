@@ -2,11 +2,11 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {requireRootAdmin} from "@/lib/admin-access";
 import AdminFrame from "@/components/admin-frame";
-import {ArrowRight,ArrowLeft,BookOpen,CheckCircle2,ClipboardList,Award,Clock3,GraduationCap} from "lucide-react";
+import {ArrowRight,ArrowLeft,BookOpen,CheckCircle2,ClipboardList,Award,GraduationCap} from "lucide-react";
 
 type EnrollmentRow = {
  id:string;status:string;created_at:string;
- courses?:{id:string;title:string;course_modules?:{id:string;lessons?:{id:string;title:string}[] }[]} | null;
+ courses?:{id:string;title:string;course_modules?:{id:string;lessons?:{id:string;title:string}[] }[]}[] | null;
 };
 
 export default async function StudentProgressPage({params}:{params:Promise<{id:string}>}) {
@@ -39,7 +39,7 @@ export default async function StudentProgressPage({params}:{params:Promise<{id:s
   <section className="admin-panel mt-4">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">المسار التعليمي</span><h2>الدورات والإنجاز</h2></div></div>
    {enrollments?.length?(enrollments as EnrollmentRow[]).map((e)=>{
-    const course=e.courses;
+    const course=Array.isArray(e.courses)?e.courses[0]:e.courses;
     const lessons=(course?.course_modules||[]).flatMap(m=>m.lessons||[]);
     const done=lessons.filter(l=>completedIds.has(l.id)).length;
     const percent=lessons.length?Math.round(done*100/lessons.length):0;
