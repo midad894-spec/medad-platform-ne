@@ -1,8 +1,8 @@
 import {addQuiz,addQuestion,updateQuiz,updateQuestion,moveQuestion} from "./quiz-actions";
 import {ArrowDown,ArrowUp,CheckCircle2,ClipboardList,Plus,Save} from "lucide-react";
 export default function QuizSection({courseId,quizzes}:{courseId:string,quizzes:any[]}){
- return <section className="mt-8 rounded-3xl border border-[#e6e0d3] bg-white p-5 shadow-sm sm:p-7" dir="rtl">
-  <div className="flex items-center gap-3"><span className="rounded-xl bg-[#edf3ed] p-3"><ClipboardList size={21}/></span><div><h2 className="text-xl font-bold text-[#183d2d]">إدارة الاختبارات</h2><p className="mt-1 text-sm text-stone-500">إنشاء الاختبارات وتحرير الأسئلة والإجابات وترتيبها.</p></div></div>
+ return <section className="mt-0 rounded-2xl border-0 bg-transparent p-0 shadow-none" dir="rtl">
+  <div className="flex items-center gap-3"><span className="rounded-xl bg-[#edf3ed] p-3"><ClipboardList size={21}/></span><div><h2 className="text-xl font-bold text-[#183d2d]">اختبارات الدورة</h2><p className="mt-1 text-sm text-stone-500">إنشاء الاختبارات وتحرير الأسئلة والإجابات وترتيبها.</p></div></div>
   <form action={addQuiz.bind(null,courseId)} className="mt-5 grid gap-3 rounded-2xl bg-[#f8f7f2] p-4 sm:grid-cols-2">
    <label className="text-xs font-bold text-stone-600 sm:col-span-2">عنوان الاختبار<input name="title" required maxLength={180} placeholder="مثال: اختبار الوحدة الأولى" className="mt-1 w-full rounded-xl border border-stone-200 bg-white p-3 text-sm font-normal"/></label>
    <label className="text-xs font-bold text-stone-600">نسبة النجاح المطلوبة %<input name="pass_percentage" type="number" min="1" max="100" defaultValue="70" required className="mt-1 w-full rounded-xl border border-stone-200 bg-white p-3 text-sm font-normal"/></label>
