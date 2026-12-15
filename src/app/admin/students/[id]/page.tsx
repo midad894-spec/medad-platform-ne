@@ -21,7 +21,7 @@ export default async function StudentProgressPage({params}:{params:Promise<{id:s
  ]);
  if(!student)notFound();
  const completedIds=new Set((progress||[]).map((x:any)=>x.lesson_id));
- const totalLessons=(enrollments||[]).reduce((n:any,e:any)=>n+(e.courses?.course_modules||[]).reduce((m:number,mod:any)=>m+(mod.lessons||[]).length,0),0);
+ const totalLessons=(enrollments||[]).reduce((n:any,e:any)=>n+((Array.isArray(e.courses)?e.courses[0]:e.courses)?.course_modules||[]).reduce((m:number,mod:any)=>m+(mod.lessons||[]).length,0),0);
  const completedLessons=(progress||[]).length;
  const passedAttempts=(attempts||[]).filter((x:any)=>x.passed).length;
  return <AdminFrame title="ملف الطالب" description="متابعة الالتحاقات وإنجاز الدروس ونتائج الاختبارات والشهادات الصادرة.">
