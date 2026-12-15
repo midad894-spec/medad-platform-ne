@@ -11,7 +11,7 @@ export default async function CertificatesAdmin(){
   db.from("profiles").select("id,full_name").eq("role","member").order("full_name"),
   db.from("courses").select("id,title").order("title"),
   db.from("certificates").select("id,student_id,certificate_number,issue_type,issued_at,revoked_at,profiles!certificates_student_id_fkey(full_name),courses(title)").order("issued_at",{ascending:false}).limit(100),
-  db.from("certificate_templates").select("id,title,active,min_quiz_score,background_path,layout").order("created_at",{ascending:false})
+  db.from("certificate_templates").select("id,title,active,min_quiz_score,background_path,layout,course_id,issue_mode").order("created_at",{ascending:false})
  ]);
  return <AdminFrame title="إدارة الشهادات" description="قوالب الشهادات وإصداراتها اليدوية والآلية وسجل التحقق.">
   <section className="admin-panel">
@@ -26,6 +26,8 @@ export default async function CertificatesAdmin(){
    <div className="admin-panel-heading"><div><span className="section-eyebrow">إعدادات الإصدار الآلي</span><h2>قوالب الشهادات</h2><p className="admin-panel-desc">أنشئ القالب، وارفع خلفيته، ثم اسحب عناصر الشهادة إلى مواضعها وشاهد المعاينة قبل الحفظ.</p></div><span className="admin-panel-icon"><Award size={20}/></span></div>
    <form action={createTemplate} className="admin-course-form">
     <label>اسم القالب<input name="title" required placeholder="اسم القالب"/></label>
+    <label>نطاق القالب<select name="course_id"><option value="">قالب افتراضي لجميع الدورات</option>{courses?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+    <label>طريقة الاستحقاق<select name="issue_mode" defaultValue="completion"><option value="completion">إتمام الدروس والاختبارات</option><option value="quiz_score">اجتياز الاختبارات بالدرجة المطلوبة</option><option value="lessons_only">إتمام جميع الدروس دون اختبار</option><option value="manual">إصدار يدوي فقط</option></select></label>
     <label>أدنى درجة للاختبار<input name="min_quiz_score" type="number" min="0" max="100" defaultValue="70"/></label>
     <label className="admin-check"><input type="checkbox" name="active" defaultChecked/> قالب نشط</label>
     <button type="submit">إضافة قالب جديد</button>
@@ -33,7 +35,7 @@ export default async function CertificatesAdmin(){
    {templates?.length?templates.map((t:any)=><div key={t.id} className="mt-5 border-t border-stone-100 pt-4">
     <div className="admin-course-row">
      <span className="admin-course-symbol"><Award size={18}/></span>
-     <div className="admin-course-info"><b>{t.title}</b><small>أدنى درجة للاختبار: {t.min_quiz_score}%</small></div>
+     <div className="admin-course-info"><b>{t.title}</b><small>{t.course_id?(courses?.find((course:any)=>course.id===t.course_id)?.title||"دورة محددة"):"قالب افتراضي لجميع الدورات"} · {t.issue_mode==="quiz_score"?"الاستحقاق بالاختبار":t.issue_mode==="lessons_only"?"إتمام الدروس":t.issue_mode==="manual"?"يدوي فقط":"إتمام الدروس والاختبارات"} · أدنى درجة: {t.min_quiz_score}%</small></div>
      <span className={t.active?"admin-status published":"admin-status draft"}>{t.active?"نشط":"متوقف"}</span>
      <form action={async()=>{"use server";await setTemplateActive(t.id,!t.active)}}><button className="admin-toggle-button">{t.active?"تعطيل":"تفعيل"}</button></form>
     </div>
