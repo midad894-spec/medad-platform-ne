@@ -2,15 +2,13 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {requireStaffPermission} from "@/lib/admin-access";
 import {addModule,addLesson,addLessonResource,renameModule,moveModule,updateLesson,moveLesson} from "./actions";
-import QuizSection from "./quiz-section";
 import {ArrowDown,ArrowUp,BookOpen,ExternalLink,FilePlus2,Layers3,Plus,Save,Video} from "lucide-react";
 
 export default async function ManageCourse({params}:{params:Promise<{id:string}>}){
  const {id}=await params;
  const {db}=await requireStaffPermission("manage_courses");
- const [{data:course},{data:quizzes},{data:modules}]=await Promise.all([
+ const [{data:course},{data:modules}]=await Promise.all([
   db.from("courses").select("id,title,description,level,category,published").eq("id",id).maybeSingle(),
-  db.from("quizzes").select("id,title,pass_percentage,published,quiz_questions(id,question,options,correct_option,sort_order)").eq("course_id",id).order("title"),
   db.from("course_modules").select("id,title,sort_order,lessons(id,title,content,video_url,file_url,sort_order,is_preview,lesson_resources(id,title,provider,url,sort_order))").eq("course_id",id).order("sort_order")
  ]);
  if(!course)notFound();
@@ -45,7 +43,6 @@ export default async function ManageCourse({params}:{params:Promise<{id:string}>
     </section>)}
     {!modules?.length&&<div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-stone-500">لم تُضف وحدات لهذه الدورة بعد. ابدأ بإضافة الوحدة الأولى أعلاه.</div>}
    </div>
-   <QuizSection courseId={id} quizzes={quizzes||[]}/>
   </div>
  </main>;
 }
