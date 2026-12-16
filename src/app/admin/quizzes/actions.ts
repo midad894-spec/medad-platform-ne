@@ -41,12 +41,12 @@ export async function addQuizQuestion(quizId:string,form:FormData){
 export async function updateQuizQuestion(quizId:string,questionId:string,form:FormData){
  const db=await admin(),question=text(form,"question"),type=text(form,"question_type")||"multiple_choice",points=Number(form.get("points")||1),rawAnswer=text(form,"answer_key"),imageUrl=text(form,"image_url");
  const valid=["multiple_choice","checkboxes","dropdown","short_answer","paragraph","linear_scale","date","time"];
- const options=text(form,"options").split("\\n").map(x=>x.trim()).filter(Boolean);
+ const options=text(form,"options").split("\n").map(x=>x.trim()).filter(Boolean);
  if(!question||!valid.includes(type)||!Number.isFinite(points)||points<0)throw new Error("راجع نص السؤال ونوعه ودرجته.");
  if(["multiple_choice","checkboxes","dropdown","linear_scale"].includes(type)&&options.length<2)throw new Error("أدخل خيارين على الأقل لهذا السؤال.");
  if(imageUrl&&!(imageUrl.startsWith("https://")||imageUrl.startsWith("http://")))throw new Error("رابط صورة السؤال غير صالح.");
  let answer:any=null;
- if(type==="checkboxes"||type==="short_answer")answer=rawAnswer.split("\\n").map(x=>x.trim()).filter(Boolean);
+ if(type==="checkboxes"||type==="short_answer")answer=rawAnswer.split("\n").map(x=>x.trim()).filter(Boolean);
  else if(type!=="paragraph")answer=rawAnswer;
  if(type!=="paragraph"&&(!answer||(Array.isArray(answer)&&!answer.length)))throw new Error("أدخل الإجابة الصحيحة أو الإجابات المقبولة.");
  const {error}=await db.from("quiz_questions").update({question,question_type:type,options,correct_option:null,answer_key:answer===null?null:JSON.stringify(answer),required:form.get("required")==="on",points,description:text(form,"description")||null,image_url:imageUrl||null}).eq("id",questionId).eq("quiz_id",quizId);
