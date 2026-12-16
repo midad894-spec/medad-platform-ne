@@ -111,7 +111,8 @@ grant execute on function public.submit_quiz_attempt(uuid,jsonb) to authenticate
 grant select,insert,update,delete on public.quizzes,public.quiz_questions to authenticated;
 grant select,delete on public.quiz_attempts to authenticated;
 
-drop policy if exists "questions visible with published quiz" on public.quiz_questions;\ndrop policy if exists "only admins read question keys" on public.quiz_questions;
+drop policy if exists "questions visible with published quiz" on public.quiz_questions;
+drop policy if exists "only admins read question keys" on public.quiz_questions;
 create policy "course managers read quiz question keys"
 on public.quiz_questions for select to authenticated
 using (public.is_admin() or public.has_staff_permission('manage_courses'));
