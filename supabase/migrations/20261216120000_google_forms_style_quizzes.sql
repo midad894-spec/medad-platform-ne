@@ -132,3 +132,8 @@ drop policy if exists "staff reads quiz attempts" on public.quiz_attempts;
 create policy "staff reads quiz attempts"
 on public.quiz_attempts for select to authenticated
 using (public.has_staff_permission('manage_courses'));
+
+drop policy if exists "staff deletes quiz attempts" on public.quiz_attempts;
+create policy "staff deletes quiz attempts"
+on public.quiz_attempts for delete to authenticated
+using (public.has_staff_permission('manage_courses'));
