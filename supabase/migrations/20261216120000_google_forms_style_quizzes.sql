@@ -103,3 +103,32 @@ begin
  return query select v_id,v_score,v_score>=v_quiz.pass_percentage;
 end; $$;
 grant execute on function public.submit_quiz_attempt(uuid,jsonb) to authenticated;
+
+
+-- Delegated course managers may manage quiz definitions and review submissions.
+-- Correct answer keys remain private to admins and course managers; students receive
+-- only the safe question payload through get_quiz_questions().
+grant select,insert,update,delete on public.quizzes,public.quiz_questions to authenticated;
+grant select on public.quiz_attempts to authenticated;
+
+drop policy if exists "only admins read question keys" on public.quiz_questions;
+create policy "course managers read quiz question keys"
+on public.quiz_questions for select to authenticated
+using (public.is_admin() or public.has_staff_permission('manage_courses'));
+
+drop policy if exists "staff manages quizzes" on public.quizzes;
+create policy "staff manages quizzes"
+on public.quizzes for all to authenticated
+using (public.has_staff_permission('manage_courses'))
+with check (public.has_staff_permission('manage_courses'));
+
+drop policy if exists "staff manages quiz questions" on public.quiz_questions;
+create policy "staff manages quiz questions"
+on public.quiz_questions for all to authenticated
+using (public.has_staff_permission('manage_courses'))
+with check (public.has_staff_permission('manage_courses'));
+
+drop policy if exists "staff reads quiz attempts" on public.quiz_attempts;
+create policy "staff reads quiz attempts"
+on public.quiz_attempts for select to authenticated
+using (public.has_staff_permission('manage_courses'));
