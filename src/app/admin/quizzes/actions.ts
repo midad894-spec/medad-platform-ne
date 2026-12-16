@@ -52,6 +52,7 @@ export async function updateQuizQuestion(quizId:string,questionId:string,form:Fo
  const {error}=await db.from("quiz_questions").update({question,question_type:type,options,correct_option:null,answer_key:answer===null?null:JSON.stringify(answer),required:form.get("required")==="on",points,description:text(form,"description")||null,image_url:imageUrl||null}).eq("id",questionId).eq("quiz_id",quizId);
  if(error)throw new Error(error.message);revalidatePath("/admin/quizzes/"+quizId);revalidatePath("/quizzes/"+quizId);
 }
-\nexport async function deleteQuizQuestion(quizId:string,questionId:string){
+
+export async function deleteQuizQuestion(quizId:string,questionId:string){
  const db=await admin();const {error}=await db.from("quiz_questions").delete().eq("id",questionId).eq("quiz_id",quizId);if(error)throw new Error(error.message);revalidatePath("/admin/quizzes/"+quizId);
 }
