@@ -25,7 +25,7 @@ export default function QuizManager({courses,quizzes,selectedCourseId}:{courses:
      <input type="hidden" name="course_id" value={courseId}/>{courseId&&<p className="text-xs font-normal text-[#1d6b5c]">تم اختيار: {courses.find(c=>c.id===courseId)?.title}</p>}
     </div>
     <label className="grid gap-2 text-sm font-bold text-[#355744]">درجة النجاح (%)<input name="pass_percentage" type="number" min="1" max="100" defaultValue="70" className="rounded-xl border border-stone-200 bg-white p-3 font-normal"/></label>
-    <button disabled={!courses.length} className="flex items-center justify-center gap-2 rounded-xl bg-[#1d7464] p-3 font-bold text-white disabled:opacity-50">إنشاء ومتابعة إعداد الأسئلة <ArrowLeft size={16}/></button>{!courses.length&&<p className="text-xs text-amber-700">أنشئ دورة أولًا حتى تتمكن من ربط الاختبار بها.</p>}
+    <button disabled={!courses.length||!courseId} className="flex items-center justify-center gap-2 rounded-xl bg-[#1d7464] p-3 font-bold text-white disabled:opacity-50">إنشاء ومتابعة إعداد الأسئلة <ArrowLeft size={16}/></button>{!courses.length&&<p className="text-xs text-amber-700">أنشئ دورة أولًا حتى تتمكن من ربط الاختبار بها.</p>}
    </form>
   </section>
  </div>;
