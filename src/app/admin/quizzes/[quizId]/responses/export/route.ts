@@ -4,7 +4,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{quizId:stri
  const {quizId}=await params;const {db}=await requireStaffPermission("manage_courses");
  const [{data:quiz},{data:attempts,error}]=await Promise.all([
   db.from("quizzes").select("title").eq("id",quizId).maybeSingle(),
-  db.from("quiz_attempts").select("id,student_id,score,passed,answers,submitted_at").eq("quiz_id",quizId).order("created_at",{ascending:false})
+  db.from("quiz_attempts").select("id,student_id,score,passed,answers,submitted_at").eq("quiz_id",quizId).order("submitted_at",{ascending:false})
  ]);
  if(!quiz)return NextResponse.json({error:"Quiz not found"},{status:404});
  if(error)return NextResponse.json({error:error.message},{status:500});
