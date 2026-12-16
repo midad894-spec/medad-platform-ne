@@ -6,7 +6,7 @@ import {ClipboardCheck,ArrowLeft,Plus,BookOpen,FileQuestion} from "lucide-react"
 export default async function QuizzesAdmin({searchParams}:{searchParams:Promise<{courseId?:string}>}){
  const params=await searchParams;const selectedCourseId=params.courseId||"";
  const {db}=await requireStaffPermission("manage_courses");
- const [{data:courses},{data:quizzes}]=await Promise.all([db.from("courses").select("id,title").order("created_at",{ascending:false}),db.from("quizzes").select("id,title,course_id,pass_percentage,published,time_limit_minutes,created_at").order("created_at",{ascending:false})]);
+ const [{data:courses},{data:quizzes}]=await Promise.all([db.from("courses").select("id,title").order("created_at",{ascending:false}),db.from("quizzes").select("id,title,course_id,pass_percentage,published,time_limit_minutes").order("title")]);
  const rows=(quizzes||[]).map(q=>({...q,courseTitle:courses?.find(c=>c.id===q.course_id)?.title||"دورة غير معروفة"}));
  return <AdminFrame title="الاختبارات" description="أنشئ اختبارات مستقلة واربط كل اختبار بالدورة التي يتبعها، ثم أدر الأسئلة والدرجات والنشر.">
   <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(300px,.85fr)]">
