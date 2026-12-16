@@ -56,3 +56,15 @@ export async function updateQuizQuestion(quizId:string,questionId:string,form:Fo
 export async function deleteQuizQuestion(quizId:string,questionId:string){
  const db=await admin();const {error}=await db.from("quiz_questions").delete().eq("id",questionId).eq("quiz_id",quizId);if(error)throw new Error(error.message);revalidatePath("/admin/quizzes/"+quizId);
 }
+
+export async function deleteQuiz(quizId:string){
+ const db=await admin();
+ const {error:attemptError}=await db.from("quiz_attempts").delete().eq("quiz_id",quizId);
+ if(attemptError)throw new Error("تعذر حذف محاولات الاختبار: "+attemptError.message);
+ const {error:questionError}=await db.from("quiz_questions").delete().eq("quiz_id",quizId);
+ if(questionError)throw new Error("تعذر حذف أسئلة الاختبار: "+questionError.message);
+ const {error}=await db.from("quizzes").delete().eq("id",quizId);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin/quizzes");revalidatePath("/dashboard/quizzes");revalidatePath("/courses");
+ redirect("/admin/quizzes");
+}
