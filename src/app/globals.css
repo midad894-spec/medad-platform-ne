@@ -101,3 +101,48 @@ button,input,textarea{font:inherit}
 
 .admin-course-form select{width:100%;border:1px solid #e7e4da;background:#fff;border-radius:10px;padding:11px 12px;outline:none;font-size:12px;color:#254333}.admin-course-form select:focus{border-color:#73947b;box-shadow:0 0 0 3px #73947b18}.admin-count-line{display:flex;align-items:center;gap:8px;padding:14px 0;color:#7e897f;font-size:11px}.admin-count-line b{color:#234a34;font-size:18px}.admin-id-short{font-size:9px;color:#a1a69d;direction:ltr}.admin-bottom-link{display:flex;justify-content:flex-start;margin-top:16px}.admin-bottom-link a{display:inline-flex;align-items:center;gap:7px;color:#41694a;font-size:11px;font-weight:800}.admin-inline-form{display:flex;align-items:center;gap:6px}.admin-inline-form select{border:1px solid #e7e4da;border-radius:8px;padding:7px 8px;background:white;font-size:10px;color:#536457}.admin-inline-form button,.admin-row-actions button{border:1px solid #e5e2d8;border-radius:8px;padding:7px 10px;font-size:10px;color:#41694a;font-weight:700}.admin-status.cancelled{background:#f7ece9;color:#9c6555}.admin-row-actions{display:flex;align-items:center;gap:10px}.admin-row-actions a{font-size:10px;color:#41694a;font-weight:700}
 @media(max-width:700px){.admin-inline-form{width:100%;margin-right:50px}.admin-inline-form select{flex:1}.admin-id-short{display:none}.admin-count-line{padding-bottom:8px}}
+
+
+/* Unified Medad administration experience */
+.admin-shell{background:radial-gradient(ellipse at 92% 0%,#e8ecdf 0,transparent 34%),#f5f3eb;color:#173d2c}
+.admin-topbar{position:sticky;top:0;z-index:40;background:rgba(255,254,250,.94);backdrop-filter:blur(16px);box-shadow:0 4px 20px #183c2e08}
+.admin-topbar .container{height:76px}
+.admin-layout{grid-template-columns:248px minmax(0,1fr);gap:24px;padding-top:26px}
+.admin-sidebar{border:1px solid #e5e1d5;background:linear-gradient(180deg,#fffefa,#fdfbf5);border-radius:20px;box-shadow:0 12px 34px #193d2b08;padding:17px 12px;min-height:calc(100vh - 126px)}
+.sidebar-label{font-size:10px;letter-spacing:.4px;color:#a1844a;padding:10px 13px 12px}
+.admin-nav-link{position:relative;min-height:43px;padding:11px 13px;border:1px solid transparent;border-radius:12px;font-size:12px;transition:background .18s,border-color .18s,transform .18s}
+.admin-nav-link:hover{background:#f0f2e9;border-color:#e4e8dc;transform:translateX(-2px)}
+.admin-nav-link.active{background:#e9efe6;border-color:#dce6d9;color:#174832}
+.admin-main{min-width:0}
+.admin-page-heading{position:relative;padding:23px 25px;margin-bottom:17px;border:1px solid #e6e1d4;border-radius:19px;background:linear-gradient(115deg,#fffefa,#f8f6ed);box-shadow:0 8px 25px #173c2b06}
+.admin-page-heading h1{font-size:28px;letter-spacing:-.5px;color:#153e2c}
+.admin-page-heading p{font-size:12px;color:#748075;max-width:720px}
+.admin-page-heading .section-eyebrow{color:#a08348}
+.admin-subpage-content{display:flex;flex-direction:column;gap:15px}
+.admin-panel{border:1px solid #e6e2d7;border-radius:19px;background:#fffefa;box-shadow:0 8px 24px #173c2b06;padding:22px}
+.admin-panel-heading h2{font-size:18px;color:#183f2d}
+.admin-panel-icon{border:1px solid #e8dfc8;background:#f5f1e6;color:#9b7c40}
+.admin-panel-desc{color:#7b877c;line-height:2}
+.admin-course-form{gap:14px}
+.admin-course-form label{color:#405849;font-size:11px}
+.admin-course-form input:not([type=checkbox]),.admin-course-form textarea,.admin-course-form select{min-height:43px;border:1px solid #e2e2d8;border-radius:11px;background:#fffefa;padding:11px 13px;transition:border-color .18s,box-shadow .18s}
+.admin-course-form input:focus,.admin-course-form textarea:focus,.admin-course-form select:focus{outline:none;border-color:#9aab91;box-shadow:0 0 0 3px #dce7d9}
+.admin-course-form button,.admin-course-form button[type=submit]{min-height:43px;border-radius:11px;background:linear-gradient(110deg,#123d2c,#20563c);box-shadow:0 6px 14px #123d2c18;transition:transform .18s,box-shadow .18s}
+.admin-course-form button:hover{transform:translateY(-1px);box-shadow:0 9px 18px #123d2c22}
+.admin-course-row{gap:13px;padding:15px 2px;border-bottom-color:#efede5}
+.admin-course-symbol{border:1px solid #e3e9df;background:#eef2e9;color:#376347}
+.admin-course-info b{color:#254633}
+.admin-status{font-weight:700;padding:6px 10px}
+.admin-status.published{background:#e9f1e8;color:#47744d}
+.admin-status.draft{background:#f4f0e5;color:#927943}
+.admin-empty{min-height:160px;justify-content:center;border:1px dashed #dedfce;border-radius:15px;background:#fcfbf6;margin-top:15px}
+.admin-empty b{color:#244a34}
+.admin-shortcut{padding:14px 2px}
+.admin-shortcut>span{border:1px solid #e2e9df;background:#eff2e9}
+.admin-text-link,.admin-manage-link,.admin-bottom-link a{color:#326345}
+.admin-toggle-button{border-color:#e3e2d8;background:#fffefa;transition:background .18s,border-color .18s}
+.admin-toggle-button:hover{background:#f0f3eb;border-color:#cbd8c9}
+.admin-view-site{border-color:#e4e1d6;background:#faf9f3}
+.admin-footnote{color:#8a9185}
+@media(max-width:1000px){.admin-layout{grid-template-columns:205px minmax(0,1fr);gap:16px}}
+@media(max-width:700px){.admin-topbar .container{height:66px}.admin-layout{padding-top:13px}.admin-sidebar{border-radius:14px;box-shadow:0 5px 16px #173c2b08}.admin-nav-link{min-height:39px;padding:9px 11px}.admin-page-heading{padding:18px 17px;border-radius:15px;margin-bottom:13px}.admin-page-heading h1{font-size:23px}.admin-panel{padding:16px;border-radius:15px}.admin-course-form{grid-template-columns:1fr}.admin-course-form label.wide{grid-column:auto}.admin-course-row{align-items:flex-start}.admin-course-info{padding-top:3px}}
