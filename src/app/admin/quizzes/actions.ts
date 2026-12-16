@@ -29,7 +29,7 @@ export async function addQuizQuestion(quizId:string,form:FormData){
  const optionLines=text(form,"options").split("\n").map(x=>x.trim()).filter(Boolean);
  if(["multiple_choice","checkboxes","dropdown","linear_scale"].includes(type)&&optionLines.length<2)throw new Error("أدخل خيارين على الأقل لهذا السؤال.");
  const rawAnswer=text(form,"answer_key"),imageUrl=text(form,"image_url");let answer:any=null;
- if(imageUrl&&!/^https?:\\/\\//i.test(imageUrl))throw new Error("رابط صورة السؤال غير صالح.");
+ if(imageUrl&&!(imageUrl.startsWith("https://")||imageUrl.startsWith("http://")) )throw new Error("رابط صورة السؤال غير صالح.");
  if(type==="checkboxes"||type==="short_answer")answer=rawAnswer.split("\n").map(x=>x.trim()).filter(Boolean);
  else if(type!=="paragraph")answer=rawAnswer;
  if(type!=="paragraph"&&(!answer||(Array.isArray(answer)&&!answer.length)))throw new Error("أدخل الإجابة الصحيحة أو الإجابات المقبولة.");
