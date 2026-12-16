@@ -13,6 +13,7 @@ alter table public.quizzes
 alter table public.quizzes
  add constraint quizzes_time_limit_nonnegative check(time_limit_minutes is null or time_limit_minutes>=1),
  add constraint quizzes_max_attempts_nonnegative check(max_attempts is null or max_attempts>=1);
+alter table public.quiz_questions alter column correct_option drop not null;
 alter table public.quiz_questions
  add column if not exists question_type text not null default 'multiple_choice',
  add column if not exists description text,
@@ -82,7 +83,11 @@ begin
   v_correct:=false;
   if v_expected is not null and v_answer is not null then
    if v_question.question_type='short_answer' and jsonb_typeof(v_expected)='array' then
-    select exists(select 1 from jsonb_array_elements_text(v_expected) x where lower(trim(x))=lower(trim(v_answer#>>'{}'))) into v_correct;
+    select exists(select 1 from jsonb_array_elements_text(v_expected) as accepted(answer_text) where lower(trim(accepted.answer_text))=lower(trim(v_answer#>>'{}'))) into v_correct;
+   elsif v_question.question_type='checkboxes' then
+    select array_agg(answer_text order by answer_text) into v_answer_values from jsonb_array_elements_text(v_answer) as submitted(answer_text);
+    select array_agg(answer_text order by answer_text) into v_expected_values from jsonb_array_elements_text(v_expected) as correct(answer_text);
+    v_correct:=v_answer_values is not distinct from v_expected_values;
    else
     v_correct:=v_answer=v_expected;
    end if;
