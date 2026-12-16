@@ -55,7 +55,9 @@ declare
  v_earned numeric:=0;
  v_correct boolean;
  v_id uuid;
- v_score numeric;\n v_answer_values text[];\n v_expected_values text[];
+ v_score numeric;
+ v_answer_values text[];
+ v_expected_values text[];
 begin
  if v_student is null then raise exception 'authentication required'; end if;
  select * into v_quiz from public.quizzes where id=p_quiz_id and published;
