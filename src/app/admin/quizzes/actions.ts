@@ -14,7 +14,7 @@ export async function createQuiz(form:FormData){
 export async function updateQuizSettings(quizId:string,form:FormData){
  const db=await admin();const title=text(form,"title"),description=text(form,"description"),instructions=text(form,"instructions"),pass=Number(form.get("pass_percentage")||70),limit=Number(form.get("time_limit_minutes")||0),attempts=Number(form.get("max_attempts")||0);
  if(!title||pass<1||pass>100||limit<0||attempts<0)throw new Error("راجع عنوان الاختبار والدرجات والوقت وعدد المحاولات.");
- const {error}=await db.from("quizzes").update({title,description:description||null,instructions:instructions||null,pass_percentage:pass,time_limit_minutes:limit||null,max_attempts:attempts||null,shuffle_questions:form.get("shuffle_questions")==="on",shuffle_options:form.get("shuffle_options")==="on",show_correct_answers:form.get("show_correct_answers")==="on",confirmation_message:text(form,"confirmation_message")||null,available_from:text(form,"available_from")||null,available_until:text(form,"available_until")||null}).eq("id",quizId);
+ const toIso=(value:string)=>value?new Date(value).toISOString():null;\n const {error}=await db.from("quizzes").update({title,description:description||null,instructions:instructions||null,pass_percentage:pass,time_limit_minutes:limit||null,max_attempts:attempts||null,shuffle_questions:form.get("shuffle_questions")==="on",shuffle_options:form.get("shuffle_options")==="on",show_correct_answers:form.get("show_correct_answers")==="on",confirmation_message:text(form,"confirmation_message")||null,available_from:toIso(text(form,"available_from")),available_until:toIso(text(form,"available_until"))}).eq("id",quizId);
  if(error)throw new Error(error.message);revalidatePath("/admin/quizzes/"+quizId);revalidatePath("/quizzes/"+quizId);
 }
 export async function setQuizPublished(quizId:string,published:boolean){
@@ -32,7 +32,7 @@ export async function addQuizQuestion(quizId:string,form:FormData){
  else if(type!=="paragraph")answer=rawAnswer;
  if(type!=="paragraph"&&(!answer||(Array.isArray(answer)&&!answer.length)))throw new Error("أدخل الإجابة الصحيحة أو الإجابات المقبولة.");
  const {data:rows}=await db.from("quiz_questions").select("sort_order").eq("quiz_id",quizId).order("sort_order",{ascending:false}).limit(1);
- const {error}=await db.from("quiz_questions").insert({quiz_id:quizId,question,question_type:type,options:optionLines,answer_key:answer===null?null:JSON.stringify(answer),required:form.get("required")==="on",points,description:text(form,"description")||null,sort_order:(rows?.[0]?.sort_order??0)+1});
+ const {error}=await db.from("quiz_questions").insert({quiz_id:quizId,question,question_type:type,options:optionLines,correct_option:null,answer_key:answer===null?null:JSON.stringify(answer),required:form.get("required")==="on",points,description:text(form,"description")||null,sort_order:(rows?.[0]?.sort_order??0)+1});
  if(error)throw new Error(error.message);revalidatePath("/admin/quizzes/"+quizId);revalidatePath("/quizzes");
 }
 export async function deleteQuizQuestion(quizId:string,questionId:string){
