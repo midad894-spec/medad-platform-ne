@@ -28,12 +28,12 @@ export async function addQuizQuestion(quizId:string,form:FormData){
  if(!question||!valid.includes(type)||!Number.isFinite(points)||points<0)throw new Error("راجع نص السؤال ونوعه ودرجته.");
  const optionLines=text(form,"options").split("\n").map(x=>x.trim()).filter(Boolean);
  if(["multiple_choice","checkboxes","dropdown","linear_scale"].includes(type)&&optionLines.length<2)throw new Error("أدخل خيارين على الأقل لهذا السؤال.");
- const rawAnswer=text(form,"answer_key");let answer:any=null;
+ const rawAnswer=text(form,"answer_key"),imageUrl=text(form,"image_url");let answer:any=null;\n if(imageUrl&&!/^https?:\\/\\//i.test(imageUrl))throw new Error("رابط صورة السؤال غير صالح.");
  if(type==="checkboxes"||type==="short_answer")answer=rawAnswer.split("\n").map(x=>x.trim()).filter(Boolean);
  else if(type!=="paragraph")answer=rawAnswer;
  if(type!=="paragraph"&&(!answer||(Array.isArray(answer)&&!answer.length)))throw new Error("أدخل الإجابة الصحيحة أو الإجابات المقبولة.");
  const {data:rows}=await db.from("quiz_questions").select("sort_order").eq("quiz_id",quizId).order("sort_order",{ascending:false}).limit(1);
- const {error}=await db.from("quiz_questions").insert({quiz_id:quizId,question,question_type:type,options:optionLines,correct_option:null,answer_key:answer===null?null:JSON.stringify(answer),required:form.get("required")==="on",points,description:text(form,"description")||null,sort_order:(rows?.[0]?.sort_order??0)+1});
+ const {error}=await db.from("quiz_questions").insert({quiz_id:quizId,question,question_type:type,options:optionLines,correct_option:null,answer_key:answer===null?null:JSON.stringify(answer),required:form.get("required")==="on",points,description:text(form,"description")||null,image_url:imageUrl||null,sort_order:(rows?.[0]?.sort_order??0)+1});
  if(error)throw new Error(error.message);revalidatePath("/admin/quizzes/"+quizId);revalidatePath("/quizzes");
 }
 export async function deleteQuizQuestion(quizId:string,questionId:string){
