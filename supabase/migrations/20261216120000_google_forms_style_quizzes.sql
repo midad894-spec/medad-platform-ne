@@ -109,7 +109,7 @@ grant execute on function public.submit_quiz_attempt(uuid,jsonb) to authenticate
 -- Correct answer keys remain private to admins and course managers; students receive
 -- only the safe question payload through get_quiz_questions().
 grant select,insert,update,delete on public.quizzes,public.quiz_questions to authenticated;
-grant select on public.quiz_attempts to authenticated;
+grant select,delete on public.quiz_attempts to authenticated;
 
 drop policy if exists "only admins read question keys" on public.quiz_questions;
 create policy "course managers read quiz question keys"
