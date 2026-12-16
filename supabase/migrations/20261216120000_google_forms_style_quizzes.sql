@@ -30,9 +30,9 @@ alter table public.quiz_questions
 
 drop function if exists public.get_quiz_questions(uuid);
 create function public.get_quiz_questions(p_quiz_id uuid)
-returns table(question_id uuid,question text,options jsonb,sort_order int,question_type text,description text,is_required boolean,points numeric)
+returns table(question_id uuid,question text,options jsonb,sort_order int,question_type text,description text,is_required boolean,points numeric,image_url text)
 language sql stable security definer set search_path=public as $$
- select qq.id,qq.question,qq.options,qq.sort_order,qq.question_type,qq.description,qq.required,qq.points
+ select qq.id,qq.question,qq.options,qq.sort_order,qq.question_type,qq.description,qq.required,qq.points,qq.image_url
  from public.quiz_questions qq join public.quizzes q on q.id=qq.quiz_id
  where q.id=p_quiz_id and q.published
  and (public.is_admin() or exists(select 1 from public.enrollments e where e.course_id=q.course_id and e.student_id=auth.uid() and e.status in ('active','completed')))
