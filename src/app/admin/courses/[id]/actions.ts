@@ -28,14 +28,12 @@ export async function addModule(courseId:string,form:FormData){
 
 export async function addCourseLesson(courseId:string,form:FormData){
  const db=await admin();const title=formText(form,"title");if(!title)throw new Error("عنوان الدرس مطلوب");
- let moduleId=formText(form,"module_id");
- if(!moduleId){const {data:existing}=await db.from("course_modules").select("id").eq("course_id",courseId).order("sort_order").limit(1).maybeSingle();moduleId=existing?.id||"";}
- if(!moduleId){const {data:created,error}=await db.from("course_modules").insert({course_id:courseId,title:"الدروس",sort_order:1}).select("id").single();if(error||!created)throw new Error(error?.message||"تعذّر إنشاء وحدة الدروس");moduleId=created.id;}
- const {data:module}=await db.from("course_modules").select("id").eq("id",moduleId).eq("course_id",courseId).maybeSingle();if(!module)throw new Error("الوحدة المختارة لا تتبع هذه الدورة");
+ let moduleId=formText(form,"module_id")||null;
+ if(moduleId){const {data:module}=await db.from("course_modules").select("id").eq("id",moduleId).eq("course_id",courseId).maybeSingle();if(!module)throw new Error("الوحدة المختارة لا تتبع هذه الدورة");}
  const videoUrl=formText(form,"video_url"),audioUrl=formText(form,"audio_url"),pdfUrl=formText(form,"pdf_url");
  validateUrl(videoUrl,"الفيديو");validateUrl(audioUrl,"الصوت");validateUrl(pdfUrl,"ملف PDF");
- const [videoPath,audioPath,pdfPath]=await Promise.all([uploadFile(db,courseId,moduleId,"video",form.get("video_file")),uploadFile(db,courseId,moduleId,"audio",form.get("audio_file")),uploadFile(db,courseId,moduleId,"pdf",form.get("pdf_file"))]);
- const {data:rows}=await db.from("lessons").select("sort_order").eq("module_id",moduleId).order("sort_order",{ascending:false}).limit(1);
+ const [videoPath,audioPath,pdfPath]=await Promise.all([uploadFile(db,courseId,moduleId||"direct","video",form.get("video_file")),uploadFile(db,courseId,moduleId||"direct","audio",form.get("audio_file")),uploadFile(db,courseId,moduleId||"direct","pdf",form.get("pdf_file"))]);
+ let sortQuery=db.from("lessons").select("sort_order").eq("course_id",courseId);sortQuery=moduleId?sortQuery.eq("module_id",moduleId):sortQuery.is("module_id",null);const {data:rows}=await sortQuery.order("sort_order",{ascending:false}).limit(1);
  const release_at=releaseDate(form);
  const {error}=await db.from("lessons").insert({course_id:courseId,module_id:moduleId,title,description:formText(form,"description")||null,content:formText(form,"content"),video_url:videoUrl||null,audio_url:audioUrl||null,pdf_url:pdfUrl||null,video_path:videoPath,audio_path:audioPath,pdf_path:pdfPath,release_at,is_preview:form.get("is_preview")==="on",sort_order:(rows?.[0]?.sort_order??0)+1});
  if(error){const paths=[videoPath,audioPath,pdfPath].filter(Boolean) as string[];if(paths.length)await db.storage.from("course-media").remove(paths);throw new Error("تعذّر حفظ الدرس: "+error.message);}
@@ -45,9 +43,9 @@ export async function addCourseLesson(courseId:string,form:FormData){
 export async function updateLesson(courseId:string,lessonId:string,form:FormData){
  const db=await admin();const title=formText(form,"title");if(!title)throw new Error("عنوان الدرس مطلوب");
  const {data:old}=await db.from("lessons").select("id,module_id,video_path,audio_path,pdf_path,video_url,audio_url,pdf_url,release_at").eq("id",lessonId).eq("course_id",courseId).maybeSingle();if(!old)throw new Error("الدرس غير موجود");
- const moduleId=formText(form,"module_id")||old.module_id;const {data:module}=await db.from("course_modules").select("id").eq("id",moduleId).eq("course_id",courseId).maybeSingle();if(!module)throw new Error("الوحدة المختارة لا تتبع هذه الدورة");
+ const moduleId=formText(form,"module_id")||null;if(moduleId){const {data:module}=await db.from("course_modules").select("id").eq("id",moduleId).eq("course_id",courseId).maybeSingle();if(!module)throw new Error("الوحدة المختارة لا تتبع هذه الدورة");}
  const videoUrl=formText(form,"video_url"),audioUrl=formText(form,"audio_url"),pdfUrl=formText(form,"pdf_url");validateUrl(videoUrl,"الفيديو");validateUrl(audioUrl,"الصوت");validateUrl(pdfUrl,"ملف PDF");
- const [newVideo,newAudio,newPdf]=await Promise.all([uploadFile(db,courseId,moduleId,"video",form.get("video_file")),uploadFile(db,courseId,moduleId,"audio",form.get("audio_file")),uploadFile(db,courseId,moduleId,"pdf",form.get("pdf_file"))]);
+ const [newVideo,newAudio,newPdf]=await Promise.all([uploadFile(db,courseId,moduleId||"direct","video",form.get("video_file")),uploadFile(db,courseId,moduleId||"direct","audio",form.get("audio_file")),uploadFile(db,courseId,moduleId||"direct","pdf",form.get("pdf_file"))]);
  const releaseValue=formText(form,"release_at");
  const update:any={title,module_id:moduleId,description:formText(form,"description")||null,content:formText(form,"content"),is_preview:form.get("is_preview")==="on"};
  if(form.get("clear_release_at")==="on")update.release_at=null;else if(releaseValue)update.release_at=releaseDate(form);
@@ -85,7 +83,7 @@ export async function moveLesson(courseId:string,lessonId:string,form:FormData){
  if(direction!=="up"&&direction!=="down")throw new Error("اتجاه الترتيب غير صالح");
  const {data:current}=await db.from("lessons").select("id,module_id,sort_order,created_at").eq("id",lessonId).eq("course_id",courseId).maybeSingle();
  if(!current)throw new Error("الدرس غير موجود");
- const {data:rows,error:rowsError}=await db.from("lessons").select("id,sort_order,created_at").eq("module_id",current.module_id).order("sort_order",{ascending:true}).order("created_at",{ascending:true});
+ let moveQuery=db.from("lessons").select("id,sort_order,created_at").eq("course_id",courseId);moveQuery=current.module_id?moveQuery.eq("module_id",current.module_id):moveQuery.is("module_id",null);const {data:rows,error:rowsError}=await moveQuery.order("sort_order",{ascending:true}).order("created_at",{ascending:true});
  if(rowsError)throw new Error("تعذّر تحميل ترتيب الدروس");
  const index=(rows||[]).findIndex((row:any)=>row.id===lessonId);
  const targetIndex=index+(direction==="up"?-1:1);
@@ -121,4 +119,14 @@ export async function addCourseLessonFormAction(courseId:string,previousState:{m
  }catch(error){
   return {ok:false,message:error instanceof Error?error.message:"تعذّرت إضافة الدرس. حاول مرة أخرى."};
  }
+}
+
+export async function updateCourseSchedule(courseId:string,form:FormData){
+ const db=await admin();
+ const parse=(key:string)=>{const value=formText(form,key);if(!value)return null;const date=new Date(value);if(Number.isNaN(date.getTime()))throw new Error("موعد الدورة غير صالح");return date.toISOString();};
+ const starts_at=parse("starts_at"),ends_at=parse("ends_at");
+ if(starts_at&&ends_at&&new Date(ends_at)<=new Date(starts_at))throw new Error("موعد إغلاق الدورة يجب أن يكون بعد موعد فتحها");
+ const {error}=await db.from("courses").update({starts_at,ends_at}).eq("id",courseId);
+ if(error)throw new Error("تعذّر حفظ مواعيد الدورة: "+error.message);
+ revalidatePath("/admin/courses/"+courseId);revalidatePath("/courses/"+courseId);revalidatePath("/courses");
 }
