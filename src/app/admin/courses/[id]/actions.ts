@@ -123,7 +123,7 @@ export async function addCourseLessonFormAction(courseId:string,previousState:{m
 
 export async function updateCourseSchedule(courseId:string,form:FormData){
  const db=await admin();
- const parse=(key:string)=>{const value=formText(form,key);if(!value)return null;const date=new Date(value);if(Number.isNaN(date.getTime()))throw new Error("موعد الدورة غير صالح");return date.toISOString();};
+ const parse=(key:string)=>{const value=formText(form,key);if(!value)return null;const offset=Number(form.get("timezone_offset")||0);if(!Number.isFinite(offset)||Math.abs(offset)>840)throw new Error("منطقة زمنية غير صالحة");const date=new Date(new Date(value).getTime()-offset*60000);if(Number.isNaN(date.getTime()))throw new Error("موعد الدورة غير صالح");return date.toISOString();};
  const starts_at=parse("starts_at"),ends_at=parse("ends_at");
  if(starts_at&&ends_at&&new Date(ends_at)<=new Date(starts_at))throw new Error("موعد إغلاق الدورة يجب أن يكون بعد موعد فتحها");
  const {error}=await db.from("courses").update({starts_at,ends_at}).eq("id",courseId);
