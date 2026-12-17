@@ -1,5 +1,5 @@
 import AdminFrame from "@/components/admin-frame";
-import {requireRootAdmin} from "@/lib/admin-access";
+import {requireStaffPermission} from "@/lib/admin-access";
 import {createReview,updateReview,setReviewPublished,deleteReview} from "./actions";
 import {MessageCircle,Star,Trash2,Eye,EyeOff} from "lucide-react";
 
