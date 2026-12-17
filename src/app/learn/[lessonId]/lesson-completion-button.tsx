@@ -1,0 +1,7 @@
+"use client";
+import {useState} from "react";
+import {useFormStatus} from "react-dom";
+import {CheckCircle2,Sparkles} from "lucide-react";
+import {completeLesson} from "./actions";
+function SubmitButton({completed}:{completed:boolean}){const {pending}=useFormStatus();return <button disabled={completed||pending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#174832] px-7 py-4 text-sm font-extrabold text-white transition hover:bg-[#245d40] disabled:bg-[#e8eee5] disabled:text-[#47734d] sm:w-auto">{completed?<><CheckCircle2 size={18}/> أُنجزت هذه المحاضرة</>:pending?"جارٍ حفظ الإنجاز...":"تم الاستماع وإتمام المحاضرة"}</button>}
+export default function LessonCompletionButton({lessonId,completed}:{lessonId:string;completed:boolean}){const [celebrate,setCelebrate]=useState(false);return <form action={completeLesson.bind(null,lessonId)} onSubmit={()=>setCelebrate(true)} className="relative">{celebrate&&!completed&&<div aria-hidden="true" className="pointer-events-none absolute -top-8 right-1/2 z-10 h-20 w-64 translate-x-1/2">{Array.from({length:22},(_,i)=><i key={i} className="lesson-confetti" style={{"--i":i} as React.CSSProperties}/>)}</div>}<SubmitButton completed={completed}/>{!completed&&<p className="mt-2 flex items-center gap-1.5 text-[11px] text-stone-400"><Sparkles size={13} className="text-[#b49a5d]"/> اضغط بعد إتمام الاستماع لتسجيل إنجازك.</p>}</form>}
