@@ -14,25 +14,25 @@ function clean(form:FormData){
  return {display_name,affiliation,content,sort_order};
 }
 export async function createReview(form:FormData){
- const {db}=await requireRootAdmin();
+ const {db}=await requireStaffPermission("manage_reviews");
  const {error}=await db.from("user_reviews").insert({...clean(form),is_published:form.get("is_published")==="on"});
  if(error)throw new Error("تعذّرت إضافة الرأي: "+error.message);
  revalidatePath("/admin/reviews");revalidatePath("/");
 }
 export async function updateReview(id:string,form:FormData){
- const {db}=await requireRootAdmin();
+ const {db}=await requireStaffPermission("manage_reviews");
  const {error}=await db.from("user_reviews").update({...clean(form),updated_at:new Date().toISOString()}).eq("id",id);
  if(error)throw new Error("تعذّر تعديل الرأي: "+error.message);
  revalidatePath("/admin/reviews");revalidatePath("/");
 }
 export async function setReviewPublished(id:string,is_published:boolean){
- const {db}=await requireRootAdmin();
+ const {db}=await requireStaffPermission("manage_reviews");
  const {error}=await db.from("user_reviews").update({is_published,updated_at:new Date().toISOString()}).eq("id",id);
  if(error)throw new Error(error.message);
  revalidatePath("/admin/reviews");revalidatePath("/");
 }
 export async function deleteReview(id:string){
- const {db}=await requireRootAdmin();
+ const {db}=await requireStaffPermission("manage_reviews");
  const {error}=await db.from("user_reviews").delete().eq("id",id);
  if(error)throw new Error(error.message);
  revalidatePath("/admin/reviews");revalidatePath("/");
