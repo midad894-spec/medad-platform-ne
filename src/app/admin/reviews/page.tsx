@@ -4,7 +4,7 @@ import {createReview,updateReview,setReviewPublished,deleteReview} from "./actio
 import {MessageCircle,Star,Trash2,Eye,EyeOff} from "lucide-react";
 
 export default async function ReviewsAdmin(){
- const {db}=await requireRootAdmin();
+ const {db}=await requireStaffPermission("manage_reviews");
  const {data:reviews,error}=await db.from("user_reviews").select("id,display_name,affiliation,content,is_published,sort_order,created_at").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
  if(error)throw new Error("تعذّر تحميل آراء المستخدمين: "+error.message);
  const published=(reviews||[]).filter(x=>x.is_published).length;
