@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck} from "lucide-react";
+import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck,MessageCircle} from "lucide-react";
 
 type Item={href:string;label:string;permission?:string;icon:any};
 export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;permissions:string[]}){
@@ -15,6 +15,7 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   {href:"/admin/quizzes",label:"الاختبارات",icon:ClipboardCheck,permission:"manage_courses"},
   {href:"/admin/operations",label:"اللجان والمهام والتقويم",icon:ClipboardList,permission:"manage_operations"},
   {href:"/admin/support",label:"الدعم والتواصل",icon:HelpCircle,permission:"manage_support"},
+  {href:"/admin/reviews",label:"آراء المستخدمين",icon:MessageCircle,permission:"manage_support"},
   {href:"/admin/initiatives",label:"المبادرات والأنشطة",icon:CalendarDays,permission:"manage_initiatives"},
   {href:"/admin/announcements",label:"الإعلانات والتنويهات",icon:Megaphone,permission:"manage_announcements"},
   {href:"/admin/notifications",label:"مركز الإشعارات",icon:Bell,permission:"manage_notifications"},
