@@ -2,7 +2,6 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {requireStaffPermission} from "@/lib/admin-access";
 import {addModule,addCourseLesson,updateLesson,deleteLesson} from "./actions";
-import QuizSection from "./quiz-section";
 import TimezoneOffsetField from "./timezone-offset-field";
 import {BookOpen,Plus,GraduationCap,CalendarClock,FileText,Video,Headphones,Pencil,Trash2,ArrowRight} from "lucide-react";
 
@@ -23,8 +22,7 @@ function LessonEditor({courseId,lesson,modules}:{courseId:string,lesson?:any,mod
 export default async function ManageCourse({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const {db}=await requireStaffPermission("manage_courses");
  const {data:course}=await db.from("courses").select("id,title,description").eq("id",id).maybeSingle();if(!course)notFound();
- const [{data:quizzes},{data:modules},{data:lessons}]=await Promise.all([
-  db.from("quizzes").select("id,title,pass_percentage,published").eq("course_id",id).order("title"),
+ const [{data:modules},{data:lessons}]=await Promise.all([
   db.from("course_modules").select("id,title,sort_order").eq("course_id",id).order("sort_order"),
   db.from("lessons").select("id,title,description,content,module_id,video_url,audio_url,pdf_url,file_url,video_path,audio_path,pdf_path,release_at,is_preview,sort_order,created_at").eq("course_id",id).order("sort_order")
  ]);
@@ -43,7 +41,6 @@ export default async function ManageCourse({params}:{params:Promise<{id:string}>
     </article>})}{lessonRows.length===0&&<div className="rounded-2xl border border-dashed border-[#c7d2ca] p-8 text-center text-sm text-[#71837a]">لم تُضف دروسًا إلى هذه الدورة بعد. اضغط «إضافة درس» للبدء.</div>}</div>
    </section>
    <section className="mt-6 rounded-[28px] bg-white p-5 shadow-sm sm:p-7"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-xl font-bold">الوحدات التعليمية <span className="text-sm font-normal text-stone-500">({moduleRows.length})</span></h2><p className="mt-1 text-xs text-stone-500">تنظيم الدروس في وحدات مرتبة.</p></div><details><summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-xl bg-[#e8f0ea] px-4 py-3 text-sm font-bold text-[#1d6b5c]"><Plus size={16}/>إضافة وحدة</summary><form action={addModule.bind(null,id)} className="mt-3 flex flex-col gap-2 sm:flex-row"><input name="title" required placeholder="اسم الوحدة التعليمية" className="min-w-0 flex-1 rounded-xl border p-3 text-sm"/><button className="rounded-xl bg-[#1d7464] px-5 py-3 text-sm font-bold text-white">حفظ الوحدة</button></form></details></div><div className="mt-4 space-y-2">{moduleRows.map((m:any)=><div key={m.id} className="flex items-center justify-between rounded-xl bg-[#f6f7f2] px-4 py-3 text-sm"><span className="font-bold">{m.title}</span><span className="text-xs text-stone-500">{lessonRows.filter((l:any)=>l.module_id===m.id).length} دروس</span></div>)}</div></section>
-   <QuizSection courseId={id} quizzes={quizzes||[]}/>
   </div>
  </main>;
 }

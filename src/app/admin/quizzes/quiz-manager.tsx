@@ -1,0 +1,32 @@
+"use client";
+import {useMemo,useState} from "react";
+import Link from "next/link";
+import {createQuiz,deleteQuiz} from "./actions";
+import {ArrowLeft,BookOpen,ClipboardCheck,FileQuestion,Plus,Search,Trash2} from "lucide-react";
+type Course={id:string;title:string};
+type Quiz={id:string;title:string;course_id:string;pass_percentage:number;published:boolean;time_limit_minutes:number|null;courseTitle:string};
+export default function QuizManager({courses,quizzes,selectedCourseId}:{courses:Course[];quizzes:Quiz[];selectedCourseId:string}){
+ const [courseSearch,setCourseSearch]=useState(courses.find(c=>c.id===selectedCourseId)?.title||"");
+ const [courseId,setCourseId]=useState(selectedCourseId);
+ const [courseOpen,setCourseOpen]=useState(false);
+ const [quizSearch,setQuizSearch]=useState("");
+ const [filterCourse,setFilterCourse]=useState("all");
+ const choices=useMemo(()=>courses.filter(c=>c.title.toLowerCase().includes(courseSearch.toLowerCase())),[courses,courseSearch]);
+ const rows=useMemo(()=>quizzes.filter(q=>(filterCourse==="all"||q.course_id===filterCourse)&&((q.title+" "+q.courseTitle).toLowerCase().includes(quizSearch.toLowerCase()))),[quizzes,filterCourse,quizSearch]);
+ return <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(300px,.85fr)]">
+  <section className="admin-panel"><div className="admin-panel-heading"><div><span className="section-eyebrow">مكتبة التقييمات</span><h2>الاختبارات المنشأة ({rows.length})</h2></div><span className="admin-panel-icon"><ClipboardCheck size={20}/></span></div>
+   <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]"><label className="relative grid gap-1 text-xs font-bold text-stone-600"><span>ابحث عن اختبار أو اسم دورة</span><span className="relative"><Search size={16} className="absolute right-3 top-3 text-stone-400"/><input value={quizSearch} onChange={e=>setQuizSearch(e.target.value)} placeholder="اكتب اسم الاختبار أو الدورة..." className="w-full rounded-xl border border-stone-200 bg-white py-3 pr-9 pl-3 text-sm font-normal"/></span></label><label className="grid gap-1 text-xs font-bold text-stone-600"><span>تصفية حسب الدورة</span><select value={filterCourse} onChange={e=>setFilterCourse(e.target.value)} className="rounded-xl border border-stone-200 bg-white p-3 text-sm font-normal"><option value="all">كل الدورات</option>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label></div>
+   {rows.length?<div className="mt-4 space-y-3">{rows.map(q=><article key={q.id} className="rounded-2xl border border-[#e2e8e1] bg-[#fffefa] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-extrabold text-[#173d32]">{q.title}</h3><p className="mt-1 flex items-center gap-1.5 text-xs text-stone-500"><BookOpen size={13}/>{q.courseTitle}</p><p className="mt-2 text-[11px] text-stone-400">درجة الاجتياز {q.pass_percentage}% {q.time_limit_minutes?("· "+q.time_limit_minutes+" دقيقة"):"· بلا حد زمني"}</p></div><span className={q.published?"admin-status published":"admin-status draft"}>{q.published?"منشور":"مسودة"}</span></div><div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2"><Link href={"/admin/quizzes/"+q.id} className="flex items-center justify-center gap-2 rounded-xl bg-[#1d7464] px-4 py-3 text-sm font-bold text-white">فتح الاختبار وتعديله <ArrowLeft size={15}/></Link><details className="relative"><summary className="flex h-full cursor-pointer list-none items-center justify-center rounded-xl border border-red-200 px-3 text-red-700"><Trash2 size={17}/></summary><form action={deleteQuiz.bind(null,q.id)} className="absolute left-0 z-20 mt-2 w-56 rounded-xl border border-red-100 bg-white p-3 shadow-xl"><p className="text-xs leading-6 text-stone-600">سيُحذف الاختبار وأسئلته ومحاولات الطلاب ونتائجها نهائيًا.</p><button className="mt-2 w-full rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white">تأكيد حذف الاختبار</button></form></details></div></article>)}</div>:<div className="admin-empty mt-4"><FileQuestion size={26}/><b>{quizzes.length?"لا توجد نتائج مطابقة":"لم تنشئ اختبارات بعد"}</b><p>ابحث باسم الاختبار أو اختر دورة من التصفية.</p></div>}
+  </section>
+  <section className="admin-panel h-fit"><div className="admin-panel-heading"><div><span className="section-eyebrow">اختبار جديد</span><h2>إنشاء اختبار</h2></div><span className="admin-panel-icon"><Plus size={20}/></span></div>
+   <form action={createQuiz} className="mt-5 grid gap-4"><label className="grid gap-2 text-sm font-bold text-[#355744]">اسم الاختبار<input name="title" required placeholder="مثال: اختبار الوحدة الأولى" className="rounded-xl border border-stone-200 bg-white p-3 font-normal"/></label>
+    <div className="relative grid gap-2 text-sm font-bold text-[#355744]"><span>ابحث عن الدورة واخترها</span><div className="relative"><Search size={16} className="absolute right-3 top-3.5 text-stone-400"/><input value={courseSearch} onFocus={()=>setCourseOpen(true)} onChange={e=>{setCourseSearch(e.target.value);setCourseId("");setCourseOpen(true);}} placeholder="اكتب اسم الدورة للبحث..." className="w-full rounded-xl border border-stone-200 bg-white p-3 pr-9 font-normal"/></div>
+     {courseOpen&&<div className="max-h-52 overflow-y-auto rounded-xl border border-[#dce5dc] bg-white p-1 shadow-sm">{choices.length?choices.map(c=><button type="button" key={c.id} onClick={()=>{setCourseId(c.id);setCourseSearch(c.title);setCourseOpen(false);}} className={"block w-full rounded-lg px-3 py-2.5 text-right text-sm "+(courseId===c.id?"bg-[#e8f0ea] font-bold text-[#1d6b5c]":"hover:bg-stone-50")}>{c.title}</button>):<p className="p-3 text-xs text-stone-500">لا توجد دورة بهذا الاسم.</p>}</div>}
+     <input type="hidden" name="course_id" value={courseId}/>{courseId&&<p className="text-xs font-normal text-[#1d6b5c]">تم اختيار: {courses.find(c=>c.id===courseId)?.title}</p>}
+    </div>
+    <label className="grid gap-2 text-sm font-bold text-[#355744]">درجة النجاح (%)<input name="pass_percentage" type="number" min="1" max="100" defaultValue="70" className="rounded-xl border border-stone-200 bg-white p-3 font-normal"/></label>
+    <button disabled={!courses.length||!courseId} className="flex items-center justify-center gap-2 rounded-xl bg-[#1d7464] p-3 font-bold text-white disabled:opacity-50">إنشاء ومتابعة إعداد الأسئلة <ArrowLeft size={16}/></button>{!courses.length&&<p className="text-xs text-amber-700">أنشئ دورة أولًا حتى تتمكن من ربط الاختبار بها.</p>}
+   </form>
+  </section>
+ </div>;
+}
