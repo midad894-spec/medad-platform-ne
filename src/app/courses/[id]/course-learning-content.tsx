@@ -47,15 +47,6 @@ export default function CourseLearningContent({
         .filter((lesson) => lesson.module_id === module.id)
         .sort((a, b) => a.sort_order - b.sort_order),
     }));
-    const ungrouped = lessons
-      .filter((lesson) => !lesson.module_id)
-      .sort((a, b) => a.sort_order - b.sort_order);
-    if (ungrouped.length) rows.push({
-      id: "ungrouped",
-      title: "دروس إضافية",
-      lessons: ungrouped,
-    });
-
     return rows
       .map((group) => ({
         ...group,
@@ -67,6 +58,8 @@ export default function CourseLearningContent({
       }))
       .filter((group) => group.lessons.length > 0);
   }, [modules, lessons, normalized]);
+
+  const standaloneLessons = useMemo(() => lessons.filter((lesson) => !lesson.module_id).filter((lesson) => !normalized || lesson.title.toLocaleLowerCase("ar").includes(normalized)).sort((a, b) => a.sort_order - b.sort_order), [lessons, normalized]);
 
   const completedCount = lessons.filter((lesson) => completed.has(lesson.id)).length;
   const remainingCount = Math.max(lessons.length - completedCount, 0);
@@ -144,7 +137,7 @@ export default function CourseLearningContent({
         </div>
       )}
 
-      {groups.length ? (
+      {groups.length || standaloneLessons.length ? (
         <div className="space-y-3 sm:space-y-4">
           {groups.map((group, index) => {
             const groupCompleted = group.lessons.filter((lesson) => completed.has(lesson.id)).length;
@@ -243,7 +236,37 @@ export default function CourseLearningContent({
             );
           })}
         </div>
-      ) : (
+      ) : null}
+
+      {standaloneLessons.length > 0 && (
+        <div className="mt-4 space-y-3" aria-label="محاضرات مستقلة">
+          {standaloneLessons.map((lesson, lessonIndex) => {
+            const done = completed.has(lesson.id);
+            const releaseLocked = !!lesson.release_at && new Date(lesson.release_at).getTime() > Date.now();
+            const accessible = canAccessAll || !!lesson.is_preview;
+            const locked = releaseLocked || !accessible;
+            return (
+              <article key={lesson.id} className="flex items-center gap-3 rounded-[20px] border border-[#e5e3d9] bg-white px-4 py-4 shadow-[0_4px_16px_rgba(23,61,44,.035)] sm:gap-4 sm:px-5">
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${done ? "bg-[#eaf2e8] text-[#4b7852]" : locked ? "bg-[#f5f1e7] text-[#a1844a]" : "bg-[#edf2ec] text-[#376347]"}`}>
+                  {done ? <CheckCircle2 size={20}/> : locked ? <LockKeyhole size={18}/> : <PlayCircle size={20}/>}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <b className="block text-[13px] font-extrabold leading-6 text-[#294634] sm:text-sm">{lesson.title}</b>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-stone-400">
+                    <span>المحاضرة {lessonIndex + 1}</span>
+                    {done && <span className="font-bold text-[#4b7852]">أُنجزت</span>}
+                    {releaseLocked && <span className="inline-flex items-center gap-1 text-[#927943]"><Clock3 size={11}/> تفتح {dateLabel(lesson.release_at!)}</span>}
+                    {!canAccessAll && !lesson.is_preview && !releaseLocked && <span>تتطلب الالتحاق بالدورة</span>}
+                  </div>
+                </div>
+                {locked ? <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f7f5ef] px-2.5 py-2.5 text-[10px] font-bold text-[#927943]">{releaseLocked?<Clock3 size={13}/>:<LockKeyhole size={13}/>}<span>{releaseLocked?"مجدولة":"مقفلة"}</span></span> : <Link href={`/learn/${lesson.id}`} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#174832] px-3 text-[10px] font-extrabold text-white shadow-sm sm:px-4 sm:text-[11px]"><PlayCircle size={15}/>{done?"مراجعة":"مشاهدة"}</Link>}
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {!groups.length && !standaloneLessons.length && (
         <div className="rounded-[22px] border border-dashed border-[#dddccc] bg-white px-5 py-14 text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#f1f4ed] text-[#65816a]">
             <FileText size={26} />
