@@ -1,24 +1,47 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {BookOpen,ArrowRight,LockKeyhole} from "lucide-react";
+import {ArrowRight,BookOpen,CalendarDays,CheckCircle2,GraduationCap,Layers3,PlayCircle} from "lucide-react";
 import EnrollButton from "./enroll-button";
-function releaseLabel(value:string){return new Intl.DateTimeFormat("ar-QA",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Qatar"}).format(new Date(value));}
+import CourseLearningContent from "./course-learning-content";
+
 export default async function CourseDetails({params}:{params:Promise<{id:string}>}){
- const {id}=await params;const supabase=await createClient();
- const {data:course}=await supabase.from("courses").select("id,title,description,level,category,duration_label,program_type,enrollment_open").eq("id",id).eq("published",true).maybeSingle();if(!course)notFound();
- const [{data:quizzes},{data:modules},{data:lessonRows}]=await Promise.all([
-  supabase.from("quizzes").select("id,title").eq("course_id",id).eq("published",true),
-  supabase.from("course_modules").select("id,title,sort_order").eq("course_id",id).order("sort_order"),
-  supabase.rpc("get_course_lesson_outline",{p_course_id:id})
+ const {id}=await params;
+ const supabase=await createClient();
+ const [{data:course},{data:{user}}]=await Promise.all([
+  supabase.from("courses").select("id,title,description,level,category,duration_label,program_type,enrollment_open,cover_url").eq("id",id).eq("published",true).maybeSingle(),
+  supabase.auth.getUser()
  ]);
- const now=Date.now();
- return <main dir="rtl" className="min-h-screen bg-[#f7f6f0]"><header className="border-b bg-white"><div className="container flex h-20 items-center justify-between"><Link href="/" className="text-2xl font-bold text-[#123d2c]">مِداد</Link><Link href="/dashboard" className="text-sm font-bold">مساحة الطالب</Link></div></header><div className="container py-12">
- <Link href="/courses" className="inline-flex items-center gap-2 text-sm text-stone-500"><ArrowRight size={16}/> كل الدورات</Link>
- <section className="hero-pattern mt-6 rounded-3xl p-8 text-white md:p-12"><BookOpen className="mb-6 text-medad-gold" size={32}/><div className="flex flex-wrap gap-2 text-sm text-medad-gold"><span>{course.category||"عام"}</span><span>· {course.level}</span>{course.duration_label&&<span>· {course.duration_label}</span>}</div><h1 className="mt-3 text-3xl font-bold">{course.title}</h1><p className="mt-4 max-w-2xl leading-8 text-white/75">{course.description}</p></section>
- <div className="mt-10 flex items-center justify-between gap-3"><h2 className="text-2xl font-bold text-[#173d32]">محتوى الدورة</h2><span className="text-xs text-stone-500">{lessonRows?.length||0} درسًا</span></div>
- {modules?.length?modules.map((m:any)=><section key={m.id} className="glass mt-4 rounded-2xl p-5 sm:p-6"><h3 className="font-bold">{m.title}</h3><ul className="mt-3 space-y-2">{(lessonRows||[]).filter((l:any)=>l.module_id===m.id).sort((a:any,b:any)=>a.sort_order-b.sort_order).map((l:any)=>{const locked=!!l.release_at&&new Date(l.release_at).getTime()>now;return <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-3 text-sm">{locked?<><span className="font-medium text-stone-500">{l.title}</span><span className="inline-flex items-center gap-2 rounded-full bg-[#f4eedf] px-3 py-1.5 text-[11px] font-bold text-[#8d6d2f]"><LockKeyhole size={13}/> يفتح {releaseLabel(l.release_at)}</span></>:<><Link href={`/learn/${l.id}`} className="font-medium underline decoration-stone-300 underline-offset-4">{l.title}</Link>{l.is_preview&&<span className="text-xs text-amber-700">معاينة</span>}</>}</li>})}</ul></section>):<p className="mt-5 text-stone-500">سيُضاف محتوى الدورة قريبًا.</p>}
- {quizzes&&quizzes.length>0&&<section className="glass mt-8 rounded-3xl p-6"><h2 className="text-xl font-bold">اختبارات الدورة</h2>{quizzes.map(q=><Link key={q.id} href={`/quizzes/${q.id}`} className="mt-4 block rounded-xl bg-medad-cream p-4 font-bold">{q.title}</Link>)}</section>}
- <EnrollButton courseId={course.id} isOpen={course.enrollment_open!==false}/>
- </div></main>;
+ if(!course)notFound();
+ const [{data:modules},{data:lessonRows},{data:profile}]=await Promise.all([
+  supabase.from("course_modules").select("id,title,sort_order").eq("course_id",id).order("sort_order"),
+  supabase.rpc("get_course_lesson_outline",{p_course_id:id}),
+  user?supabase.from("profiles").select("role").eq("id",user.id).maybeSingle():Promise.resolve({data:null})
+ ]);
+ const [{data:enrollment},{data:progressRows}]=user?await Promise.all([
+  supabase.from("enrollments").select("id,status").eq("user_id",user.id).eq("course_id",id).in("status",["active","completed"]).maybeSingle(),
+  supabase.from("lesson_progress").select("lesson_id").eq("student_id",user.id)
+ ]):[{data:null},{data:null}];
+ const lessons=(lessonRows||[]) as any[];
+ const completedIds=(progressRows||[]).map((row:any)=>row.lesson_id).filter((lessonId:string)=>lessons.some(lesson=>lesson.id===lessonId));
+ const canAccessAll=!!enrollment||profile?.role==="admin";
+ const percent=lessons.length?Math.round(completedIds.length/lessons.length*100):0;
+ return <main dir="rtl" className="min-h-screen bg-[#f6f5ef] text-[#173d32]">
+  <header className="sticky top-0 z-30 border-b border-[#e8e5dc] bg-white/95 backdrop-blur"><div className="container flex h-[68px] items-center justify-between"><Link href="/" className="flex items-center gap-2 text-xl font-extrabold text-[#123d2c]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eaf0e8]"><BookOpen size={19}/></span>مِداد</Link><Link href="/dashboard" className="rounded-full border border-[#e4e7dd] px-4 py-2 text-xs font-bold text-[#41694a]">مساحة الطالب</Link></div></header>
+  <div className="container max-w-6xl py-6 sm:py-9">
+   <Link href="/courses" className="inline-flex items-center gap-2 text-xs font-bold text-stone-500 transition hover:text-[#174832]"><ArrowRight size={15}/> كل الدورات</Link>
+   <section className="relative mt-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#123d2c] via-[#174832] to-[#286044] p-6 text-white shadow-[0_18px_45px_rgba(18,61,44,.14)] sm:p-10">
+    <div className="pointer-events-none absolute -left-12 -top-16 h-64 w-64 rounded-full border border-[#e8c77f]/20"/><div className="pointer-events-none absolute -left-2 -top-6 h-44 w-44 rounded-full border border-[#e8c77f]/15"/>
+    <div className="relative z-10 max-w-3xl"><div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#e8c77f]"><span>{course.category||"مسار علمي"}</span><span>•</span><span>{course.level||"جميع المستويات"}</span>{course.duration_label&&<><span>•</span><span>{course.duration_label}</span></>}</div>
+     <h1 className="mt-4 text-2xl font-extrabold leading-tight sm:text-4xl">{course.title}</h1><p className="mt-4 max-w-2xl text-sm leading-8 text-white/75">{course.description||"مسار علمي منظم يرافقك في رحلة التعلم خطوةً خطوة."}</p>
+     <div className="mt-6 flex flex-wrap items-center gap-3 text-[11px] text-white/75"><span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2"><Layers3 size={14}/>{modules?.length||0} وحدة تعليمية</span><span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2"><PlayCircle size={14}/>{lessons.length} محاضرة</span>{course.program_type&&<span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2"><GraduationCap size={14}/>{course.program_type==="track"?"مسار":course.program_type==="program"?"برنامج":course.program_type==="series"?"سلسلة علمية":"دورة"}</span>}</div>
+    </div>
+   </section>
+   {enrollment&&<section className="mt-5 rounded-2xl border border-[#dfe8dc] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center justify-between gap-3"><div><span className="text-[10px] font-bold text-[#8b9a87]">تقدّمك في هذه الدورة</span><div className="mt-1 flex items-center gap-2"><b className="text-xl text-[#214632]">{percent}%</b><span className="text-xs text-stone-400">{completedIds.length} من {lessons.length} محاضرة</span></div></div><span className="inline-flex items-center gap-2 rounded-full bg-[#edf3eb] px-3 py-2 text-[10px] font-bold text-[#47734d]"><CheckCircle2 size={14}/>{enrollment.status==="completed"?"دورة مكتملة":"مسجل في الدورة"}</span></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-[#edf0e9]"><div className="h-full rounded-full bg-gradient-to-l from-[#c6a65e] to-[#34704a] transition-all" style={{width:percent+"%"}}/></div></section>}
+   <CourseLearningContent modules={(modules||[]) as any[]} lessons={lessons} completedIds={completedIds} canAccessAll={canAccessAll} courseId={id}/>
+   {!enrollment&&<section className="mt-8 flex flex-col gap-4 rounded-2xl border border-[#e7e1d1] bg-[#fffdf7] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"><div><b className="text-base text-[#214632]">ابدأ رحلتك في هذه الدورة</b><p className="mt-1 text-xs leading-6 text-stone-500">التحق بالدورة لفتح جميع المحاضرات ومتابعة إنجازك.</p></div><EnrollButton courseId={course.id} isOpen={course.enrollment_open!==false}/></section>}
+   {enrollment?.status==="completed"&&<div className="mt-6 flex items-center gap-2 rounded-xl bg-[#edf3eb] p-4 text-xs font-bold text-[#47734d]"><CheckCircle2 size={17}/> أتممت هذه الدورة، ويمكنك العودة إلى المحاضرات للمراجعة.</div>}
+   <div className="mt-8 flex items-center justify-center gap-2 text-[10px] text-stone-400"><CalendarDays size={13}/> مِداد · يسري بنور اليقين</div>
+  </div>
+ </main>;
 }
