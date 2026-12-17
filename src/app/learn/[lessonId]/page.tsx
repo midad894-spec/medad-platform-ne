@@ -16,6 +16,8 @@ export default async function LessonPage({params}:{params:Promise<{lessonId:stri
  const {data:lesson}=await db.from("lessons").select("id,title,description,content,video_url,audio_url,pdf_url,file_url,video_path,audio_path,pdf_path,release_at,is_preview,module_id,course_id,course_modules(course_id,title,courses(title)),lesson_resources(id,title,provider,url,sort_order)").eq("id",lessonId).maybeSingle();
  if(!lesson)notFound();
  const moduleData=lesson.course_modules as any;const courseId=moduleData?.course_id||lesson.course_id;const courseTitle=moduleData?.courses?.title||"الدورة";
+ const {data:courseWindow}=await db.from("courses").select("starts_at,ends_at").eq("id",courseId).maybeSingle();
+ const now=Date.now();if((courseWindow?.starts_at&&new Date(courseWindow.starts_at).getTime()>now)||(courseWindow?.ends_at&&new Date(courseWindow.ends_at).getTime()<now))redirect("/courses/"+courseId);
  const [{data:enrollment},{data:profile},{data:modules},{data:outline},{data:progressRows}]=await Promise.all([
   db.from("enrollments").select("id,status").eq("user_id",user.id).eq("course_id",courseId).in("status",["active","completed"]).maybeSingle(),
   db.from("profiles").select("role").eq("id",user.id).maybeSingle(),
