@@ -345,3 +345,38 @@ button,input,textarea{font:inherit}
 .lesson-confetti{position:absolute;left:50%;top:55%;width:7px;height:11px;border-radius:2px;background:#d6b56d;transform:rotate(calc(var(--i)*31deg));animation:lesson-confetti-burst 1.25s ease-out both;animation-delay:calc(var(--i)*8ms)}
 .lesson-confetti:nth-child(3n){background:#477b58}.lesson-confetti:nth-child(3n + 1){background:#e8c77f}.lesson-confetti:nth-child(3n + 2){background:#b8cba9}
 @keyframes lesson-confetti-burst{0%{opacity:0;translate:0 0;scale:.4}12%{opacity:1}100%{opacity:0;translate:var(--x) var(--y);scale:.8;rotate:180deg}}
+
+
+/* آراء المستخدمين */
+.reviews-section{padding:66px 0 58px;background:#f1efe6;border-block:1px solid #e7e2d6;overflow:hidden}
+.reviews-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:25px}
+.reviews-heading h2{margin:9px 0 0;color:#123d2c;font-size:clamp(24px,3vw,34px);font-weight:800}
+.reviews-heading p{margin:8px 0 0;color:#748076;font-size:13px;line-height:1.9}
+.reviews-heading-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#e4eadd;color:#315b41}
+.reviews-marquee{width:100%;overflow:hidden;cursor:pointer;outline-offset:-4px;user-select:none}
+.reviews-track{display:flex;width:max-content;gap:14px;direction:rtl;animation:medad-reviews-scroll 55s linear infinite}
+.reviews-marquee.is-paused .reviews-track{animation-play-state:paused}
+.review-card{width:min(350px,82vw);min-height:205px;padding:21px 22px;border:1px solid #e6e0d2;border-radius:19px;background:#fffefa;box-shadow:0 8px 25px #173c2b08;display:flex;flex-direction:column}
+.review-stars{display:flex;gap:3px;color:#b28d45}
+.review-stars svg{width:13px;height:13px;fill:#d6b56d;stroke:#b28d45}
+.review-card>p{flex:1;margin:13px 0 18px;color:#4d6253;font-size:13px;line-height:2.05;white-space:normal}
+.review-author{display:flex;align-items:center;gap:10px}
+.review-author>span,.admin-review-avatar{width:35px;height:35px;display:grid;place-items:center;flex:none;border-radius:50%;background:#e9eee5;color:#315b41;font-weight:800}
+.review-author>div{display:flex;flex-direction:column;gap:3px}
+.review-author b{font-size:12px;color:#214631}
+.review-author small{font-size:10px;color:#8b9389}
+.reviews-hint{text-align:center;margin:14px 0 0;color:#8b9187;font-size:10px}
+@keyframes medad-reviews-scroll{0%{transform:translateX(0)}100%{transform:translateX(50%)}}
+.admin-review-row{padding:20px 0;border-top:1px solid #eee9de}
+.admin-review-meta{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.admin-review-meta>div{display:flex;flex:1;flex-direction:column;gap:4px}
+.admin-review-meta b{font-size:13px;color:#214631}
+.admin-review-meta small{font-size:10px;color:#8b9389}
+.admin-review-form{margin-top:8px}
+.admin-review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.admin-danger-button{display:inline-flex;align-items:center;gap:6px;border:1px solid #efcaca;border-radius:9px;background:#fff8f7;color:#a33b35;padding:8px 12px;font-size:11px;font-weight:700}
+.admin-status{font-size:10px!important;padding:4px 9px!important;border-radius:999px!important;line-height:1.5!important;white-space:nowrap}
+.admin-status.published{background:#e6f1e7!important;color:#2d7045!important}
+.admin-status.draft{background:#fff4d9!important;color:#8a6723!important}
+.admin-status.cancelled{background:#fde9e7!important;color:#ad3f37!important}
+@media(max-width:600px){.reviews-section{padding:48px 0}.reviews-heading{align-items:flex-start}.review-card{width:82vw;min-height:215px}.admin-review-meta{flex-wrap:wrap}.admin-review-meta .admin-status{margin-right:auto}}
