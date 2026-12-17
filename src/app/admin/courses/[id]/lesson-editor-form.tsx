@@ -2,7 +2,7 @@
 
 import {useActionState} from "react";
 import {useFormStatus} from "react-dom";
-import {addCourseLesson,updateLessonFormAction} from "./actions";
+import {addCourseLessonFormAction,updateLessonFormAction} from "./actions";
 import TimezoneOffsetField from "./timezone-offset-field";
 import {FileText,Video,Headphones} from "lucide-react";
 
@@ -15,7 +15,7 @@ function SaveButton({editing}:{editing:boolean}){
  </button>;
 }
 export default function LessonEditorForm({courseId,lesson,modules}:{courseId:string,lesson?:any,modules:any[]}){
- const action=lesson?updateLessonFormAction.bind(null,courseId,lesson.id):addCourseLesson.bind(null,courseId);
+ const action=lesson?updateLessonFormAction.bind(null,courseId,lesson.id):addCourseLessonFormAction.bind(null,courseId);
  const [state,formAction]=useActionState(action as any,initialState);
  return <form action={formAction} encType="multipart/form-data" className="mt-5 grid gap-4 rounded-2xl border border-[#e4e9e2] bg-[#fbfcf9] p-4 sm:p-5">
   <TimezoneOffsetField/>
