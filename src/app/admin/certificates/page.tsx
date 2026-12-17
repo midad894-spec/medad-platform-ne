@@ -14,7 +14,7 @@ export default async function CertificatesAdmin(){
   db.from("certificate_templates").select("id,title,active,min_quiz_score,background_path,layout,course_id,issue_mode").order("created_at",{ascending:false})
  ]);
  return <AdminFrame title="إدارة الشهادات" description="قوالب الشهادات وإصداراتها اليدوية والآلية وسجل التحقق.">
-  <section className="admin-panel">
+  <nav className="admin-panel flex flex-wrap gap-2" aria-label="أقسام الشهادات"><a className="admin-toggle-button" href="#manual-certificates">إصدار يدوي</a><a className="admin-toggle-button" href="#certificate-templates">القوالب والآلية</a><a className="admin-toggle-button" href="#certificate-archive">سجل الشهادات</a><Link className="admin-toggle-button" href="/dashboard">شهادات الطلاب</Link></nav>\n  <section id="manual-certificates" className="admin-panel">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">إصدار مباشر</span><h2>إصدار شهادة يدوية</h2></div><span className="admin-panel-icon"><Award size={20}/></span></div>
    <form action={issueManual} className="admin-course-form">
     <label>الطالب<select name="student_id" required><option value="">اختر الطالب</option>{students?.map(s=><option key={s.id} value={s.id}>{s.full_name||s.id}</option>)}</select></label>
@@ -22,7 +22,7 @@ export default async function CertificatesAdmin(){
     <button type="submit">إصدار الشهادة</button>
    </form>
   </section>
-  <section className="admin-panel mt-4">
+  <section id="certificate-templates" className="admin-panel mt-4">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">إعدادات الإصدار الآلي</span><h2>قوالب الشهادات</h2><p className="admin-panel-desc">أنشئ القالب، وارفع خلفيته، ثم اسحب عناصر الشهادة إلى مواضعها وشاهد المعاينة قبل الحفظ.</p></div><span className="admin-panel-icon"><Award size={20}/></span></div>
    <form action={createTemplate} className="admin-course-form">
     <label>اسم القالب<input name="title" required placeholder="اسم القالب"/></label>
@@ -42,14 +42,20 @@ export default async function CertificatesAdmin(){
     <CertificateTemplateEditor templateId={t.id} title={t.title} backgroundPath={t.background_path||null} layout={t.layout||null}/>
    </div>):<div className="admin-empty"><Award size={25}/><b>لم تُنشأ قوالب بعد</b><p>أنشئ قالبًا للبدء في إعداد شكل الشهادة الآلية.</p></div>}
   </section>
-  <section className="admin-panel mt-4">
+  <section id="certificate-archive" className="admin-panel mt-4">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">الأرشيف</span><h2>سجل الشهادات</h2></div></div>
-   {certs?.map((c:any)=><article key={c.id} className="admin-course-row">
+   <div className="mt-4"><h3 className="mb-2 text-sm font-bold text-[#315b41]">الشهادات اليدوية ({(certs||[]).filter((c:any)=>c.issue_type==="manual").length})</h3>{(certs||[]).filter((c:any)=>c.issue_type==="manual").map((c:any)=><article key={c.id} className="admin-course-row">
     <span className="admin-course-symbol"><Award size={18}/></span>
     <div className="admin-course-info"><b>{c.profiles?.full_name||"طالب"} — {c.courses?.title||"دورة"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div>
     <span className={c.revoked_at?"admin-status cancelled":"admin-status published"}>{c.revoked_at?"ملغاة":"سارية"}</span>
     <div className="admin-row-actions"><Link href={`/certificates/${c.id}`}>عرض</Link>{!c.revoked_at&&<form action={async()=>{"use server";await revokeCertificate(c.id)}}><button>إلغاء</button></form>}</div>
-   </article>)}
+   </article>)}</div>
+   <div className="mt-6"><h3 className="mb-2 text-sm font-bold text-[#315b41]">الشهادات الآلية ({(certs||[]).filter((c:any)=>c.issue_type!=="manual").length})</h3>{(certs||[]).filter((c:any)=>c.issue_type!=="manual").map((c:any)=><article key={c.id} className="admin-course-row">
+    <span className="admin-course-symbol"><Award size={18}/></span>
+    <div className="admin-course-info"><b>{c.profiles?.full_name||"طالب"} — {c.courses?.title||"دورة"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div>
+    <span className={c.revoked_at?"admin-status cancelled":"admin-status published"}>{c.revoked_at?"ملغاة":"سارية"}</span>
+    <div className="admin-row-actions"><Link href={`/certificates/${c.id}`}>عرض</Link>{!c.revoked_at&&<form action={async()=>{"use server";await revokeCertificate(c.id)}}><button>إلغاء</button></form>}</div>
+   </article>)}</div>
   </section>
  </AdminFrame>;
 }

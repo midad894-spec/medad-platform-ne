@@ -11,6 +11,7 @@ export const STAFF_PERMISSION_OPTIONS = [
  {key:"manage_announcements",label:"إدارة الإعلانات",group:"التواصل"},
  {key:"manage_notifications",label:"إرسال الإشعارات",group:"التواصل"},
  {key:"manage_support",label:"الدعم ورسائل التواصل",group:"التواصل"},
+ {key:"manage_reviews",label:"آراء المستخدمين",group:"التواصل"},
  {key:"view_reports",label:"عرض التقارير وتصديرها",group:"التقارير"}
 ] as const;
 export type StaffPermission = typeof STAFF_PERMISSION_OPTIONS[number]["key"];

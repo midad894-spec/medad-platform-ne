@@ -1,4 +1,6 @@
 import Link from "next/link";
+import {createClient} from "@/lib/supabase/server";
+import ReviewsMarquee from "@/components/reviews-marquee";
 import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
 
 const pillars = [
@@ -19,7 +21,9 @@ const stages = [
   { n: "04", title: "وثّق ثمرة التعلّم", text: "اعرض شهادتك الصادرة وشارك رابط التحقق الخاص بها." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const db=await createClient();
+  const {data:reviews}=await db.from("user_reviews").select("id,display_name,affiliation,content").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(30);
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="site-header">
@@ -63,6 +67,8 @@ export default function Home() {
         </div>
         <div className="hero-bottom-line"/>
       </section>
+
+      <ReviewsMarquee reviews={reviews||[]}/>
 
       <section id="about" className="container intro-section">
         <div className="section-eyebrow">مِنْ هُنَا تَبْدَأُ الرِّحْلَة</div>
