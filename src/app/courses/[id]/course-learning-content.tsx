@@ -1,58 +1,270 @@
 "use client";
 
 import Link from "next/link";
-import {useMemo,useState} from "react";
-import {BookOpen,CheckCircle2,ChevronDown,Clock3,FileText,LockKeyhole,PlayCircle,Search} from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  BookOpen, CheckCircle2, ChevronDown, Clock3, FileText,
+  LockKeyhole, PlayCircle, Search, X, GraduationCap
+} from "lucide-react";
 
-type Module={id:string;title:string;sort_order:number};
-type Lesson={id:string;title:string;module_id:string|null;sort_order:number;release_at:string|null;is_preview:boolean|null};
-type Props={modules:Module[];lessons:Lesson[];completedIds:string[];canAccessAll:boolean;courseId:string};
+type Module = { id: string; title: string; sort_order: number };
+type Lesson = {
+  id: string;
+  title: string;
+  module_id: string | null;
+  sort_order: number;
+  release_at: string | null;
+  is_preview: boolean | null;
+};
+type Props = {
+  modules: Module[];
+  lessons: Lesson[];
+  completedIds: string[];
+  canAccessAll: boolean;
+  courseId: string;
+};
 
-function dateLabel(value:string){
- return new Intl.DateTimeFormat("ar-QA",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Qatar"}).format(new Date(value));
+function dateLabel(value: string) {
+  return new Intl.DateTimeFormat("ar-QA", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Qatar",
+  }).format(new Date(value));
 }
 
-export default function CourseLearningContent({modules,lessons,completedIds,canAccessAll,courseId}:Props){
- const [search,setSearch]=useState("");
- const completed=new Set(completedIds);
- const normalized=search.trim().toLocaleLowerCase("ar");
- const groups=useMemo(()=>{
-  const rows=modules.map(module=>({id:module.id,title:module.title,lessons:lessons.filter(lesson=>lesson.module_id===module.id).sort((a,b)=>a.sort_order-b.sort_order)}));
-  const ungrouped=lessons.filter(lesson=>!lesson.module_id).sort((a,b)=>a.sort_order-b.sort_order);
-  if(ungrouped.length)rows.push({id:"ungrouped",title:"دروس إضافية",lessons:ungrouped});
-  return rows.map(group=>({...group,lessons:group.lessons.filter(lesson=>!normalized||lesson.title.toLocaleLowerCase("ar").includes(normalized)||group.title.toLocaleLowerCase("ar").includes(normalized))})).filter(group=>group.lessons.length>0);
- },[modules,lessons,normalized]);
- const visibleCount=groups.reduce((sum,group)=>sum+group.lessons.length,0);
- return <section className="mt-8">
-  <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-   <div><span className="text-[11px] font-bold tracking-wider text-[#a1844a]">خُطْوَتُكَ التَّالِيَة</span><h2 className="mt-2 text-2xl font-extrabold text-[#173d32] sm:text-3xl">محتوى الدورة</h2><p className="mt-2 text-sm leading-7 text-stone-500">اختر الوحدة، ثم افتح المحاضرة التي تريد متابعتها.</p></div>
-   <label className="flex h-12 w-full items-center gap-3 rounded-2xl border border-[#e5e3d8] bg-white px-4 shadow-sm sm:max-w-xs"><Search size={17} className="shrink-0 text-[#8b9b8b]"/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="ابحث عن محاضرة..." className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400"/></label>
-  </div>
-  <div className="mb-4 flex flex-wrap items-center gap-2 text-[11px] text-stone-500">
-   <span className="rounded-full bg-white px-3 py-2 ring-1 ring-[#e8e4d8]">{lessons.length} محاضرة</span>
-   <span className="rounded-full bg-[#edf3eb] px-3 py-2 font-bold text-[#47734d]">{completedIds.length} مكتملة</span>
-   <span className="rounded-full bg-[#f5f0e4] px-3 py-2 font-bold text-[#927943]">{Math.max(lessons.length-completedIds.length,0)} متبقية</span>
-  </div>
-  {groups.length? <div className="space-y-4">{groups.map((group,index)=><details key={group.id} open={index===0||!!normalized} className="group overflow-hidden rounded-2xl border border-[#e6e2d7] bg-white shadow-[0_8px_24px_rgba(23,61,44,.04)]">
-   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-gradient-to-l from-[#f5f6ef] to-white px-4 py-4 sm:px-6">
-    <span className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e8eee5] text-[#376347]"><BookOpen size={20}/></span><span className="min-w-0"><b className="block truncate text-sm font-extrabold text-[#214632] sm:text-base">{group.title}</b><small className="mt-1 block text-[10px] text-stone-500">{group.lessons.length} محاضرة في هذه الوحدة</small></span></span>
-    <ChevronDown size={19} className="shrink-0 text-[#7a8b7c] transition-transform group-open:rotate-180"/>
-   </summary>
-   <div className="divide-y divide-[#f0eee7] px-3 sm:px-5">{group.lessons.map((lesson,lessonIndex)=>{
-    const done=completed.has(lesson.id);
-    const releaseLocked=!!lesson.release_at&&new Date(lesson.release_at).getTime()>Date.now();
-    const accessible=canAccessAll||!!lesson.is_preview;
-    const locked=releaseLocked||!accessible;
-    const href=`/learn/${lesson.id}`;
-    return <div key={lesson.id} className="flex items-center gap-3 py-4 sm:gap-4">
-     <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${done?"bg-[#e8f1e7] text-[#47734d]":locked?"bg-[#f4f0e7] text-[#a1844a]":"bg-[#edf2ec] text-[#376347]"}`}>{done?<CheckCircle2 size={19}/>:locked?<LockKeyhole size={18}/>:<PlayCircle size={19}/>}</span>
-     <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><b className="text-sm font-bold leading-6 text-[#294634]">{lesson.title}</b>{lesson.is_preview&&<span className="rounded-full bg-[#f6f0df] px-2 py-1 text-[9px] font-bold text-[#927943]">معاينة</span>}</div>
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-stone-400"><span>المحاضرة {lessonIndex+1}</span>{done&&<span className="font-bold text-[#47734d]">أُنجزت</span>}{releaseLocked&&<span className="inline-flex items-center gap-1 text-[#927943]"><Clock3 size={11}/> تفتح {dateLabel(lesson.release_at!)}</span>}{!canAccessAll&&!lesson.is_preview&&!releaseLocked&&<span>تتطلب الالتحاق بالدورة</span>}</div>
-     </div>
-     {locked?<span className="shrink-0 rounded-xl bg-[#f6f4ed] px-3 py-2 text-[10px] font-bold text-[#927943]">{releaseLocked?"مجدولة":"مقفلة"}</span>:<Link href={href} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#174832] px-3 py-2.5 text-[10px] font-bold text-white transition hover:bg-[#245d40] sm:px-4">{done?"مراجعة":"ابدأ"}<PlayCircle size={14}/></Link>}
-    </div>;
-   })}</div>
-  </details>)}</div>:<div className="rounded-2xl border border-dashed border-[#dddccc] bg-white px-5 py-12 text-center"><FileText className="mx-auto text-[#a1844a]" size={28}/><b className="mt-3 block text-sm text-[#294634]">{search?"لا توجد محاضرات تطابق بحثك":"سيُضاف محتوى الدورة قريبًا"}</b><p className="mt-2 text-xs text-stone-500">{search?"جرّب كلمة بحث أخرى.":"ستظهر الوحدات والمحاضرات هنا فور نشرها."}</p></div>}
-  {visibleCount===0&&lessons.length>0&&search&&<p className="mt-3 text-center text-xs text-stone-500">لم نعثر على محاضرة بهذا الاسم.</p>}
- </section>;
+export default function CourseLearningContent({
+  modules, lessons, completedIds, canAccessAll,
+}: Props) {
+  const [search, setSearch] = useState("");
+  const completed = useMemo(() => new Set(completedIds), [completedIds]);
+  const normalized = search.trim().toLocaleLowerCase("ar");
+
+  const groups = useMemo(() => {
+    const rows = modules.map((module) => ({
+      id: module.id,
+      title: module.title,
+      lessons: lessons
+        .filter((lesson) => lesson.module_id === module.id)
+        .sort((a, b) => a.sort_order - b.sort_order),
+    }));
+    const ungrouped = lessons
+      .filter((lesson) => !lesson.module_id)
+      .sort((a, b) => a.sort_order - b.sort_order);
+    if (ungrouped.length) rows.push({
+      id: "ungrouped",
+      title: "دروس إضافية",
+      lessons: ungrouped,
+    });
+
+    return rows
+      .map((group) => ({
+        ...group,
+        lessons: group.lessons.filter((lesson) =>
+          !normalized ||
+          lesson.title.toLocaleLowerCase("ar").includes(normalized) ||
+          group.title.toLocaleLowerCase("ar").includes(normalized)
+        ),
+      }))
+      .filter((group) => group.lessons.length > 0);
+  }, [modules, lessons, normalized]);
+
+  const completedCount = lessons.filter((lesson) => completed.has(lesson.id)).length;
+  const remainingCount = Math.max(lessons.length - completedCount, 0);
+  const completionPercent = lessons.length
+    ? Math.round((completedCount / lessons.length) * 100)
+    : 0;
+
+  return (
+    <section className="mt-9" dir="rtl">
+      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-wide text-[#a1844a]">
+            <GraduationCap size={15} /> رِحْلَتُكَ التَّعْلِيمِيَّة
+          </span>
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#173d32] sm:text-[28px]">
+            محتوى الدورة
+          </h2>
+          <p className="mt-2 text-sm leading-7 text-stone-500">
+            اختر الوحدة، ثم افتح المحاضرة التي تريد متابعتها.
+          </p>
+        </div>
+
+        <label className="flex h-[52px] w-full items-center gap-3 rounded-2xl border border-[#e6e4da] bg-white px-4 shadow-[0_4px_14px_rgba(30,50,35,.035)] transition focus-within:border-[#9bad96] focus-within:ring-4 focus-within:ring-[#e9efe7] sm:max-w-[340px]">
+          <Search size={19} className="shrink-0 text-[#829487]" />
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="ابحث عن محاضرة..."
+            aria-label="ابحث عن محاضرة"
+            className="min-w-0 flex-1 bg-transparent text-sm text-[#294634] outline-none placeholder:text-stone-400"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="مسح البحث"
+              className="grid h-7 w-7 place-items-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+            >
+              <X size={15} />
+            </button>
+          )}
+        </label>
+      </div>
+
+      <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="rounded-2xl border border-[#e9e5d9] bg-white px-3 py-3 text-center shadow-[0_3px_12px_rgba(30,50,35,.025)] sm:flex sm:items-center sm:justify-center sm:gap-2 sm:px-4">
+          <span className="block text-xl font-extrabold tabular-nums text-[#294634] sm:text-lg">{lessons.length}</span>
+          <span className="mt-1 block text-[10px] font-medium text-stone-500 sm:mt-0 sm:text-xs">محاضرة</span>
+        </div>
+        <div className="rounded-2xl border border-[#dfe9dc] bg-[#f0f5ed] px-3 py-3 text-center sm:flex sm:items-center sm:justify-center sm:gap-2 sm:px-4">
+          <span className="block text-xl font-extrabold tabular-nums text-[#47734d] sm:text-lg">{completedCount}</span>
+          <span className="mt-1 block text-[10px] font-bold text-[#55795a] sm:mt-0 sm:text-xs">مكتملة</span>
+        </div>
+        <div className="rounded-2xl border border-[#eee5d2] bg-[#faf6eb] px-3 py-3 text-center sm:flex sm:items-center sm:justify-center sm:gap-2 sm:px-4">
+          <span className="block text-xl font-extrabold tabular-nums text-[#927943] sm:text-lg">{remainingCount}</span>
+          <span className="mt-1 block text-[10px] font-bold text-[#927943] sm:mt-0 sm:text-xs">متبقية</span>
+        </div>
+      </div>
+
+      {lessons.length > 0 && (
+        <div className="mb-5 flex items-center gap-3 rounded-2xl bg-[#eaf0e7] px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <div className="mb-2 flex items-center justify-between gap-3 text-[11px]">
+              <span className="font-bold text-[#315a3d]">إنجازك في المحاضرات</span>
+              <span className="font-extrabold tabular-nums text-[#315a3d]">{completionPercent}%</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-white/90">
+              <div
+                className="h-full rounded-full bg-gradient-to-l from-[#b99b5a] to-[#3f7650] transition-all duration-500"
+                style={{ width: completionPercent + "%" }}
+              />
+            </div>
+          </div>
+          <CheckCircle2 size={21} className="shrink-0 text-[#527b57]" />
+        </div>
+      )}
+
+      {groups.length ? (
+        <div className="space-y-3 sm:space-y-4">
+          {groups.map((group, index) => {
+            const groupCompleted = group.lessons.filter((lesson) => completed.has(lesson.id)).length;
+            const groupPercent = group.lessons.length
+              ? Math.round((groupCompleted / group.lessons.length) * 100)
+              : 0;
+
+            return (
+              <details
+                key={group.id}
+                open={index === 0 || !!normalized}
+                className="group overflow-hidden rounded-[22px] border border-[#e5e3d9] bg-white shadow-[0_6px_22px_rgba(23,61,44,.045)] transition-shadow open:shadow-[0_10px_28px_rgba(23,61,44,.07)]"
+              >
+                <summary className="flex min-h-[94px] cursor-pointer list-none items-center justify-between gap-3 bg-gradient-to-l from-[#f2f5ef] via-[#fafbf8] to-white px-4 py-4 marker:hidden sm:px-6 [&::-webkit-details-marker]:hidden">
+                  <span className="flex min-w-0 items-center gap-3 sm:gap-4">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] bg-[#e7eee4] text-[#376347] sm:h-[54px] sm:w-[54px]">
+                      <BookOpen size={23} strokeWidth={1.9} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block truncate text-[15px] font-extrabold text-[#214632] sm:text-base">{group.title}</b>
+                      <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-stone-500 sm:text-[11px]">
+                        <span>{group.lessons.length} محاضرة في هذه الوحدة</span>
+                        <span className="text-stone-300">•</span>
+                        <span className="font-bold text-[#55795a]">{groupCompleted} مكتملة</span>
+                      </span>
+                      <span className="mt-2 block h-1 w-full max-w-[180px] overflow-hidden rounded-full bg-[#e5e9e1]">
+                        <span className="block h-full rounded-full bg-[#6b9270]" style={{ width: groupPercent + "%" }} />
+                      </span>
+                    </span>
+                  </span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/80 text-[#718476] shadow-sm transition group-open:rotate-180">
+                    <ChevronDown size={19} />
+                  </span>
+                </summary>
+
+                <div className="border-t border-[#f0eee7] px-3 sm:px-5">
+                  {group.lessons.map((lesson, lessonIndex) => {
+                    const done = completed.has(lesson.id);
+                    const releaseLocked = !!lesson.release_at && new Date(lesson.release_at).getTime() > Date.now();
+                    const accessible = canAccessAll || !!lesson.is_preview;
+                    const locked = releaseLocked || !accessible;
+
+                    return (
+                      <div
+                        key={lesson.id}
+                        className="flex items-center gap-3 border-b border-[#f2f0ea] py-4 last:border-b-0 sm:gap-4 sm:py-[18px]"
+                      >
+                        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] sm:h-11 sm:w-11 ${
+                          done ? "bg-[#eaf2e8] text-[#4b7852]" :
+                          locked ? "bg-[#f5f1e7] text-[#a1844a]" :
+                          "bg-[#edf2ec] text-[#376347]"
+                        }`}>
+                          {done ? <CheckCircle2 size={20} /> : locked ? <LockKeyhole size={18} /> : <PlayCircle size={20} />}
+                        </span>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <b className="text-[13px] font-extrabold leading-6 text-[#294634] sm:text-sm">{lesson.title}</b>
+                            {lesson.is_preview && (
+                              <span className="rounded-full bg-[#f7f1e2] px-2 py-1 text-[9px] font-bold text-[#927943]">معاينة مجانية</span>
+                            )}
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-stone-400">
+                            <span>المحاضرة {lessonIndex + 1}</span>
+                            {done && <span className="font-bold text-[#4b7852]">أُنجزت</span>}
+                            {releaseLocked && (
+                              <span className="inline-flex items-center gap-1 text-[#927943]">
+                                <Clock3 size={11} /> تفتح {dateLabel(lesson.release_at!)}
+                              </span>
+                            )}
+                            {!canAccessAll && !lesson.is_preview && !releaseLocked && (
+                              <span>تتطلب الالتحاق بالدورة</span>
+                            )}
+                          </div>
+                        </div>
+
+                        {locked ? (
+                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f7f5ef] px-2.5 py-2.5 text-[10px] font-bold text-[#927943] sm:px-3">
+                            {releaseLocked ? <Clock3 size={13} /> : <LockKeyhole size={13} />}
+                            <span>{releaseLocked ? "مجدولة" : "مقفلة"}</span>
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/learn/${lesson.id}`}
+                            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#174832] px-3 text-[10px] font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#245d40] hover:shadow-md active:translate-y-0 sm:gap-2 sm:px-4 sm:text-[11px]"
+                          >
+                            <PlayCircle size={15} />
+                            {done ? "مراجعة" : "مشاهدة"}
+                          </Link>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="rounded-[22px] border border-dashed border-[#dddccc] bg-white px-5 py-14 text-center">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#f1f4ed] text-[#65816a]">
+            <FileText size={26} />
+          </span>
+          <b className="mt-4 block text-sm font-extrabold text-[#294634]">
+            {search ? "لا توجد محاضرات تطابق بحثك" : "سيُضاف محتوى الدورة قريبًا"}
+          </b>
+          <p className="mt-2 text-xs leading-6 text-stone-500">
+            {search ? "جرّب كلمة بحث أخرى أو امسح البحث لعرض جميع المحاضرات." : "ستظهر الوحدات والمحاضرات هنا فور نشرها."}
+          </p>
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="mt-4 rounded-xl bg-[#174832] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#245d40]"
+            >
+              عرض جميع المحاضرات
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
 }
