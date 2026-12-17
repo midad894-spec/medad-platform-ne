@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {requireStaffPermission} from "@/lib/admin-access";
 import AdminFrame from "@/components/admin-frame";
+import {createCourse} from "../actions";
+import CreateCourseDialog from "./create-course-dialog";
 import {BookOpen,ArrowLeft,ClipboardCheck,GraduationCap} from "lucide-react";
 export default async function CoursesAdmin(){
  const {db}=await requireStaffPermission("manage_courses");
@@ -14,7 +16,7 @@ export default async function CoursesAdmin(){
     <p className="mt-1 text-xs text-[#75847a]">{course.category||"دون تصنيف"} · {course.level||"مستوى عام"}</p>
     <p className="mt-3 text-[11px] text-stone-400">أُضيفت: {new Date(course.created_at).toLocaleDateString("ar-QA")}</p>
     <Link href={"/admin/courses/"+course.id} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d7464] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#155b4f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d7464]">إدارة محتوى الدورة <ArrowLeft size={16}/></Link>
-   </article>)}</div>:<div className="admin-empty"><BookOpen size={26}/><b>لا توجد دورات بعد</b><p>أنشئ دورة من لوحة الإدارة الرئيسية، وستظهر هنا تلقائيًا.</p></div>}
+   </article>)}</div>:<div className="admin-empty"><BookOpen size={26}/><b>لا توجد دورات بعد</b><p>اضغط على «إضافة دورة» لإنشاء أول دورة، وستظهر هنا بعد الحفظ.</p></div>}
   </section>
   <section className="mt-5 rounded-2xl border border-[#e6e1d4] bg-[#f8f5eb] p-5"><div className="flex items-center gap-3"><ClipboardCheck className="text-[#98783d]"/><div><b>الاختبارات في قسم مستقل</b><p className="mt-1 text-sm text-stone-600">أنشئ اختبارًا واربطه بأي دورة من صفحة الاختبارات.</p></div></div><Link href="/admin/quizzes" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#d8c99e] bg-white px-4 py-2.5 text-sm font-bold text-[#755c2d]">الانتقال إلى الاختبارات <ArrowLeft size={15}/></Link></section>
  </AdminFrame>;
