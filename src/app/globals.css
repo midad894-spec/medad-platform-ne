@@ -344,4 +344,4 @@ button,input,textarea{font:inherit}
 
 .lesson-confetti{position:absolute;left:50%;top:55%;width:7px;height:11px;border-radius:2px;background:#d6b56d;transform:rotate(calc(var(--i)*31deg));animation:lesson-confetti-burst 1.25s ease-out both;animation-delay:calc(var(--i)*8ms)}
 .lesson-confetti:nth-child(3n){background:#477b58}.lesson-confetti:nth-child(3n + 1){background:#e8c77f}.lesson-confetti:nth-child(3n + 2){background:#b8cba9}
-@keyframes lesson-confetti-burst{0%{opacity:0;translate:0 0;scale:.4}12%{opacity:1}100%{opacity:0;translate:calc((var(--i) - 11)*5px) calc(-42px - (var(--i)%4)*9px);scale:.8;rotate:180deg}}
+@keyframes lesson-confetti-burst{0%{opacity:0;translate:0 0;scale:.4}12%{opacity:1}100%{opacity:0;translate:calc((var(--i) - 11)*5px) calc(-42px - var(--i)*2px);scale:.8;rotate:180deg}}
