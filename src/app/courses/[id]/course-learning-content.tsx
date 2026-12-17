@@ -224,7 +224,7 @@ export default function CourseLearningContent({
                         {locked ? (
                           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f7f5ef] px-2.5 py-2.5 text-[10px] font-bold text-[#927943] sm:px-3">
                             {releaseLocked ? <Clock3 size={13} /> : <LockKeyhole size={13} />}
-                            <span className="hidden xs:inline">{releaseLocked ? "مجدولة" : "مقفلة"}</span>
+                            <span>{releaseLocked ? "مجدولة" : "مقفلة"}</span>
                           </span>
                         ) : (
                           <Link
