@@ -260,3 +260,84 @@ button,input,textarea{font:inherit}
  .admin-panel{padding:13px}
  .admin-nav-link{font-size:10px;padding-inline:9px}
 }
+
+
+/* Mobile admin navigation: keep every section visible without horizontal clipping */
+@media(max-width:700px){
+  .admin-shell{width:100%;max-width:100%;overflow-x:clip}
+  .admin-shell .admin-layout{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:14px;
+    width:calc(100% - 28px);
+    max-width:100%;
+    padding-top:14px;
+    padding-bottom:42px;
+  }
+  .admin-shell .admin-sidebar{
+    position:static;
+    inset:auto;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    gap:6px;
+    width:100%;
+    min-width:0;
+    min-height:0;
+    max-height:none;
+    overflow:visible;
+    overscroll-behavior:auto;
+    padding:10px;
+    margin:0;
+    border:1px solid #e8e4d8;
+    border-radius:16px;
+    background:#fffefa;
+    box-shadow:0 5px 16px #173c2b08;
+    backdrop-filter:none;
+  }
+  .admin-shell .admin-sidebar:before{display:none}
+  .admin-shell .admin-sidebar .sidebar-label,
+  .admin-shell .admin-sidebar .sidebar-divider,
+  .admin-shell .admin-sidebar .admin-sidebar-note{display:none}
+  .admin-shell .admin-nav-link{
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:8px;
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    margin:0;
+    padding:9px 10px;
+    border:1px solid #eeece4;
+    border-radius:11px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.5;
+    font-size:11px;
+    flex:none;
+  }
+  .admin-shell .admin-nav-link.active{
+    border-color:#d8dfd2;
+    background:#eaf0e8;
+    box-shadow:inset -3px 0 #b49351;
+  }
+  .admin-shell .admin-nav-link.active span{
+    margin-inline-start:auto;
+    margin-inline-end:0;
+  }
+  .admin-shell .admin-main{width:100%;min-width:0}
+  .admin-shell .admin-page-heading{width:100%;min-width:0}
+  .admin-shell .admin-subpage-content{width:100%;min-width:0}
+  .admin-shell .admin-stat-grid,
+  .admin-shell .admin-content-grid{width:100%;min-width:0}
+  .admin-shell .admin-panel{min-width:0;max-width:100%}
+  .admin-shell .admin-course-row{min-width:0;max-width:100%}
+}
+@media(max-width:390px){
+  .admin-shell .admin-layout{width:calc(100% - 22px)}
+  .admin-shell .admin-sidebar{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:5px}
+  .admin-shell .admin-nav-link{min-height:43px;padding:8px;font-size:10px;gap:7px}
+  .admin-shell .admin-nav-link svg{width:17px;height:17px}
+}
