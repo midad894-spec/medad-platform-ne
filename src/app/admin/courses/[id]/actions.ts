@@ -101,3 +101,24 @@ export async function moveLesson(courseId:string,lessonId:string,form:FormData){
  revalidatePath("/admin/courses/"+courseId);
  revalidatePath("/courses/"+courseId);
 }
+
+
+// Form-state adapter: surface save failures in the editor instead of leaving the
+// administrator with a silent/unclear submission.
+export async function updateLessonFormAction(courseId:string,lessonId:string,previousState:{message:string;ok:boolean},form:FormData){
+ try{
+  await updateLesson(courseId,lessonId,form);
+  return {ok:true,message:"تم حفظ تعديلات المحاضرة بنجاح."};
+ }catch(error){
+  return {ok:false,message:error instanceof Error?error.message:"تعذّر حفظ التعديلات. حاول مرة أخرى."};
+ }
+}
+
+export async function addCourseLessonFormAction(courseId:string,previousState:{message:string;ok:boolean},form:FormData){
+ try{
+  await addCourseLesson(courseId,form);
+  return {ok:true,message:"تمت إضافة الدرس بنجاح."};
+ }catch(error){
+  return {ok:false,message:error instanceof Error?error.message:"تعذّرت إضافة الدرس. حاول مرة أخرى."};
+ }
+}

@@ -1,0 +1,33 @@
+"use client";
+
+import {useActionState} from "react";
+import {useFormStatus} from "react-dom";
+import {addCourseLessonFormAction,updateLessonFormAction} from "./actions";
+import TimezoneOffsetField from "./timezone-offset-field";
+import {FileText,Video,Headphones} from "lucide-react";
+
+type State={ok:boolean;message:string};
+const initialState:State={ok:false,message:""};
+function SaveButton({editing}:{editing:boolean}){
+ const {pending}=useFormStatus();
+ return <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#1d7464] px-6 py-3 font-bold text-white disabled:cursor-wait disabled:opacity-60">
+  {pending?"جارٍ حفظ التعديلات…":editing?"حفظ التعديلات":"حفظ الدرس وإضافته إلى القائمة"}
+ </button>;
+}
+export default function LessonEditorForm({courseId,lesson,modules}:{courseId:string,lesson?:any,modules:any[]}){
+ const action=lesson?updateLessonFormAction.bind(null,courseId,lesson.id):addCourseLessonFormAction.bind(null,courseId);
+ const [state,formAction]=useActionState(action as any,initialState);
+ return <form action={formAction} encType="multipart/form-data" className="mt-5 grid gap-4 rounded-2xl border border-[#e4e9e2] bg-[#fbfcf9] p-4 sm:p-5">
+  <TimezoneOffsetField/>
+  <div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-2 text-sm font-bold text-[#355744]">اسم الدرس<input name="title" required defaultValue={lesson?.title||""} placeholder="اكتب اسم المحاضرة أو الدرس" className="rounded-xl border border-stone-200 bg-white p-3 font-normal"/></label><label className="grid gap-2 text-sm font-bold text-[#355744]">الوحدة التعليمية<select name="module_id" defaultValue={lesson?.module_id||modules[0]?.id||""} required className="rounded-xl border border-stone-200 bg-white p-3 font-normal">{modules.map((m:any)=><option key={m.id} value={m.id}>{m.title}</option>)}</select></label></div>
+  <label className="grid gap-2 text-sm font-bold text-[#355744]">وصف مختصر<textarea name="description" defaultValue={lesson?.description||""} placeholder="وصف يظهر للطالب أسفل عنوان الدرس" className="min-h-20 rounded-xl border border-stone-200 bg-white p-3 font-normal"/></label>
+  <label className="grid gap-2 text-sm font-bold text-[#355744]">محتوى أو ملاحظات الدرس<textarea name="content" defaultValue={lesson?.content||""} placeholder="يمكن تركه فارغًا إذا كان الدرس تسجيلًا أو رابطًا" className="min-h-20 rounded-xl border border-stone-200 bg-white p-3 font-normal"/></label>
+  <div className="rounded-xl border border-[#e5ebe4] bg-white p-4"><div className="mb-3 flex items-center gap-2 font-bold text-[#1d6b5c]"><Video size={17}/> المحاضرة المرئية</div><label className="grid gap-2 text-xs font-bold text-stone-600">رابط الفيديو<input name="video_url" type="url" dir="ltr" defaultValue={lesson?.video_url||""} placeholder="https://..." className="rounded-lg border p-3 text-sm font-normal"/></label><p className="my-2 text-center text-xs text-stone-400">أو ارفع ملف الفيديو (MP4 / WebM / MOV)</p><input name="video_file" type="file" accept="video/mp4,video/webm,video/quicktime" className="block w-full text-xs text-stone-600 file:ml-3 file:rounded-lg file:border-0 file:bg-[#e8f0ea] file:px-3 file:py-2 file:font-bold file:text-[#1d6b5c]"/>{lesson?.video_path&&<p className="mt-2 text-xs text-[#55765e]">يوجد ملف فيديو مرفوع حاليًا؛ ارفع ملفًا جديدًا لاستبداله.</p>}</div>
+  <div className="rounded-xl border border-[#e5ebe4] bg-white p-4"><div className="mb-3 flex items-center gap-2 font-bold text-[#1d6b5c]"><Headphones size={17}/> التسجيل الصوتي</div><label className="grid gap-2 text-xs font-bold text-stone-600">رابط الصوت<input name="audio_url" type="url" dir="ltr" defaultValue={lesson?.audio_url||""} placeholder="https://..." className="rounded-lg border p-3 text-sm font-normal"/></label><p className="my-2 text-center text-xs text-stone-400">أو ارفع ملفًا صوتيًا (MP3 / M4A / OGG / WAV)</p><input name="audio_file" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav" className="block w-full text-xs text-stone-600 file:ml-3 file:rounded-lg file:border-0 file:bg-[#e8f0ea] file:px-3 file:py-2 file:font-bold file:text-[#1d6b5c]"/>{lesson?.audio_path&&<p className="mt-2 text-xs text-[#55765e]">يوجد تسجيل صوتي حاليًا؛ ارفع ملفًا جديدًا لاستبداله.</p>}</div>
+  <div className="rounded-xl border border-[#e5ebe4] bg-white p-4"><div className="mb-3 flex items-center gap-2 font-bold text-[#9a7940]"><FileText size={17}/> ملف PDF</div><label className="grid gap-2 text-xs font-bold text-stone-600">رابط ملف PDF<input name="pdf_url" type="url" dir="ltr" defaultValue={lesson?.pdf_url||lesson?.file_url||""} placeholder="https://..." className="rounded-lg border p-3 text-sm font-normal"/></label><p className="my-2 text-center text-xs text-stone-400">أو ارفع ملف PDF ليُقرأ داخل صفحة الدرس</p><input name="pdf_file" type="file" accept="application/pdf,.pdf" className="block w-full text-xs text-stone-600 file:ml-3 file:rounded-lg file:border-0 file:bg-[#f4eedf] file:px-3 file:py-2 file:font-bold file:text-[#92743d]"/>{lesson?.pdf_path&&<p className="mt-2 text-xs text-[#92743d]">يوجد ملف PDF حاليًا؛ ارفع ملفًا جديدًا لاستبداله.</p>}</div>
+  <div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-2 text-sm font-bold text-[#355744]">موعد إتاحة الدرس<input name="release_at" type="datetime-local" defaultValue={lesson?.release_at?new Date(new Date(lesson.release_at).getTime()-new Date(lesson.release_at).getTimezoneOffset()*60000).toISOString().slice(0,16):""} className="rounded-xl border border-stone-200 bg-white p-3 font-normal"/></label><div className="flex flex-col justify-center gap-2 text-xs text-stone-500"><span>اترك الموعد كما هو إذا لم ترد تغييره، أو اختر موعدًا جديدًا.</span>{lesson?.release_at&&<><b className="text-[#8d6d2f]">الموعد الحالي: {new Intl.DateTimeFormat("ar-QA",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Qatar"}).format(new Date(lesson.release_at))}</b><label className="flex items-center gap-2 text-xs font-bold text-[#a14c40]"><input type="checkbox" name="clear_release_at"/> إلغاء الجدولة وإتاحة الدرس فورًا</label></>}</div></div>
+  <label className="flex items-center gap-2 text-sm text-stone-600"><input type="checkbox" name="is_preview" defaultChecked={!!lesson?.is_preview}/> إتاحة الدرس كمعاينة مجانية</label>
+  <div className="flex flex-wrap items-center gap-3"><SaveButton editing={!!lesson}/><span className="text-[11px] text-stone-400">الحد الأقصى لكل ملف 50 ميجابايت.</span></div>
+  {state.message&&<p role="status" aria-live="polite" className={`rounded-xl px-4 py-3 text-sm font-bold ${state.ok?"bg-emerald-50 text-emerald-800":"bg-red-50 text-red-800"}`}>{state.message}</p>}
+ </form>;
+}
