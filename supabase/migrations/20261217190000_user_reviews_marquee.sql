@@ -29,14 +29,14 @@ create policy "Published reviews are public"
   ) or (select has_staff_permission('manage_reviews')));
 
 drop policy if exists "Admins manage reviews" on public.user_reviews;
-create policy "Admins manage reviews"
+create policy "Staff manage reviews"
   on public.user_reviews for all
   to authenticated
   using (exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid()) and p.role = 'admin'
-  ))
+  ) or (select has_staff_permission('manage_reviews')))
   with check (exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid()) and p.role = 'admin'
-  ));
+  ) or (select has_staff_permission('manage_reviews')));
