@@ -113,3 +113,12 @@ export async function updateLessonFormAction(courseId:string,lessonId:string,pre
   return {ok:false,message:error instanceof Error?error.message:"تعذّر حفظ التعديلات. حاول مرة أخرى."};
  }
 }
+
+export async function addCourseLessonFormAction(courseId:string,previousState:{message:string;ok:boolean},form:FormData){
+ try{
+  await addCourseLesson(courseId,form);
+  return {ok:true,message:"تمت إضافة الدرس بنجاح."};
+ }catch(error){
+  return {ok:false,message:error instanceof Error?error.message:"تعذّرت إضافة الدرس. حاول مرة أخرى."};
+ }
+}
