@@ -3,7 +3,7 @@ import Link from "next/link";
 import {useState} from "react";
 import {ClipboardCheck,ChevronDown,ArrowLeft,BookOpen,Clock3} from "lucide-react";
 type Quiz={id:string;title:string;description?:string|null;instructions?:string|null;pass_percentage?:number|null;time_limit_minutes?:number|null;course_title?:string|null};
-export default function StudentQuizLauncher({quizzes,heading="اختبارات الدورة",description="اضغط على الزر لعرض الاختبارات المتاحة وفتح الاختبار الذي تريد أداءه.",single=false}:{quizzes:Quiz[];heading?:string;description?:string;single?:boolean}){
+export default function StudentQuizLauncher({quizzes,heading="اختبارات الدورة",description="اضغط على الزر لعرض الاختبارات المتاحة وفتح الاختبار الذي تريد أداءه."}:{quizzes:Quiz[];heading?:string;description?:string}){
  const [open,setOpen]=useState(false);
  if(!quizzes.length)return null;
  return <section dir="rtl" className="mt-6 overflow-hidden rounded-[24px] border border-[#e7e1d1] bg-white shadow-sm">
