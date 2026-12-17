@@ -15,7 +15,7 @@ export async function POST(request: Request) {
 
   const {data: course} = await db
     .from("courses")
-    .select("id,enrollment_open")
+    .select("id,enrollment_open,starts_at,ends_at")
     .eq("id", body.courseId)
     .eq("published", true)
     .eq("status", "published")
@@ -23,6 +23,13 @@ export async function POST(request: Request) {
 
   if (!course) {
     return NextResponse.json({error: "الدورة غير متاحة"}, {status: 404});
+  }
+  const now = Date.now();
+  if (course.starts_at && new Date(course.starts_at).getTime() > now) {
+    return NextResponse.json({error: "لم يحن موعد فتح الدورة بعد"}, {status: 403});
+  }
+  if (course.ends_at && new Date(course.ends_at).getTime() < now) {
+    return NextResponse.json({error: "انتهت مدة التسجيل في هذه الدورة"}, {status: 403});
   }
   if (course.enrollment_open === false) {
     return NextResponse.json({error: "التسجيل في هذه الدورة مغلق حاليًا"}, {status: 403});
