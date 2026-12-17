@@ -217,7 +217,7 @@ export default function CourseLearningContent({
                         {locked ? (
                           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f7f5ef] px-2.5 py-2.5 text-[10px] font-bold text-[#927943] sm:px-3">
                             {releaseLocked ? <Clock3 size={13} /> : <LockKeyhole size={13} />}
-                            <span>{releaseLocked ? "مجدولة" : "مقفلة"}</span>
+                            <span>{releaseLocked ? "مغلقة" : "مقفلة"}</span>
                           </span>
                         ) : (
                           <Link
@@ -259,7 +259,7 @@ export default function CourseLearningContent({
                     {!canAccessAll && !lesson.is_preview && !releaseLocked && <span>تتطلب الالتحاق بالدورة</span>}
                   </div>
                 </div>
-                {locked ? <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f7f5ef] px-2.5 py-2.5 text-[10px] font-bold text-[#927943]">{releaseLocked?<Clock3 size={13}/>:<LockKeyhole size={13}/>}<span>{releaseLocked?"مجدولة":"مقفلة"}</span></span> : <Link href={`/learn/${lesson.id}`} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#174832] px-3 text-[10px] font-extrabold text-white shadow-sm sm:px-4 sm:text-[11px]"><PlayCircle size={15}/>{done?"مراجعة":"مشاهدة"}</Link>}
+                {locked ? <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f7f5ef] px-2.5 py-2.5 text-[10px] font-bold text-[#927943]">{releaseLocked?<Clock3 size={13}/>:<LockKeyhole size={13}/>}<span>{releaseLocked?"مغلقة":"مقفلة"}</span></span> : <Link href={`/learn/${lesson.id}`} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#174832] px-3 text-[10px] font-extrabold text-white shadow-sm sm:px-4 sm:text-[11px]"><PlayCircle size={15}/>{done?"مراجعة":"مشاهدة"}</Link>}
               </article>
             );
           })}
