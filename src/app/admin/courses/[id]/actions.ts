@@ -6,7 +6,7 @@ async function admin(){return (await requireStaffPermission("manage_courses")).d
 const MAX_FILE_SIZE=50*1024*1024;
 const MIME:Record<string,string[]>={video:["video/mp4","video/webm","video/quicktime"],audio:["audio/mpeg","audio/mp4","audio/aac","audio/ogg","audio/wav"],pdf:["application/pdf"]};
 function formText(form:FormData,key:string){return String(form.get(key)||"").trim();}
-function releaseDate(form:FormData){const value=formText(form,"release_at");if(!value)return null;const offset=Number(form.get("timezone_offset")||0);if(!Number.isFinite(offset)||Math.abs(offset)>840)throw new Error("منطقة زمنية غير صالحة");const date=new Date(new Date(value).getTime()+offset*60000);if(Number.isNaN(date.getTime()))throw new Error("موعد فتح الدرس غير صالح");return date.toISOString();}
+function releaseDate(form:FormData){const value=formText(form,"release_at");if(!value)return null;const offset=Number(form.get("timezone_offset")||0);if(!Number.isFinite(offset)||Math.abs(offset)>840)throw new Error("منطقة زمنية غير صالحة");const date=new Date(new Date(value).getTime()-offset*60000);if(Number.isNaN(date.getTime()))throw new Error("موعد فتح الدرس غير صالح");return date.toISOString();}
 async function uploadFile(db:any,courseId:string,moduleId:string,kind:"video"|"audio"|"pdf",value:FormDataEntryValue|null){
  if(!(value instanceof File)||value.size===0)return null;
  if(value.size>MAX_FILE_SIZE)throw new Error("الحد الأقصى لحجم الملف 50 ميجابايت");
@@ -50,7 +50,7 @@ export async function updateLesson(courseId:string,lessonId:string,form:FormData
  const [newVideo,newAudio,newPdf]=await Promise.all([uploadFile(db,courseId,moduleId,"video",form.get("video_file")),uploadFile(db,courseId,moduleId,"audio",form.get("audio_file")),uploadFile(db,courseId,moduleId,"pdf",form.get("pdf_file"))]);
  const releaseValue=formText(form,"release_at");
  const update:any={title,module_id:moduleId,description:formText(form,"description")||null,content:formText(form,"content"),is_preview:form.get("is_preview")==="on"};
- if(releaseValue)update.release_at=releaseDate(form);
+ if(form.get("clear_release_at")==="on")update.release_at=null;else if(releaseValue)update.release_at=releaseDate(form);
  for(const [kind,url,path] of [["video",videoUrl,"video_path"],["audio",audioUrl,"audio_path"],["pdf",pdfUrl,"pdf_path"]] as const){const uploaded=kind==="video"?newVideo:kind==="audio"?newAudio:newPdf;if(uploaded){update[path]=uploaded;update[kind+"_url"]=null;}else if(url){update[kind+"_url"]=url;update[path]=null;}}
  const {error}=await db.from("lessons").update(update).eq("id",lessonId).eq("course_id",courseId);
  if(error){const paths=[newVideo,newAudio,newPdf].filter(Boolean) as string[];if(paths.length)await db.storage.from("course-media").remove(paths);throw new Error("تعذّر تعديل الدرس: "+error.message);}
@@ -76,4 +76,28 @@ export async function addLessonResource(courseId:string,lessonId:string,form:For
  const {data:rows}=await db.from("lesson_resources").select("sort_order").eq("lesson_id",lessonId).order("sort_order",{ascending:false}).limit(1);
  const {error}=await db.from("lesson_resources").insert({lesson_id:lessonId,title,url,provider,sort_order:(rows?.[0]?.sort_order??0)+1});
  if(error)throw new Error(error.message);revalidatePath("/admin/courses/"+courseId);revalidatePath("/learn/"+lessonId);
+}
+
+
+export async function moveLesson(courseId:string,lessonId:string,form:FormData){
+ const db=await admin();
+ const direction=formText(form,"direction");
+ if(direction!=="up"&&direction!=="down")throw new Error("اتجاه الترتيب غير صالح");
+ const {data:current}=await db.from("lessons").select("id,module_id,sort_order,created_at").eq("id",lessonId).eq("course_id",courseId).maybeSingle();
+ if(!current)throw new Error("الدرس غير موجود");
+ const {data:rows,error:rowsError}=await db.from("lessons").select("id,sort_order,created_at").eq("module_id",current.module_id).order("sort_order",{ascending:true}).order("created_at",{ascending:true});
+ if(rowsError)throw new Error("تعذّر تحميل ترتيب الدروس");
+ const index=(rows||[]).findIndex((row:any)=>row.id===lessonId);
+ const targetIndex=index+(direction==="up"?-1:1);
+ if(index<0||targetIndex<0||targetIndex>=(rows||[]).length)return;
+ const target=(rows||[])[targetIndex];
+ const temporary=Math.max(0,...(rows||[]).map((row:any)=>Number(row.sort_order)||0))+1;
+ const first=await db.from("lessons").update({sort_order:temporary}).eq("id",current.id).eq("course_id",courseId);
+ if(first.error)throw new Error("تعذّر تحديث ترتيب الدرس");
+ const second=await db.from("lessons").update({sort_order:current.sort_order}).eq("id",target.id).eq("course_id",courseId);
+ if(second.error){await db.from("lessons").update({sort_order:current.sort_order}).eq("id",current.id).eq("course_id",courseId);throw new Error("تعذّر نقل الدرس؛ أُعيد الترتيب السابق");}
+ const third=await db.from("lessons").update({sort_order:target.sort_order}).eq("id",current.id).eq("course_id",courseId);
+ if(third.error)throw new Error("تم حفظ جزء من الترتيب؛ أعد المحاولة");
+ revalidatePath("/admin/courses/"+courseId);
+ revalidatePath("/courses/"+courseId);
 }
