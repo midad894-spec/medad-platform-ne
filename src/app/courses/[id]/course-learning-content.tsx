@@ -78,7 +78,7 @@ export default function CourseLearningContent({
             محتوى الدورة
           </h2>
           <p className="mt-2 text-sm leading-7 text-stone-500">
-            اختر الوحدة، ثم افتح المحاضرة التي تريد متابعتها.
+            تظهر المحاضرات المستقلة مباشرة، وتُجمع المحاضرات داخل المراحل عند تقسيم الدورة إليها.
           </p>
         </div>
 
@@ -159,7 +159,7 @@ export default function CourseLearningContent({
                     <span className="min-w-0 flex-1">
                       <b className="block truncate text-[15px] font-extrabold text-[#214632] sm:text-base">{group.title}</b>
                       <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-stone-500 sm:text-[11px]">
-                        <span>{group.lessons.length} محاضرة في هذه الوحدة</span>
+                        <span>{group.lessons.length} محاضرة في هذه المرحلة</span>
                         <span className="text-stone-300">•</span>
                         <span className="font-bold text-[#55795a]">{groupCompleted} مكتملة</span>
                       </span>
@@ -272,7 +272,7 @@ export default function CourseLearningContent({
             <FileText size={26} />
           </span>
           <b className="mt-4 block text-sm font-extrabold text-[#294634]">
-            {search ? "لا توجد محاضرات تطابق بحثك" : "سيُضاف محتوى الدورة قريبًا"}
+            {search ? "لا توجد محاضرات أو مراحل تطابق بحثك" : "سيُضاف محتوى الدورة قريبًا"}
           </b>
           <p className="mt-2 text-xs leading-6 text-stone-500">
             {search ? "جرّب كلمة بحث أخرى أو امسح البحث لعرض جميع المحاضرات." : "ستظهر الوحدات والمحاضرات هنا فور نشرها."}
