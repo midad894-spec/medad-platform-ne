@@ -15,7 +15,7 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   {href:"/admin/quizzes",label:"الاختبارات",icon:ClipboardCheck,permission:"manage_courses"},
   {href:"/admin/operations",label:"اللجان والمهام والتقويم",icon:ClipboardList,permission:"manage_operations"},
   {href:"/admin/support",label:"الدعم والتواصل",icon:HelpCircle,permission:"manage_support"},
-  {href:"/admin/reviews",label:"آراء المستخدمين",icon:MessageCircle,permission:"manage_support"},
+  {href:"/admin/reviews",label:"آراء المستخدمين",icon:MessageCircle,permission:"manage_reviews"},
   {href:"/admin/initiatives",label:"المبادرات والأنشطة",icon:CalendarDays,permission:"manage_initiatives"},
   {href:"/admin/announcements",label:"الإعلانات والتنويهات",icon:Megaphone,permission:"manage_announcements"},
   {href:"/admin/notifications",label:"مركز الإشعارات",icon:Bell,permission:"manage_notifications"},
