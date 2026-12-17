@@ -44,12 +44,18 @@ export default async function CertificatesAdmin(){
   </section>
   <section id="certificate-archive" className="admin-panel mt-4">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">الأرشيف</span><h2>سجل الشهادات</h2></div></div>
-   {certs?.map((c:any)=><article key={c.id} className="admin-course-row">
+   <div className="mt-4"><h3 className="mb-2 text-sm font-bold text-[#315b41]">الشهادات اليدوية ({(certs||[]).filter((c:any)=>c.issue_type==="manual").length})</h3>{(certs||[]).filter((c:any)=>c.issue_type==="manual").map((c:any)=><article key={c.id} className="admin-course-row">
     <span className="admin-course-symbol"><Award size={18}/></span>
     <div className="admin-course-info"><b>{c.profiles?.full_name||"طالب"} — {c.courses?.title||"دورة"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div>
     <span className={c.revoked_at?"admin-status cancelled":"admin-status published"}>{c.revoked_at?"ملغاة":"سارية"}</span>
     <div className="admin-row-actions"><Link href={`/certificates/${c.id}`}>عرض</Link>{!c.revoked_at&&<form action={async()=>{"use server";await revokeCertificate(c.id)}}><button>إلغاء</button></form>}</div>
-   </article>)}
+   </article>))}</div>
+   <div className="mt-6"><h3 className="mb-2 text-sm font-bold text-[#315b41]">الشهادات الآلية ({(certs||[]).filter((c:any)=>c.issue_type!=="manual").length})</h3>{(certs||[]).filter((c:any)=>c.issue_type!=="manual").map((c:any)=><article key={c.id} className="admin-course-row">
+    <span className="admin-course-symbol"><Award size={18}/></span>
+    <div className="admin-course-info"><b>{c.profiles?.full_name||"طالب"} — {c.courses?.title||"دورة"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div>
+    <span className={c.revoked_at?"admin-status cancelled":"admin-status published"}>{c.revoked_at?"ملغاة":"سارية"}</span>
+    <div className="admin-row-actions"><Link href={`/certificates/${c.id}`}>عرض</Link>{!c.revoked_at&&<form action={async()=>{"use server";await revokeCertificate(c.id)}}><button>إلغاء</button></form>}</div>
+   </article>))}</div>
   </section>
  </AdminFrame>;
 }
