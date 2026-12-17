@@ -12,7 +12,7 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet, headers) {
+        setAll(cookiesToSet) {
           // Keep the refreshed cookies available to downstream Server Components.
           cookiesToSet.forEach(({ name, value }) => {
             request.cookies.set(name, value);
@@ -25,10 +25,6 @@ export async function middleware(request: NextRequest) {
             response.cookies.set(name, value, options);
           });
 
-          // Prevent shared caches from retaining user-specific auth responses.
-          for (const [name, value] of Object.entries(headers ?? {})) {
-            response.headers.set(name, value);
-          }
         },
       },
     },
