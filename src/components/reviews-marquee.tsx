@@ -1,0 +1,29 @@
+"use client";
+
+import {useEffect,useRef,useState} from "react";
+import {MessageCircle,Star} from "lucide-react";
+
+export type PublicReview={id:string;display_name:string;affiliation:string|null;content:string};
+
+export default function ReviewsMarquee({reviews}:{reviews:PublicReview[]}){
+ const [paused,setPaused]=useState(false);
+ const root=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  const resume=(event:PointerEvent)=>{
+   if(root.current&&!root.current.contains(event.target as Node))setPaused(false);
+  };
+  document.addEventListener("pointerdown",resume);
+  return()=>document.removeEventListener("pointerdown",resume);
+ },[]);
+ if(!reviews.length)return null;
+ const cards=[...reviews,...reviews];
+ return <section className="reviews-section" aria-label="آراء المستخدمين">
+  <div className="container">
+   <div className="reviews-heading"><div><span className="section-eyebrow">أَثَرٌ نَسْعَدُ بِهِ</span><h2>ماذا يقول روّاد مِداد؟</h2><p>كلماتٌ نعتز بها، وتجاربُ تلهمنا لمواصلة البناء.</p></div><span className="reviews-heading-mark"><MessageCircle size={22}/></span></div>
+  </div>
+  <div ref={root} className={"reviews-marquee"+(paused?" is-paused":"")} onClick={()=>setPaused(value=>!value)} role="button" tabIndex={0} aria-label={paused?"استئناف عرض الآراء":"إيقاف عرض الآراء مؤقتًا"} aria-pressed={paused} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setPaused(value=>!value);}}}>
+   <div className="reviews-track">{cards.map((review,index)=><article className="review-card" key={review.id+"-"+index}><div className="review-stars" aria-label="رأي مستخدم"><Star/><Star/><Star/><Star/><Star/></div><p>«{review.content}»</p><div className="review-author"><span>{review.display_name.trim().slice(0,1)}</span><div><b>{review.display_name}</b>{review.affiliation&&<small>{review.affiliation}</small>}</div></div></article>)}</div>
+  </div>
+  <div className="container"><p className="reviews-hint">اضغط على الشريط لإيقاف الحركة، واضغط خارجه لاستئنافها.</p></div>
+ </section>;
+}
