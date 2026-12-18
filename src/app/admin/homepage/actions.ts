@@ -11,6 +11,7 @@ export async function saveHomepageContent(form:FormData){
  const allowed=["reviews","about","features","journey","cta"];
  if(orderRaw.length!==allowed.length||new Set(orderRaw).size!==allowed.length||orderRaw.some(x=>!allowed.includes(x)))throw new Error("ترتيب الأقسام غير صحيح. اكتب الأقسام الخمسة مرة واحدة.");
  content.section_order=orderRaw;
+ content.visible_sections=allowed.filter(key=>form.get("show_"+key)==="on");
  const pillars=Array.from({length:8},(_,i)=>({title:String(form.get("pillar_title_"+i)||"").trim(),text:String(form.get("pillar_text_"+i)||"").trim()}));
  const stages=Array.from({length:4},(_,i)=>({title:String(form.get("stage_title_"+i)||"").trim(),text:String(form.get("stage_text_"+i)||"").trim()}));
  if(pillars.some(x=>!x.title||!x.text)||stages.some(x=>!x.title||!x.text))throw new Error("أكمل عناوين وأوصاف بطاقات المزايا وخطوات الرحلة.");
