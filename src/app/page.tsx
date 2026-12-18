@@ -29,6 +29,7 @@ export default async function Home() {
   const stages=defaultStages.map((item,index)=>({...item,...(home.stages?.[index]||{})}));
   const sectionOrder=(Array.isArray(home.section_order)?home.section_order:["reviews","about","features","journey","cta"]) as string[];
   const sectionPosition=(key:string)=>({order:sectionOrder.indexOf(key)<0?99:sectionOrder.indexOf(key)});
+  const visibleSections=(Array.isArray(home.visible_sections)?home.visible_sections:["reviews","about","features","journey","cta"]) as string[];
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="site-header">
@@ -74,29 +75,29 @@ export default async function Home() {
         <div className="hero-bottom-line"/>
       </section>
 
-      <div className="homepage-sections"><div style={sectionPosition("reviews")}><ReviewsMarquee reviews={reviews||[]} settings={reviewSettings||undefined}/></div>
+      <div className="homepage-sections">{visibleSections.includes("reviews")&&<div style={sectionPosition("reviews")}><ReviewsMarquee reviews={reviews||[]} settings={reviewSettings||undefined}/></div>}
 
-      <section id="about" style={sectionPosition("about")} className="container intro-section">
+      {visibleSections.includes("about")&&<section id="about" style={sectionPosition("about")} className="container intro-section">
         <div className="section-eyebrow">مِنْ هُنَا تَبْدَأُ الرِّحْلَة</div>
         <h2>{home.about_title||"منصةٌ تجمع أطرافَ الرحلة العلمية"}</h2>
         <p>{home.about_description||"ليست الغاية أن تجد درسًا فحسب؛ بل أن تجد مسارًا مفهومًا، ومادةً منظمة، ومتابعةً تحفظ لك موضعك، وإدارةً تعين القائمين على البرامج على أداء رسالتهم."}</p>
       </section>
 
-      <section id="features" style={sectionPosition("features")} className="features-section">
+      {visibleSections.includes("features")&&<section id="features" style={sectionPosition("features")} className="features-section">
         <div className="container">
           <div className="section-heading-row"><div><div className="section-eyebrow">{home.features_eyebrow||"مَاذَا تَجِدُ فِي مِداد؟"}</div><h2>{home.features_title||"كلُّ خطوةٍ في موضعها"}</h2></div><p>{home.features_description||"بنية تعليمية وإدارية تنمو مع البرامج، وتضع وضوح التجربة وسهولة الوصول في المقدمة."}</p></div>
           <div className="feature-grid">{pillars.map((item, i) => { const Icon = item.icon; return <article className="feature-card" key={item.title}><div className="feature-card-top"><span className="feature-icon"><Icon size={22}/></span><span className="feature-number">0{i+1}</span></div><h3>{item.title}</h3><p>{item.text}</p></article>; })}</div>
         </div>
       </section>
 
-      <section id="journey" style={sectionPosition("journey")} className="container journey-section">
+      {visibleSections.includes("journey")&&<section id="journey" style={sectionPosition("journey")} className="container journey-section">
         <div className="section-eyebrow">{home.journey_eyebrow||"خُطُوَاتٌ وَاضِحَة"}</div><h2>{home.journey_title||"كيف تسير رحلتك؟"}</h2>
         <div className="journey-grid">{stages.map((stage) => <article className="journey-step" key={stage.n}><span>{stage.n}</span><h3>{stage.title}</h3><p>{stage.text}</p></article>)}</div>
       </section>
 
       <section style={sectionPosition("cta")} className="container final-cta">
         <div className="cta-pattern"/><div className="relative z-10"><span className="section-eyebrow text-[#e9cf91]">مِداد | يَسْرِي بِنُورِ الْيَقِين</span><h2>{home.cta_title||"اجعل لطلب العلم مسارًا، وللعمل الصالح أثرًا."}</h2><p>{home.cta_description||"ابدأ بالتعرّف إلى الدورات المتاحة، أو ادخل إلى مساحتك لمتابعة ما بدأت."}</p><div className="mt-7 flex flex-wrap gap-3"><Link href="/courses" className="cta-button">استكشف الدورات <ArrowLeft size={18}/></Link><Link href="/login" className="cta-link">دخول مساحة الطالب</Link></div></div>
-      </section></div>
+      </section>}
 
       <footer className="site-footer"><div className="container flex flex-col items-center justify-between gap-4 py-8 text-center sm:flex-row sm:text-right"><Link href="/" className="brand-lockup footer-brand"><span className="brand-mark"><BookOpen size={21}/></span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link><p>مِداد © {new Date().getFullYear()} — منصةٌ للعلم والبناء والأثر</p><div className="flex flex-wrap justify-center gap-4 text-xs sm:justify-end"><Link href="/courses">الدورات</Link><Link href="/initiatives">المبادرات</Link><Link href="/calendar">التقويم</Link><Link href="/library">المكتبة</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/contact">تواصل معنا</Link><Link href="/login">تسجيل الدخول</Link><Link href="/register">إنشاء حساب</Link></div></div></footer>
     </main>
