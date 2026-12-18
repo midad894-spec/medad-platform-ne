@@ -23,7 +23,7 @@ const stages = [
 
 export default async function Home() {
   const db=await createClient();
-  const {data:reviews}=await db.from("user_reviews").select("id,display_name,affiliation,content").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(30);
+  const [{data:reviews},{data:reviewSettings}]=await Promise.all([db.from("user_reviews").select("id,display_name,affiliation,content").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(30),db.from("user_reviews_settings").select("section_eyebrow,section_title,section_description,helper_text,is_enabled").eq("id",true).maybeSingle()]);
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="site-header">
@@ -68,7 +68,7 @@ export default async function Home() {
         <div className="hero-bottom-line"/>
       </section>
 
-      <ReviewsMarquee reviews={reviews||[]}/>
+      <ReviewsMarquee reviews={reviews||[]} settings={reviewSettings||undefined}/>
 
       <section id="about" className="container intro-section">
         <div className="section-eyebrow">مِنْ هُنَا تَبْدَأُ الرِّحْلَة</div>
