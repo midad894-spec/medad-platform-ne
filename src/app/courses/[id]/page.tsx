@@ -8,7 +8,7 @@ import StudentQuizLauncher from "@/components/student-quiz-launcher";
 import MonthlyLearningCalendar,{type LearningCalendarItem} from "@/components/monthly-learning-calendar";
 
 export default async function CourseDetails({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{month?:string}>}){
- const [{id},query]=await Promise.all([params,searchParams]);const month=/^\d{4}-\d{2}$/.test(query.month||"")?query.month!:new Date().toISOString().slice(0,7);const [calendarYear,calendarMonth]=month.split("-").map(Number);const monthStart=new Date(Date.UTC(calendarYear,calendarMonth-1,1));const monthEnd=new Date(Date.UTC(calendarYear,calendarMonth,1));
+ const [{id},query]=await Promise.all([params,searchParams]);const month=/^\d{4}-\d{2}$/.test(query.month||"")?query.month!:new Date().toISOString().slice(0,7);const [calendarYear,calendarMonth]=month.split("-").map(Number);const monthStart=new Date(Date.UTC(calendarYear,calendarMonth-1,1)-3*60*60*1000);const monthEnd=new Date(Date.UTC(calendarYear,calendarMonth,1)-3*60*60*1000);
  const supabase=await createClient();
  const [{data:course},{data:{user}}]=await Promise.all([
   supabase.from("courses").select("id,title,description,level,category,duration_label,program_type,enrollment_open,cover_url,starts_at,ends_at").eq("id",id).eq("published",true).maybeSingle(),
