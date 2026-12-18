@@ -487,3 +487,10 @@ button,input,textarea{font:inherit}
  .calendar-detail-item b{font-size:11px}
  .calendar-detail-state{font-size:8px}
 }
+
+/* Keep dashboard review cards compact; long reviews continue on their detail page. */
+.reviews-section .review-card{width:min(300px,78vw);min-height:168px;max-height:190px;padding:15px 16px;overflow:hidden}
+.reviews-section .review-card>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;flex:1;margin:9px 0 10px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.reviews-section .review-card-footer{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reviews-section .review-read-more{display:inline-flex;align-items:center;gap:4px;flex:none;color:#b28d45;font-size:10px;font-weight:800;white-space:nowrap}
+@media(max-width:600px){.reviews-section .review-card{width:min(270px,78vw);min-height:158px;max-height:178px;padding:13px 14px}.reviews-section .review-card>p{-webkit-line-clamp:3;line-clamp:3;font-size:11px}}
