@@ -15,7 +15,7 @@ export async function saveHomepageContent(form:FormData){
  const stages=Array.from({length:4},(_,i)=>({title:String(form.get("stage_title_"+i)||"").trim(),text:String(form.get("stage_text_"+i)||"").trim()}));
  if(pillars.some(x=>!x.title||!x.text)||stages.some(x=>!x.title||!x.text))throw new Error("أكمل عناوين وأوصاف بطاقات المزايا وخطوات الرحلة.");
  content.pillars=pillars;content.stages=stages;
- const {error}=await db.from("homepage_settings").upsert({id:true,content,updated_at:new Date().toISOString()},{onConflict:"id"});
+ const {error}=await db.from("homepage_settings").upsert({id:true,content:content as any,updated_at:new Date().toISOString()},{onConflict:"id"});
  if(error)throw new Error("تعذّر حفظ الصفحة الرئيسية: "+error.message);
  revalidatePath("/");revalidatePath("/admin/homepage");
 }
