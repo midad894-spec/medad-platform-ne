@@ -3,7 +3,7 @@ import {ArrowRight,ArrowLeft,CalendarDays,BookOpen,ClipboardCheck,CalendarClock,
 
 export type LearningCalendarItem={id:string;date:string;title:string;description?:string|null;courseTitle?:string|null;kind:"lesson"|"quiz"|"event"|"course";status?:"green"|"yellow"|"red"|"neutral";href?:string};
 function monthValue(date:Date){return date.toISOString().slice(0,7)}
-function key(date:Date){return date.toISOString().slice(0,10)}
+function key(date:Date){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Qatar",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const get=(type:string)=>parts.find(part=>part.type===type)?.value||"";return get("year")+"-"+get("month")+"-"+get("day")}
 function monthDate(value?:string){if(!value||!/^\d{4}-\d{2}$/.test(value))return new Date();const [y,m]=value.split("-").map(Number);return m>=1&&m<=12&&y>=2000&&y<=2100?new Date(Date.UTC(y,m-1,1)):new Date()}
 const statusClass={green:"calendar-status-green",yellow:"calendar-status-yellow",red:"calendar-status-red",neutral:"calendar-status-neutral"};
 const statusLabel={green:"مكتمل",yellow:"بانتظار إنجاز الواجب",red:"لم يُستكمل",neutral:"موعد"};
@@ -11,9 +11,9 @@ const kindIcon={lesson:BookOpen,quiz:ClipboardCheck,event:CalendarClock,course:C
 export default function MonthlyLearningCalendar({items,month:monthParam,basePath,heading="تقويم الشهر",description="تابع محاضراتك ومواعيدك على مدار الشهر."}:{items:LearningCalendarItem[];month?:string;basePath:string;heading?:string;description?:string}){
  const month=monthDate(monthParam);const y=month.getUTCFullYear(),m=month.getUTCMonth();
  const first=new Date(Date.UTC(y,m,1));const gridStart=new Date(Date.UTC(y,m,1-first.getUTCDay()));
- const days=Array.from({length:42},(_,i)=>new Date(gridStart.getTime()+i*86400000));
- const visible=items.filter(item=>{const d=new Date(item.date);return d.getUTCFullYear()===y&&d.getUTCMonth()===m});
- const map=new Map<string,LearningCalendarItem[]>();for(const item of visible){const d=new Date(item.date);const k=key(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())));map.set(k,[...(map.get(k)||[]),item]);}
+ const days=Array.from({length:42},(_,i)=>new Date(gridStart.getTime()+i*86400000+12*60*60*1000));
+ const visible=items.filter(item=>{const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Qatar",year:"numeric",month:"numeric"}).formatToParts(new Date(item.date));const iy=Number(parts.find(p=>p.type==="year")?.value);const im=Number(parts.find(p=>p.type==="month")?.value)-1;return iy===y&&im===m});
+ const map=new Map<string,LearningCalendarItem[]>();for(const item of visible){const k=key(new Date(item.date));map.set(k,[...(map.get(k)||[]),item]);}
  const previous=new Date(Date.UTC(y,m-1,1)),next=new Date(Date.UTC(y,m+1,1));
  const monthLabel=new Intl.DateTimeFormat("ar-QA",{month:"long",year:"numeric",timeZone:"UTC"}).format(month);
  const today=key(new Date());
