@@ -11,6 +11,10 @@ export async function saveHomepageContent(form:FormData){
  const allowed=["reviews","about","features","journey","cta"];
  if(orderRaw.length!==allowed.length||new Set(orderRaw).size!==allowed.length||orderRaw.some(x=>!allowed.includes(x)))throw new Error("ترتيب الأقسام غير صحيح. اكتب الأقسام الخمسة مرة واحدة.");
  content.section_order=orderRaw;
+ const pillars=Array.from({length:8},(_,i)=>({title:String(form.get("pillar_title_"+i)||"").trim(),text:String(form.get("pillar_text_"+i)||"").trim()}));
+ const stages=Array.from({length:4},(_,i)=>({title:String(form.get("stage_title_"+i)||"").trim(),text:String(form.get("stage_text_"+i)||"").trim()}));
+ if(pillars.some(x=>!x.title||!x.text)||stages.some(x=>!x.title||!x.text))throw new Error("أكمل عناوين وأوصاف بطاقات المزايا وخطوات الرحلة.");
+ content.pillars=pillars;content.stages=stages;
  const {error}=await db.from("homepage_settings").upsert({id:true,content,updated_at:new Date().toISOString()},{onConflict:"id"});
  if(error)throw new Error("تعذّر حفظ الصفحة الرئيسية: "+error.message);
  revalidatePath("/");revalidatePath("/admin/homepage");
