@@ -1,0 +1,21 @@
+import AdminFrame from "@/components/admin-frame";
+import {requireRootAdmin} from "@/lib/admin-access";
+import {saveHomepageContent} from "./actions";
+const defaults={hero_eyebrow:"مَسَاحَةٌ لِلْعِلْمِ وَالْبِنَاءِ وَالْأَثَر",hero_title:"لِلْعِلْمِ خُطًى، وَلِلْأَثَرِ امْتِدَاد.",hero_description:"مِداد بيئة تعليمية تجمع البرامج والدورات ومحتواها، وتعين الطالب على متابعة رحلته العلمية، وتمنح العمل التعليمي مساحةً أوضح للتنظيم والإدارة.",about_title:"منصةٌ تجمع أطرافَ الرحلة العلمية",about_description:"ليست الغاية أن تجد درسًا فحسب؛ بل أن تجد مسارًا مفهومًا، ومادةً منظمة، ومتابعةً تحفظ لك موضعك، وإدارةً تعين القائمين على البرامج على أداء رسالتهم.",features_eyebrow:"مَاذَا تَجِدُ فِي مِداد؟",features_title:"كلُّ خطوةٍ في موضعها",features_description:"بنية تعليمية وإدارية تنمو مع البرامج، وتضع وضوح التجربة وسهولة الوصول في المقدمة.",journey_eyebrow:"خُطُوَاتٌ وَاضِحَة",journey_title:"كيف تسير رحلتك؟",cta_title:"اجعل لطلب العلم مسارًا، وللعمل الصالح أثرًا.",cta_description:"ابدأ بالتعرّف إلى الدورات المتاحة، أو ادخل إلى مساحتك لمتابعة ما بدأت.",section_order:["reviews","about","features","journey","cta"]};
+const labels=[["reviews","آراء المستخدمين"],["about","عن مِداد"],["features","ماذا تجد هنا؟"],["journey","رحلتك التعليمية"],["cta","الدعوة الختامية"]];
+export default async function HomepageAdmin(){const {db}=await requireRootAdmin();const {data}=await db.from("homepage_settings").select("content").eq("id",true).maybeSingle();const c={...defaults,...(data?.content||{})} as typeof defaults;return <AdminFrame title="إدارة الصفحة الرئيسية" description="تحكم في نصوص الصفحة التي يراها الزائر قبل تسجيل الدخول، وحدد ترتيب أقسامها."><section className="admin-panel"><div className="admin-panel-heading"><div><span className="section-eyebrow">محتوى واجهة مِداد العامة</span><h2>تحرير الصفحة الرئيسية</h2></div><span className="admin-status published">إدارة المحتوى</span></div><p className="admin-panel-desc">تظهر التغييرات للزوار مباشرة بعد الحفظ. لا يؤثر ذلك في حسابات الطلاب أو بياناتهم.</p><form action={saveHomepageContent} className="admin-course-form homepage-editor">
+<label className="wide">عبارة أعلى الواجهة<input name="hero_eyebrow" defaultValue={c.hero_eyebrow}/></label>
+<label className="wide">العنوان الرئيسي<input name="hero_title" defaultValue={c.hero_title}/></label>
+<label className="wide">وصف الواجهة<textarea name="hero_description" rows={3} defaultValue={c.hero_description}/></label>
+<label className="wide">عنوان قسم «عن مِداد»<input name="about_title" defaultValue={c.about_title}/></label>
+<label className="wide">وصف قسم «عن مِداد»<textarea name="about_description" rows={3} defaultValue={c.about_description}/></label>
+<label>عبارة قسم المزايا<input name="features_eyebrow" defaultValue={c.features_eyebrow}/></label>
+<label>عنوان قسم المزايا<input name="features_title" defaultValue={c.features_title}/></label>
+<label className="wide">وصف قسم المزايا<textarea name="features_description" rows={3} defaultValue={c.features_description}/></label>
+<label>عبارة قسم الرحلة<input name="journey_eyebrow" defaultValue={c.journey_eyebrow}/></label>
+<label>عنوان قسم الرحلة<input name="journey_title" defaultValue={c.journey_title}/></label>
+<label className="wide">عنوان الدعوة الختامية<input name="cta_title" defaultValue={c.cta_title}/></label>
+<label className="wide">وصف الدعوة الختامية<textarea name="cta_description" rows={3} defaultValue={c.cta_description}/></label>
+<label className="wide">ترتيب الأقسام (اكتب مفاتيح الأقسام مفصولة بفواصل)<input name="section_order" defaultValue={(c.section_order as string[]).join(",")} dir="ltr"/><small className="text-xs text-stone-500">المفاتيح: reviews, about, features, journey, cta</small></label>
+<div className="wide flex flex-wrap gap-3"><button type="submit">حفظ محتوى وترتيب الصفحة</button><a className="admin-secondary-button" href="/" target="_blank" rel="noreferrer">معاينة الصفحة في نافذة جديدة</a></div>
+</form></section><section className="admin-panel mt-4"><h2 className="text-lg font-bold">إدارة بقية محتوى الصفحة</h2><p className="admin-panel-desc">بطاقات المزايا الثماني وخطوات الرحلة الأربع ما زالت في مرحلة العرض الثابت؛ تحرير نصوص كل بطاقة على حدة سيضاف في تطوير مستقل.</p></section></AdminFrame>}
