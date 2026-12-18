@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck,MessageCircle} from "lucide-react";
+import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck,MessageCircle,Settings2} from "lucide-react";
 
 type Item={href:string;label:string;permission?:string;icon:any};
 export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;permissions:string[]}){
@@ -27,7 +27,7 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   <div className="sidebar-label">مساحة الإدارة</div>
   {isAdmin&&<Link href="/admin" aria-current={active("/admin")?"page":undefined} className={"admin-nav-link"+(active("/admin")?" active":"")}><LayoutDashboard size={18}/>الرئيسية{active("/admin")&&<span/>}</Link>}
   {visible.map(item=>{const Icon=item.icon;const selected=active(item.href);return <Link key={item.href} href={item.href} aria-current={selected?"page":undefined} className={"admin-nav-link"+(selected?" active":"")}><Icon size={18}/>{item.label}{selected&&<span/>}</Link>})}
-  {isAdmin&&<><div className="sidebar-divider"/><div className="sidebar-label">إدارة الصلاحيات</div><Link href="/admin/staff-access" aria-current={active("/admin/staff-access")?"page":undefined} className={"admin-nav-link"+(active("/admin/staff-access")?" active":"")}><ShieldCheck size={18}/>صلاحيات المشرفين{active("/admin/staff-access")&&<span/>}</Link></>}
+  {isAdmin&&<><Link href="/admin/dashboard-layout" aria-current={active("/admin/dashboard-layout")?"page":undefined} className={"admin-nav-link"+(active("/admin/dashboard-layout")?" active":"")}><Settings2 size={18}/>ترتيب لوحة الطالب{active("/admin/dashboard-layout")&&<span/>}</Link><div className="sidebar-divider"/><div className="sidebar-label">إدارة الصلاحيات</div><Link href="/admin/staff-access" aria-current={active("/admin/staff-access")?"page":undefined} className={"admin-nav-link"+(active("/admin/staff-access")?" active":"")}><ShieldCheck size={18}/>صلاحيات المشرفين{active("/admin/staff-access")&&<span/>}</Link></>}
   <div className="sidebar-divider"/><div className="sidebar-label">إدارة المحتوى</div><Link href="/courses" className="admin-nav-link"><BookOpen size={18}/>معاينة الدورات</Link>
  </aside>;
 }
