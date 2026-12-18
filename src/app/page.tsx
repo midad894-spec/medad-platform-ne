@@ -24,7 +24,7 @@ const defaultStages = [
 export default async function Home() {
   const db=await createClient();
   const [{data:reviews},{data:reviewSettings},{data:homeSettings}]=await Promise.all([db.from("user_reviews").select("id,display_name,affiliation,content").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(30),db.from("user_reviews_settings").select("section_eyebrow,section_title,section_description,helper_text,is_enabled").eq("id",true).maybeSingle(),db.from("homepage_settings").select("content").eq("id",true).maybeSingle()]);
-  const home={...(homeSettings?.content||{})} as Record<string,any>;
+  const home={...((homeSettings?.content||{}) as Record<string,any>)};
   const pillars=defaultPillars.map((item,index)=>({...item,...(home.pillars?.[index]||{})}));
   const stages=defaultStages.map((item,index)=>({...item,...(home.stages?.[index]||{})}));
   const sectionOrder=(Array.isArray(home.section_order)?home.section_order:["reviews","about","features","journey","cta"]) as string[];
