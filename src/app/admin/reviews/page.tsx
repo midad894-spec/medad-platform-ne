@@ -19,7 +19,7 @@ export default async function ReviewsAdmin(){
    <form action={createReview} className="admin-course-form">
     <label>اسم صاحب الرأي<input name="display_name" required minLength={2} maxLength={100} placeholder="الاسم الظاهر"/></label>
     <label>صفة أو تعريف مختصر<input name="affiliation" maxLength={120} placeholder="طالب / مشارك في دورة ..."/></label>
-    <label className="wide">نص الرأي<textarea name="content" required minLength={5} maxLength={1200} rows={4} placeholder="اكتب الرأي كما تريد ظهوره في الشريط..."/></label>
+    <label className="wide">نص الرأي<textarea name="content" required minLength={5} maxLength={1200} rows={8} className="review-text-editor" placeholder="اكتب الرأي كما تريد ظهوره في الشريط..."/></label>
     <label>ترتيب الظهور<input name="sort_order" type="number" defaultValue="0"/></label>
     <label className="admin-check"><input type="checkbox" name="is_published"/> نشره مباشرة في الموقع</label>
     <button type="submit">حفظ الرأي</button>
@@ -32,7 +32,7 @@ export default async function ReviewsAdmin(){
     <form action={updateReview.bind(null,review.id)} className="admin-course-form admin-review-form">
      <label>الاسم<input name="display_name" defaultValue={review.display_name} required minLength={2} maxLength={100}/></label>
      <label>التعريف<input name="affiliation" defaultValue={review.affiliation||""} maxLength={120}/></label>
-     <label className="wide">نص الرأي<textarea name="content" defaultValue={review.content} required minLength={5} maxLength={1200} rows={3}/></label>
+     <label className="wide">نص الرأي<textarea name="content" defaultValue={review.content} required minLength={5} maxLength={1200} rows={7} className="review-text-editor"/></label>
      <label>ترتيب العرض<input name="sort_order" type="number" defaultValue={review.sort_order}/></label>
      <button type="submit">حفظ التعديلات</button>
     </form>
