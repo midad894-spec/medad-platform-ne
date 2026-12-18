@@ -445,3 +445,45 @@ button,input,textarea{font:inherit}
 .dashboard-order-form input{width:66px;border:1px solid #dfe5da;border-radius:9px;padding:8px;text-align:center;color:#173d2e;background:#faf9f5}
 .dashboard-order-form button{grid-column:1/-1;justify-self:start;border-radius:10px;background:#174832;color:#fff;padding:12px 20px;font-size:12px;font-weight:800}
 @media(max-width:600px){.dashboard-order-form{grid-template-columns:1fr}.dashboard-order-form button{width:100%}}
+
+/* Monthly learning calendars: neutral empty days, status only on scheduled work */
+.monthly-learning-calendar{padding:20px}
+.learning-calendar-grid{gap:6px}
+.learning-calendar-day{min-height:105px;position:relative;background:#fffefa;border-color:#ebe8df}
+.learning-calendar-day.is-outside{opacity:.42}
+.learning-calendar-day .calendar-day-number{font-size:13px}
+.calendar-status-dots{display:flex;gap:4px;align-items:center;min-height:7px}
+.calendar-status-dots i,.calendar-status-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.calendar-status-green{background:#a9d9bd!important;color:#245e43!important}
+.calendar-status-yellow{background:#e9ce79!important;color:#735b1e!important}
+.calendar-status-red{background:#e7b0a8!important;color:#914d46!important}
+.calendar-status-neutral{background:#e9eee8!important;color:#52695b!important}
+.calendar-event-chip.calendar-status-green,.calendar-event-chip.calendar-status-yellow,.calendar-event-chip.calendar-status-red,.calendar-event-chip.calendar-status-neutral{border:0}
+.calendar-status-legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:17px;color:#7e877e;font-size:11px}
+.calendar-status-legend span{display:inline-flex;align-items:center;gap:6px}
+.calendar-detail-item{display:flex;align-items:flex-start;gap:12px;border:1px solid #e9e7df;border-right-width:4px;border-radius:13px;background:#fffefa;padding:13px}
+.calendar-detail-item.calendar-status-green{border-right-color:#9ac9ab;background:#f7fbf7}
+.calendar-detail-item.calendar-status-yellow{border-right-color:#e0c36b;background:#fffdf5}
+.calendar-detail-item.calendar-status-red{border-right-color:#dba098;background:#fff9f8}
+.calendar-detail-item.calendar-status-neutral{border-right-color:#d9e0d7;background:#fff}
+.calendar-detail-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#edf2eb;color:#41694a;flex:none}
+.calendar-detail-item b{display:block;font-size:13px;color:#214632}
+.calendar-detail-item small{display:block;margin-top:4px;font-size:10px;color:#818a80}
+.calendar-detail-item p{margin-top:5px;font-size:11px;line-height:1.7;color:#69756b}
+.calendar-detail-state{font-size:9px;font-weight:800;white-space:nowrap;color:#748174}
+.calendar-empty-month{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 12px;text-align:center;color:#819083}
+.calendar-empty-month b{font-size:13px;color:#47624e}
+.calendar-empty-month p{font-size:11px;line-height:1.8}
+@media(max-width:600px){
+ .monthly-learning-calendar{padding:14px 11px}
+ .learning-calendar-grid{gap:4px}
+ .learning-calendar-day{min-height:76px;padding:5px 3px;border-radius:9px;gap:4px}
+ .learning-calendar-day .calendar-day-number{font-size:10px}
+ .learning-calendar-day .calendar-event-chip{font-size:8px;padding:4px 2px;border-radius:5px}
+ .calendar-status-dots i{width:6px;height:6px}
+ .calendar-status-legend{gap:9px;font-size:9px}
+ .calendar-status-legend i{width:7px;height:7px}
+ .calendar-detail-item{gap:8px;padding:10px}
+ .calendar-detail-item b{font-size:11px}
+ .calendar-detail-state{font-size:8px}
+}
