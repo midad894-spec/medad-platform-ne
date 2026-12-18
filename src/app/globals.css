@@ -411,3 +411,37 @@ button,input,textarea{font:inherit}
 .calendar-upcoming{display:grid;gap:10px}.calendar-upcoming-item{display:flex;gap:13px;align-items:flex-start;padding:15px;border:1px solid #ece8de;border-radius:13px;background:#fff}
 .calendar-date-badge{min-width:58px;padding:9px 6px;text-align:center;border-radius:10px;background:#eff2e9;color:#315b41;font-weight:800}.calendar-date-badge small{display:block;font-size:9px;font-weight:500;margin-top:3px}
 @media(max-width:600px){.calendar-month-grid{gap:4px}.calendar-day{min-height:75px;padding:5px 3px;border-radius:8px}.calendar-weekday{font-size:9px;padding:7px 1px}.calendar-day-number{font-size:10px}.calendar-event-chip{font-size:8px;padding:4px 3px}.calendar-month-title{font-size:17px}.calendar-month-controls a{font-size:10px;padding:7px 9px}}
+
+/* Compact review cards and full review page */
+.reviews-section{padding:42px 0 38px}
+.reviews-heading{margin-bottom:20px}
+.reviews-track{gap:12px;padding-inline:22px;animation-duration:58s}
+.review-card{width:min(340px,calc(100vw - 52px));min-height:0;height:220px;padding:19px 20px;border-radius:20px;display:flex;flex-direction:column}
+.review-card>p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;flex:1;margin:12px 0 14px;font-size:14px;line-height:1.85}
+.review-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.review-author{min-width:0}
+.review-author>div{min-width:0}
+.review-author b,.review-author small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:155px}
+.review-author>span{width:34px;height:34px}
+.review-author b{font-size:12px}
+.review-read-more{display:inline-flex;align-items:center;gap:5px;flex:none;color:#e8c77f;font-size:11px;font-weight:800}
+.review-read-more:hover{color:#fff}
+.reviews-hint{display:none}
+.review-back-link{display:inline-flex;align-items:center;gap:8px;color:#41694a;font-size:12px;font-weight:700;margin-bottom:18px}
+.review-full-card{background:#174b3d;border:1px solid #ffffff20;border-radius:26px;padding:clamp(24px,5vw,48px);color:#fff;box-shadow:0 18px 50px #123d2c18}
+.review-full-card h1{font-size:clamp(25px,4vw,36px);font-weight:800;color:#e8c77f;margin-top:12px}
+.review-full-card blockquote{margin:26px 0 32px;color:#f4f5ef;font-size:clamp(16px,2vw,20px);line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-full-author{display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff25;padding-top:20px}
+.review-full-author>span{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#e8c77f;color:#173d2e;font-weight:800;font-size:18px}
+.review-full-author>div{display:flex;flex-direction:column;gap:5px}
+.review-full-author b{color:#e8c77f;font-size:14px}
+.review-full-author small{color:#e4eae2b8;font-size:11px}
+@media(max-width:600px){.reviews-section{padding:36px 0 30px}.review-card{height:205px;width:calc(100vw - 54px);padding:17px}.review-card>p{font-size:13px;line-height:1.8}.reviews-track{padding-inline:14px;gap:10px}.review-full-card{border-radius:20px}}
+
+.student-dashboard-sortable{display:flex;flex-direction:column;gap:0}
+.dashboard-order-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.dashboard-order-form label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e8e4d8;border-radius:12px;background:#fff}
+.dashboard-order-form label span{font-size:12px;font-weight:700;color:#31563d}
+.dashboard-order-form input{width:66px;border:1px solid #dfe5da;border-radius:9px;padding:8px;text-align:center;color:#173d2e;background:#faf9f5}
+.dashboard-order-form button{grid-column:1/-1;justify-self:start;border-radius:10px;background:#174832;color:#fff;padding:12px 20px;font-size:12px;font-weight:800}
+@media(max-width:600px){.dashboard-order-form{grid-template-columns:1fr}.dashboard-order-form button{width:100%}}
