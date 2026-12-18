@@ -380,3 +380,34 @@ button,input,textarea{font:inherit}
 .admin-status.draft{background:#fff4d9!important;color:#8a6723!important}
 .admin-status.cancelled{background:#fde9e7!important;color:#ad3f37!important}
 @media(max-width:600px){.reviews-section{padding:48px 0}.reviews-heading{align-items:flex-start}.review-card{width:82vw;min-height:215px}.admin-review-meta{flex-wrap:wrap}.admin-review-meta .admin-status{margin-right:auto}}
+
+/* Classic Medad reviews */
+.reviews-section{padding:74px 0 58px;background:#123d2c;border:0;overflow:hidden;color:#fff}
+.reviews-heading{align-items:end;margin-bottom:30px}
+.reviews-heading h2{color:#fff;font-size:clamp(30px,4vw,42px);font-weight:700;letter-spacing:0}
+.reviews-heading .section-eyebrow{color:#e8c77f;font-size:14px;letter-spacing:0}
+.reviews-heading p{color:#e6eee8b8;font-size:14px}
+.reviews-heading-mark{background:#ffffff12;border:1px solid #e8c77f55;color:#e8c77f;width:54px;height:54px}
+.reviews-marquee{padding:0 0 2px;cursor:pointer;touch-action:pan-y}
+.reviews-track{gap:16px;padding:0 30px;animation-duration:62s}
+.review-card{width:min(440px,calc(100vw - 52px));min-height:310px;padding:30px;border:1px solid #ffffff20;border-radius:30px;background:#174b3d;box-shadow:none;color:#fff}
+.review-card>p{color:#f4f5ef;font-size:clamp(15px,1.6vw,19px);line-height:2.05;margin:12px 0 24px}
+.review-author>span{background:#e8c77f;color:#173d2e;width:42px;height:42px}
+.review-author b{color:#e8c77f;font-size:15px}
+.review-author small{color:#e4eae2b8;font-size:12px}
+.reviews-hint{color:#e4eae280;margin-top:18px}
+@media(max-width:600px){.reviews-section{padding:54px 0 45px}.reviews-heading{align-items:flex-start}.reviews-heading h2{font-size:32px}.review-card{width:calc(100vw - 60px);min-height:280px;padding:25px 22px;border-radius:25px}.review-card>p{font-size:15px;line-height:2}.reviews-track{gap:13px;padding-inline:15px}}
+.mobile-quick-nav{display:none}
+@media(max-width:767px){.mobile-quick-nav{display:flex;gap:9px;overflow-x:auto;padding:10px 15px 12px;background:#faf9f5;border-bottom:1px solid #e9e4d8;white-space:nowrap;scrollbar-width:none}.mobile-quick-nav::-webkit-scrollbar{display:none}.mobile-quick-nav a{flex:0 0 auto;border:1px solid #dfe5da;border-radius:999px;padding:8px 13px;font-size:11px;font-weight:700;color:#315b41;background:#fffefa}.mobile-quick-nav a:first-child{background:#123d2c;color:#fff;border-color:#123d2c}}
+.calendar-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.calendar-weekday{padding:10px 4px;text-align:center;font-size:11px;font-weight:800;color:#8b7950}
+.calendar-day{min-height:105px;padding:9px;border:1px solid #e8e4d8;border-radius:13px;background:#fffefa;display:flex;flex-direction:column;gap:6px;min-width:0}
+.calendar-day.is-outside{opacity:.4;background:#f4f2eb}.calendar-day.is-today{border:2px solid #78966e;background:#f0f4eb}
+.calendar-day-number{font-size:12px;font-weight:800;color:#315b41}
+.calendar-event-chip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:7px;padding:5px 6px;background:#e8efe4;color:#315b41;font-size:10px}
+.calendar-month-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.calendar-month-controls a{display:flex;align-items:center;gap:5px;border:1px solid #e5e1d6;border-radius:999px;padding:8px 13px;font-size:11px;font-weight:700;color:#315b41}
+.calendar-month-title{font-size:22px;font-weight:800;color:#123d2c}
+.calendar-upcoming{display:grid;gap:10px}.calendar-upcoming-item{display:flex;gap:13px;align-items:flex-start;padding:15px;border:1px solid #ece8de;border-radius:13px;background:#fff}
+.calendar-date-badge{min-width:58px;padding:9px 6px;text-align:center;border-radius:10px;background:#eff2e9;color:#315b41;font-weight:800}.calendar-date-badge small{display:block;font-size:9px;font-weight:500;margin-top:3px}
+@media(max-width:600px){.calendar-month-grid{gap:4px}.calendar-day{min-height:75px;padding:5px 3px;border-radius:8px}.calendar-weekday{font-size:9px;padding:7px 1px}.calendar-day-number{font-size:10px}.calendar-event-chip{font-size:8px;padding:4px 3px}.calendar-month-title{font-size:17px}.calendar-month-controls a{font-size:10px;padding:7px 9px}}
