@@ -5,7 +5,7 @@ import {MessageCircle,Star} from "lucide-react";
 
 export type PublicReview={id:string;display_name:string;affiliation:string|null;content:string};
 export type ReviewsSettings={section_eyebrow:string;section_title:string;section_description:string;helper_text:string;is_enabled:boolean};
-const defaults:ReviewsSettings={section_eyebrow:"أَثَرٌ نَسْعَدُ بِهِ",section_title:"ماذا يقول روّاد مِداد؟",section_description:"كلماتٌ نعتز بها، وتجاربُ تلهمنا لمواصلة البناء.",helper_text:"اضغط على الشريط لإيقاف الحركة، واضغط خارجه لاستئنافها.",is_enabled:true};
+const defaults:ReviewsSettings={section_eyebrow:"تجارب أهل مداد",section_title:"صدى الأثر",section_description:"كلماتٌ بقي أثرها، وتجاربٌ نعتز بها ونمضي على هديها.",helper_text:"اضغط على الشريط لإيقاف الحركة، واضغط خارجه لاستئنافها.",is_enabled:true};
 
 export default function ReviewsMarquee({reviews,settings:providedSettings}:{reviews:PublicReview[];settings?:ReviewsSettings}){
  const settings={...defaults,...providedSettings};
