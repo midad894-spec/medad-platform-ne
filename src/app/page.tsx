@@ -42,6 +42,7 @@ export default async function Home() {
           </div>
         </div>
       </header>
+      <nav className="mobile-quick-nav" aria-label="روابط مِداد السريعة"><Link href="/calendar">التقويم</Link><Link href="/courses">الدورات</Link><Link href="/initiatives">المبادرات</Link><Link href="/challenges">التحديات</Link><Link href="/announcements">الإعلانات</Link><Link href="/library">المكتبة</Link></nav>
 
       <section className="medad-hero">
         <div className="hero-ornament hero-ornament-one" /><div className="hero-ornament hero-ornament-two" />
