@@ -437,3 +437,11 @@ button,input,textarea{font:inherit}
 .review-full-author b{color:#e8c77f;font-size:14px}
 .review-full-author small{color:#e4eae2b8;font-size:11px}
 @media(max-width:600px){.reviews-section{padding:36px 0 30px}.review-card{height:205px;width:calc(100vw - 54px);padding:17px}.review-card>p{font-size:13px;line-height:1.8}.reviews-track{padding-inline:14px;gap:10px}.review-full-card{border-radius:20px}}
+
+.student-dashboard-sortable{display:flex;flex-direction:column;gap:0}
+.dashboard-order-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.dashboard-order-form label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e8e4d8;border-radius:12px;background:#fff}
+.dashboard-order-form label span{font-size:12px;font-weight:700;color:#31563d}
+.dashboard-order-form input{width:66px;border:1px solid #dfe5da;border-radius:9px;padding:8px;text-align:center;color:#173d2e;background:#faf9f5}
+.dashboard-order-form button{grid-column:1/-1;justify-self:start;border-radius:10px;background:#174832;color:#fff;padding:12px 20px;font-size:12px;font-weight:800}
+@media(max-width:600px){.dashboard-order-form{grid-template-columns:1fr}.dashboard-order-form button{width:100%}}
