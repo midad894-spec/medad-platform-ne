@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck,MessageCircle,Settings2} from "lucide-react";
+import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck,MessageCircle,Settings2,PanelsTopLeft} from "lucide-react";
 
 type Item={href:string;label:string;permission?:string;icon:any};
 export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;permissions:string[]}){
