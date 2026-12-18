@@ -98,6 +98,7 @@ export default async function Home() {
       {visibleSections.includes("cta")&&<section style={sectionPosition("cta")} className="container final-cta">
         <div className="cta-pattern"/><div className="relative z-10"><span className="section-eyebrow text-[#e9cf91]">مِداد | يَسْرِي بِنُورِ الْيَقِين</span><h2>{home.cta_title||"اجعل لطلب العلم مسارًا، وللعمل الصالح أثرًا."}</h2><p>{home.cta_description||"ابدأ بالتعرّف إلى الدورات المتاحة، أو ادخل إلى مساحتك لمتابعة ما بدأت."}</p><div className="mt-7 flex flex-wrap gap-3"><Link href="/courses" className="cta-button">استكشف الدورات <ArrowLeft size={18}/></Link><Link href="/login" className="cta-link">دخول مساحة الطالب</Link></div></div>
       </section>}
+      </div>
 
       <footer className="site-footer"><div className="container flex flex-col items-center justify-between gap-4 py-8 text-center sm:flex-row sm:text-right"><Link href="/" className="brand-lockup footer-brand"><span className="brand-mark"><BookOpen size={21}/></span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link><p>مِداد © {new Date().getFullYear()} — منصةٌ للعلم والبناء والأثر</p><div className="flex flex-wrap justify-center gap-4 text-xs sm:justify-end"><Link href="/courses">الدورات</Link><Link href="/initiatives">المبادرات</Link><Link href="/calendar">التقويم</Link><Link href="/library">المكتبة</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/contact">تواصل معنا</Link><Link href="/login">تسجيل الدخول</Link><Link href="/register">إنشاء حساب</Link></div></div></footer>
     </main>
