@@ -5,9 +5,10 @@ import {ArrowRight,BookOpen,CalendarDays,CheckCircle2,GraduationCap,Layers3,Play
 import EnrollButton from "./enroll-button";
 import CourseLearningContent from "./course-learning-content";
 import StudentQuizLauncher from "@/components/student-quiz-launcher";
+import MonthlyLearningCalendar,{type LearningCalendarItem} from "@/components/monthly-learning-calendar";
 
-export default async function CourseDetails({params}:{params:Promise<{id:string}>}){
- const {id}=await params;
+export default async function CourseDetails({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{month?:string}>}){
+ const [{id},query]=await Promise.all([params,searchParams]);const month=/^\\d{4}-\\d{2}$/.test(query.month||"")?query.month!:new Date().toISOString().slice(0,7);const [calendarYear,calendarMonth]=month.split("-").map(Number);const monthStart=new Date(Date.UTC(calendarYear,calendarMonth-1,1));const monthEnd=new Date(Date.UTC(calendarYear,calendarMonth,1));
  const supabase=await createClient();
  const [{data:course},{data:{user}}]=await Promise.all([
   supabase.from("courses").select("id,title,description,level,category,duration_label,program_type,enrollment_open,cover_url,starts_at,ends_at").eq("id",id).eq("published",true).maybeSingle(),
@@ -18,7 +19,7 @@ export default async function CourseDetails({params}:{params:Promise<{id:string}
   supabase.from("course_modules").select("id,title,sort_order").eq("course_id",id).order("sort_order"),
   supabase.rpc("get_course_lesson_outline",{p_course_id:id}),
   user?supabase.from("profiles").select("role").eq("id",user.id).maybeSingle():Promise.resolve({data:null}),
-  supabase.from("quizzes").select("id,title,available_from,available_until").eq("course_id",id).eq("published",true).order("title")
+  supabase.from("quizzes").select("id,title,description,available_from,available_until").eq("course_id",id).eq("published",true).order("title")
  ]);
  const [{data:enrollment},{data:progressRows}]=user?await Promise.all([
   supabase.from("enrollments").select("id,status").eq("user_id",user.id).eq("course_id",id).in("status",["active","completed"]).maybeSingle(),
@@ -29,6 +30,17 @@ export default async function CourseDetails({params}:{params:Promise<{id:string}
  const canAccessAll=!!enrollment||profile?.role==="admin";
  const now=Date.now();const startsAt=course.starts_at?new Date(course.starts_at).getTime():null;const endsAt=course.ends_at?new Date(course.ends_at).getTime():null;const beforeCourseOpen=startsAt!==null&&now<startsAt;const afterCourseClose=endsAt!==null&&now>endsAt;const courseAccessible=!beforeCourseOpen&&!afterCourseClose;
  const availableQuizzes=(quizRows||[]).filter((q:any)=>(!q.available_from||new Date(q.available_from).getTime()<=now)&&(!q.available_until||new Date(q.available_until).getTime()>=now));
+ const {data:calendarLessons}=canAccessAll?await supabase.from("lessons").select("id,title,description,release_at").eq("course_id",id).not("release_at","is",null).gte("release_at",monthStart.toISOString()).lt("release_at",monthEnd.toISOString()):{data:[]};
+ const quizIds=(quizRows||[]).filter((q:any)=>q.available_from&&new Date(q.available_from)>=monthStart&&new Date(q.available_from)<monthEnd).map((q:any)=>q.id);
+ const {data:calendarAttempts}=canAccessAll&&quizIds.length?await supabase.from("quiz_attempts").select("quiz_id,passed,submitted_at").eq("student_id",user!.id).in("quiz_id",quizIds).order("submitted_at",{ascending:false}):{data:[]};
+ const latestAttempts=new Map<string,any>();for(const attempt of calendarAttempts||[])if(!latestAttempts.has(attempt.quiz_id))latestAttempts.set(attempt.quiz_id,attempt);
+ const courseCalendarItems:LearningCalendarItem[]=[
+  ...(calendarLessons||[]).map((lesson:any)=>({id:"lesson-"+lesson.id,date:lesson.release_at,title:lesson.title,description:lesson.description,courseTitle:course.title,kind:"lesson" as const,status:completedIds.includes(lesson.id)?"green" as const:"red" as const,href:"/courses/"+id})),
+  ...(quizRows||[]).filter((quiz:any)=>quiz.available_from&&new Date(quiz.available_from)>=monthStart&&new Date(quiz.available_from)<monthEnd).map((quiz:any)=>{const attempt=latestAttempts.get(quiz.id);return {id:"quiz-"+quiz.id,date:quiz.available_from,title:quiz.title,description:quiz.description,courseTitle:course.title,kind:"quiz" as const,status:!attempt?"yellow" as const:attempt.passed?"green" as const:"red" as const,href:"/courses/"+id}}),
+  ...(course.starts_at&&course.starts_at>=monthStart.toISOString()&&course.starts_at<monthEnd.toISOString()?[{id:"course-open-"+id,date:course.starts_at,title:"فتح الدورة",courseTitle:course.title,kind:"course" as const,status:"neutral" as const}]:[]),
+  ...(course.ends_at&&course.ends_at>=monthStart.toISOString()&&course.ends_at<monthEnd.toISOString()?[{id:"course-close-"+id,date:course.ends_at,title:"إغلاق الدورة",courseTitle:course.title,kind:"course" as const,status:"neutral" as const}]:[])
+ ];
+
  const dateText=(value:string)=>new Intl.DateTimeFormat("ar-QA",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Qatar"}).format(new Date(value));
  const percent=lessons.length?Math.round(completedIds.length/lessons.length*100):0;
  return <main dir="rtl" className="min-h-screen bg-[#f6f5ef] text-[#173d32]">
@@ -43,6 +55,7 @@ export default async function CourseDetails({params}:{params:Promise<{id:string}
     </div>
    </section>
    {enrollment&&<section className="mt-5 rounded-2xl border border-[#dfe8dc] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center justify-between gap-3"><div><span className="text-[10px] font-bold text-[#8b9a87]">تقدّمك في هذه الدورة</span><div className="mt-1 flex items-center gap-2"><b className="text-xl text-[#214632]">{percent}%</b><span className="text-xs text-stone-400">{completedIds.length} من {lessons.length} محاضرة</span></div></div><span className="inline-flex items-center gap-2 rounded-full bg-[#edf3eb] px-3 py-2 text-[10px] font-bold text-[#47734d]"><CheckCircle2 size={14}/>{enrollment.status==="completed"?"دورة مكتملة":"مسجل في الدورة"}</span></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-[#edf0e9]"><div className="h-full rounded-full bg-gradient-to-l from-[#c6a65e] to-[#34704a] transition-all" style={{width:percent+"%"}}/></div></section>}
+<div className="mt-6"><MonthlyLearningCalendar items={courseCalendarItems} month={month} basePath={"/courses/"+id} heading="تقويم هذه الدورة فقط" description="مواعيد ومحاضرات واختبارات هذه الدورة دون غيرها."/></div>
    {courseAccessible?<CourseLearningContent modules={(modules||[]) as any[]} lessons={lessons} completedIds={completedIds} canAccessAll={canAccessAll} courseId={id}/>:<section className="mt-8 rounded-[24px] border border-[#e7e1d1] bg-[#fffdf7] p-6 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#f4eedf] text-[#92743d]"><Clock3 size={22}/></span><h2 className="mt-3 text-lg font-extrabold">{beforeCourseOpen?"لم يحن موعد فتح الدورة بعد":"انتهت مدة إتاحة الدورة"}</h2><p className="mt-2 text-sm leading-7 text-stone-500">{beforeCourseOpen&&course.starts_at?`تُفتح الدورة في ${dateText(course.starts_at)}`:course.ends_at?`أُغلقت الدورة في ${dateText(course.ends_at)}`:"محتوى الدورة غير متاح حاليًا."}</p></section>}
    {enrollment&&courseAccessible&&availableQuizzes.length>0&&<StudentQuizLauncher quizzes={availableQuizzes.map((quiz:any)=>({...quiz,course_title:course.title}))} heading="اختبار الدورة" description="اضغط لفتح مكان الاختبار، ولن تظهر تفاصيل الاختبار إلا بعد الضغط."/>}
    {!enrollment&&courseAccessible&&<section className="mt-8 flex flex-col gap-4 rounded-2xl border border-[#e7e1d1] bg-[#fffdf7] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"><div><b className="text-base text-[#214632]">ابدأ رحلتك في هذه الدورة</b><p className="mt-1 text-xs leading-6 text-stone-500">التحق بالدورة لفتح جميع المحاضرات ومتابعة إنجازك.</p></div><EnrollButton courseId={course.id} isOpen={course.enrollment_open!==false}/></section>}
