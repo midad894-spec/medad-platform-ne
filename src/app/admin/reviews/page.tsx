@@ -1,11 +1,11 @@
 import AdminFrame from "@/components/admin-frame";
 import {requireStaffPermission} from "@/lib/admin-access";
-import {createReview,updateReview,setReviewPublished,deleteReview} from "./actions";
+import {createReview,updateReview,setReviewPublished,deleteReview,updateReviewSectionSettings} from "./actions";
 import {MessageCircle,Star,Trash2,Eye,EyeOff} from "lucide-react";
 
 export default async function ReviewsAdmin(){
  const {db}=await requireStaffPermission("manage_reviews");
- const {data:reviews,error}=await db.from("user_reviews").select("id,display_name,affiliation,content,is_published,sort_order,created_at").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+ const [{data:settings},{data:reviews,error}]=await Promise.all([db.from("user_reviews_settings").select("*").eq("id",true).maybeSingle(),db.from("user_reviews").select("id,display_name,affiliation,content,is_published,sort_order,created_at").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
  if(error)throw new Error("تعذّر تحميل آراء المستخدمين: "+error.message);
  const published=(reviews||[]).filter(x=>x.is_published).length;
  return <AdminFrame title="آراء المستخدمين" description="أضف كلمات روّاد مِداد، وراجعها قبل نشرها في الشريط المتحرك بالموقع.">
