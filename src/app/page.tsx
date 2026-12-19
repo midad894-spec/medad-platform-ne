@@ -32,8 +32,9 @@ export default async function Home() {
   const sectionOrder=(Array.isArray(home.section_order)?home.section_order:["courses","calendar","reviews","about","features","journey","cta"]) as string[];
   const sectionPosition=(key:string)=>({order:sectionOrder.indexOf(key)<0?99:sectionOrder.indexOf(key)});
   const visibleSections=(Array.isArray(home.visible_sections)?home.visible_sections:["courses","calendar","reviews","about","features","journey","cta"]) as string[];
-  const selectedCourseIds=Array.isArray(home.featured_course_ids)?home.featured_course_ids as string[]:[];
-  const courses=(publishedCourses||[]).filter((course:any)=>selectedCourseIds.length?selectedCourseIds.includes(course.id):true).sort((a:any,b:any)=>selectedCourseIds.length?selectedCourseIds.indexOf(a.id)-selectedCourseIds.indexOf(b.id):Number(b.featured)-Number(a.featured)).slice(0,8);
+  const hasCourseSelection=Array.isArray(home.featured_course_ids);
+  const selectedCourseIds=hasCourseSelection?home.featured_course_ids as string[]:[];
+  const courses=(publishedCourses||[]).filter((course:any)=>hasCourseSelection?selectedCourseIds.includes(course.id):true).sort((a:any,b:any)=>hasCourseSelection?selectedCourseIds.indexOf(a.id)-selectedCourseIds.indexOf(b.id):Number(b.featured)-Number(a.featured)).slice(0,8);
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="site-header">
