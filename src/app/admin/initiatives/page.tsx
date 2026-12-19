@@ -14,7 +14,9 @@ export default async function InitiativesAdmin(){
   <label>تاريخ النهاية<input type="date" name="end_date" defaultValue={value(row.end_date)}/></label>
   <label>فتح التسجيل<input type="datetime-local" name="registration_opens_at" defaultValue={toLocal(row.registration_opens_at)}/></label>
   <label>إغلاق التسجيل<input type="datetime-local" name="registration_closes_at" defaultValue={toLocal(row.registration_closes_at)}/></label>
-  <label className="wide">الوصف<textarea name="description" defaultValue={value(row.description)}/></label>\n  <label className="wide">تغيير غلاف المبادرة<input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp,image/avif"/></label>\n  {row.cover_url&&<div className="wide"><img src={row.cover_url} alt="" className="h-28 w-48 rounded-xl object-cover"/></div>}
+  <label className="wide">الوصف<textarea name="description" defaultValue={value(row.description)}/></label>
+  <label className="wide">تغيير غلاف المبادرة<input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp,image/avif"/></label>
+  {row.cover_url&&<div className="wide"><img src={row.cover_url} alt="" className="h-28 w-48 rounded-xl object-cover"/></div>}
   <label className="admin-check"><input type="checkbox" name="is_visible" defaultChecked={row.is_visible}/> إظهار المبادرة للزوار والأعضاء</label>
   <div className="wide rounded-xl border border-[#e7e2d6] bg-[#faf9f4] p-4">
    <label className="admin-check"><input type="checkbox" name="tracking_enabled" defaultChecked={row.tracking_enabled}/> تفعيل المتابعة اليومية للورد</label>
@@ -29,7 +31,8 @@ export default async function InitiativesAdmin(){
   <label>اسم المبادرة<input name="title" required placeholder="عنوان المبادرة"/></label><label>حالة النشر<select name="status"><option value="draft">مسودة</option><option value="published">منشورة</option></select></label>
   <label>تاريخ البداية<input type="date" name="start_date"/></label><label>تاريخ النهاية<input type="date" name="end_date"/></label>
   <label>فتح التسجيل<input type="datetime-local" name="registration_opens_at"/></label><label>إغلاق التسجيل<input type="datetime-local" name="registration_closes_at"/></label>
-  <label className="wide">الوصف<textarea name="description" placeholder="هدف المبادرة وآلية المشاركة..."/></label>\n  <label className="wide">غلاف المبادرة<input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp,image/avif"/></label>
+  <label className="wide">الوصف<textarea name="description" placeholder="هدف المبادرة وآلية المشاركة..."/></label>
+  <label className="wide">غلاف المبادرة<input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp,image/avif"/></label>
   <label className="admin-check"><input type="checkbox" name="is_visible" defaultChecked/> إظهار المبادرة للزوار والأعضاء</label>
   <div className="wide rounded-xl border border-[#e7e2d6] bg-[#faf9f4] p-4"><label className="admin-check"><input type="checkbox" name="tracking_enabled"/> تفعيل المتابعة اليومية للورد</label><div className="mt-3 grid gap-3 sm:grid-cols-2"><label>اسم الورد<input name="tracking_title" defaultValue="الورد اليومي"/></label><label>تعليمات المتابعة<input name="tracking_description" defaultValue="سجّل إنجاز وردك اليومي."/></label></div><p className="mt-2 text-[11px] text-stone-500">متابعة يومية مستقلة لكل مشارك، مع ملاحظة اختيارية.</p></div>
   <button type="submit">حفظ المبادرة</button>
