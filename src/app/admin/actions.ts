@@ -57,7 +57,8 @@ export async function toggleCourse(id:string,published:boolean){
  const {db}=await requireAdmin();
  const {error}=await db.from("courses").update({published,status:published?"published":"draft"}).eq("id",id);
  if(error)throw new Error(error.message);
- revalidatePath("/admin");revalidatePath("/courses");
+ const {error:eventError}=await db.from("events").update({visibility:published?"public":"private"}).eq("course_id",id);if(eventError)throw new Error("تعذّر تحديث ظهور مواعيد الدورة: "+eventError.message);
+ revalidatePath("/admin");revalidatePath("/courses");revalidatePath("/");revalidatePath("/calendar");
 }
 
 export async function toggleCourseEnrollment(id:string,open:boolean){
