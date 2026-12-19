@@ -2,7 +2,7 @@
 import {revalidatePath} from "next/cache";
 import {requireStaffPermission} from "@/lib/admin-access";
 async function context(){const {db}=await requireStaffPermission("manage_initiatives");const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("يجب تسجيل الدخول");return {db,user};}
-function dateTime(value:FormDataEntryValue|null){const v=String(value||"").trim();return v?new Date(v).toISOString():null;}
+function dateTime(value:FormDataEntryValue|null){const v=String(value||"").trim();return v?new Date(v+"+03:00").toISOString():null;}
 async function syncCalendar(db:any,userId:string,id:string,title:string,description:string,start:string|null,end:string|null){
  for(const [type,date,label] of [["start",start,"بداية"],["end",end,"ختام"]] as const){
   if(!date){await db.from("events").delete().eq("initiative_id",id).eq("initiative_event_type",type);continue;}
