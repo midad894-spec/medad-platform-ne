@@ -5,7 +5,7 @@ import {saveDailyLog} from "./actions";
 import {ArrowRight,CalendarDays,CheckCircle2,ClipboardCheck,Lock} from "lucide-react";
 export default async function InitiativeDetails({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const db=await createClient();const [{data:{user}},{data:initiative}]=await Promise.all([db.auth.getUser(),db.from("initiatives").select("id,title,description,status,is_visible,start_date,end_date,tracking_enabled,tracking_title,tracking_description").eq("id",id).maybeSingle()]);
- if(!user)redirect("/login");if(!initiative||(!initiative.is_visible&&initiative.status!=="draft"))notFound();
+ if(!user)redirect("/login");if(!initiative||!initiative.is_visible||initiative.status!=="published")notFound();
  const [{data:participation},{data:logs}]=await Promise.all([db.from("initiative_participations").select("id,status,created_at").eq("initiative_id",id).eq("user_id",user.id).maybeSingle(),db.from("initiative_daily_logs").select("id,log_date,completed,note,created_at").eq("initiative_id",id).eq("user_id",user.id).order("log_date",{ascending:false}).limit(30)]);
  if(!participation)notFound();
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Qatar",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const doneToday=(logs||[]).some(x=>x.log_date===today&&x.completed);const completed=(logs||[]).filter(x=>x.completed).length;
