@@ -6,12 +6,12 @@ import CreateCourseDialog from "./create-course-dialog";
 import {BookOpen,ArrowLeft,ClipboardCheck,GraduationCap} from "lucide-react";
 export default async function CoursesAdmin(){
  const {db}=await requireStaffPermission("manage_courses");
- const {data:courses}=await db.from("courses").select("id,title,category,level,published,status,created_at").order("created_at",{ascending:false});
+ const {data:courses}=await db.from("courses").select("id,title,category,level,published,status,created_at,cover_url").order("created_at",{ascending:false});
  return <AdminFrame title="الدورات" description="اختر الدورة المطلوبة وانتقل مباشرة إلى إدارة محتواها ووحداتها ودروسها.">
   <section className="admin-panel">
-   <div className="admin-panel-heading"><div><span className="section-eyebrow">مكتبة البرامج</span><h2>كل الدورات</h2><p className="mt-2 text-sm text-stone-500">كل بطاقة تمثل دورة مستقلة، وزرها يفتح إدارة المحتوى الخاصة بها.</p></div><span className="admin-panel-icon"><BookOpen size={20}/></span></div>
+   <div className="admin-panel-heading"><div><span className="section-eyebrow">مكتبة البرامج</span><h2>كل الدورات</h2><p className="mt-2 text-sm text-stone-500">كل بطاقة تمثل دورة مستقلة، وزرها يفتح إدارة المحتوى الخاصة بها.</p></div><CreateCourseDialog action={createCourse}/></div>
    {courses?.length?<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{courses.map(course=><article key={course.id} className="rounded-2xl border border-[#e2e8e1] bg-[#fffefa] p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-    <div className="flex items-start justify-between gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#e8f0ea] text-[#1d6b5c]"><GraduationCap size={23}/></span><span className={course.published?"admin-status published":"admin-status draft"}>{course.published?"منشورة":"مسودة"}</span></div>
+    <div className="mb-4 overflow-hidden rounded-xl bg-[#edf1e9]">{course.cover_url?<img src={course.cover_url} alt="" className="h-36 w-full object-cover"/>:<div className="grid h-28 place-items-center text-[#54725d]"><GraduationCap size={34}/></div>}</div><div className="flex items-start justify-between gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#e8f0ea] text-[#1d6b5c]"><GraduationCap size={23}/></span><span className={course.published?"admin-status published":"admin-status draft"}>{course.published?"منشورة":"مسودة"}</span></div>
     <h3 className="mt-4 text-lg font-extrabold leading-8 text-[#173d32]">{course.title}</h3>
     <p className="mt-1 text-xs text-[#75847a]">{course.category||"دون تصنيف"} · {course.level||"مستوى عام"}</p>
     <p className="mt-3 text-[11px] text-stone-400">أُضيفت: {new Date(course.created_at).toLocaleDateString("ar-QA")}</p>

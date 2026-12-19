@@ -126,7 +126,19 @@ export async function updateCourseSchedule(courseId:string,form:FormData){
  const parse=(key:string)=>{const value=formText(form,key);if(!value)return null;const offset=Number(form.get("timezone_offset")||0);if(!Number.isFinite(offset)||Math.abs(offset)>840)throw new Error("منطقة زمنية غير صالحة");const date=new Date(new Date(value).getTime()-offset*60000);if(Number.isNaN(date.getTime()))throw new Error("موعد الدورة غير صالح");return date.toISOString();};
  const starts_at=parse("starts_at"),ends_at=parse("ends_at");
  if(starts_at&&ends_at&&new Date(ends_at)<=new Date(starts_at))throw new Error("موعد إغلاق الدورة يجب أن يكون بعد موعد فتحها");
+ const {data:course,error:readError}=await db.from("courses").select("title,description,published").eq("id",courseId).maybeSingle();if(readError||!course)throw new Error("تعذّر تحميل بيانات الدورة.");
  const {error}=await db.from("courses").update({starts_at,ends_at}).eq("id",courseId);
  if(error)throw new Error("تعذّر حفظ مواعيد الدورة: "+error.message);
+ const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("يجب تسجيل الدخول.");
+ for(const [type,date] of [["start",starts_at],["end",ends_at]] as const){if(!date){const {error:removeError}=await db.from("events").delete().eq("course_id",courseId).eq("course_event_type",type);if(removeError)throw new Error("تعذّر تحديث تقويم الدورة: "+removeError.message);continue;}const {error:eventError}=await db.from("events").upsert({course_id:courseId,course_event_type:type,title:(type==="start"?"بداية الدورة: ":"ختام الدورة: ")+course.title,description:course.description||"موعد مرتبط بدورة من دورات مِداد.",starts_at:date,ends_at:null,visibility:course.published?"public":"private",created_by:user.id},{onConflict:"course_id,course_event_type"});if(eventError)throw new Error("تعذّر ربط الموعد بتقويم الدورة: "+eventError.message);}
  revalidatePath("/admin/courses/"+courseId);revalidatePath("/courses/"+courseId);revalidatePath("/courses");
+}
+
+export async function updateCourseDetails(courseId:string,form:FormData){
+ const db=await admin();const title=formText(form,"title");if(!title)throw new Error("عنوان الدورة مطلوب");
+ const update:any={title,description:formText(form,"description")||null,category:formText(form,"category")||null,level:formText(form,"level")||null,duration_label:formText(form,"duration_label")||null,program_type:formText(form,"program_type")||"course",featured:form.get("featured")==="on"};
+ const file=form.get("cover_file");let uploadedPath:string|null=null;
+ if(file instanceof File&&file.size){if(file.size>5*1024*1024)throw new Error("حجم صورة الغلاف يجب ألا يتجاوز 5 ميجابايت.");const allowed:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};const ext=allowed[file.type];if(!ext)throw new Error("صيغة صورة الغلاف غير مدعومة.");uploadedPath="courses/"+courseId+"/"+crypto.randomUUID()+"."+ext;const {error}=await db.storage.from("homepage-course-covers").upload(uploadedPath,file,{contentType:file.type,upsert:false});if(error)throw new Error("تعذّر رفع غلاف الدورة: "+error.message);update.cover_url=db.storage.from("homepage-course-covers").getPublicUrl(uploadedPath).data.publicUrl;}
+ const {error}=await db.from("courses").update(update).eq("id",courseId);if(error){if(uploadedPath)await db.storage.from("homepage-course-covers").remove([uploadedPath]);throw new Error("تعذّر حفظ بيانات الدورة: "+error.message);}
+ revalidatePath("/admin/courses/"+courseId);revalidatePath("/courses/"+courseId);revalidatePath("/courses");revalidatePath("/");
 }
