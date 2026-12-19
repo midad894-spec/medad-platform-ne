@@ -1,16 +1,8 @@
 "use server";
 import {revalidatePath} from "next/cache";
-import {redirect} from "next/navigation";
-import {createClient} from "@/lib/supabase/server";
+import {requireStaffPermission} from "@/lib/admin-access";
 
-async function requireAdmin(){
- const db=await createClient();
- const {data:{user}}=await db.auth.getUser();
- if(!user)redirect("/login");
- const {data}=await db.from("profiles").select("role").eq("id",user.id).single();
- if(data?.role!=="admin")redirect("/dashboard");
- return {db,user};
-}
+async function requireAdmin(){return requireStaffPermission("manage_courses");}
 
 async function syncCourseCalendar(db:any,userId:string,id:string,title:string,description:string,start:string|null,end:string|null,visible:boolean){
  for(const [type,date] of [["start",start],["end",end]] as const){
