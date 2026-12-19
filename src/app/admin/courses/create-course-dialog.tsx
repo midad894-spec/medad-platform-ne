@@ -24,7 +24,8 @@ export default function CreateCourseDialog({action}:Props){
      <label>التصنيف<input name="category" placeholder="العقيدة / التزكية / الحديث / القرآن"/></label>
      <label>مدة البرنامج<input name="duration_label" placeholder="8 أسابيع / 12 محاضرة"/></label>
      <label>نوع البرنامج<select name="program_type"><option value="course">دورة</option><option value="track">مسار</option><option value="program">برنامج</option><option value="series">سلسلة</option></select></label>
-     <label className="wide">صورة غلاف الدورة<input name="cover_file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"/></label><p className="wide text-xs text-stone-500">يمكنك رفع الغلاف هنا أو تغييره لاحقًا من صفحة إدارة الدورة.</p>
+     <label className="wide">صورة غلاف الدورة<input name="cover_file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"/></label>
+     <label>موعد بداية الدورة<input name="starts_at" type="datetime-local"/></label><label>موعد نهاية الدورة<input name="ends_at" type="datetime-local"/></label><p className="wide text-xs text-stone-500">يمكنك رفع الغلاف هنا أو تغييره لاحقًا من صفحة إدارة الدورة.</p>
      <label className="admin-check"><input type="checkbox" name="featured"/> تمييز البرنامج في الواجهة</label>
      <label className="wide">وصف الدورة<textarea name="description" placeholder="اكتب نبذة موجزة عن الدورة وأهدافها..."/></label>
      <label className="admin-check"><input type="checkbox" name="published"/> نشر الدورة بعد الحفظ</label>
