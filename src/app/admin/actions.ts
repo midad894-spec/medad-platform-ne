@@ -17,7 +17,18 @@ export async function createCourse(form:FormData){
  const title=String(form.get("title")||"").trim();
  const description=String(form.get("description")||"").trim();
  if(!title)throw new Error("عنوان الدورة مطلوب");
- const published=form.get("published")==="on";\n const coverFile=form.get("cover_file");\n let cover_url:string|null=null;\n if(coverFile instanceof File&&coverFile.size>0){\n  const allowed:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};\n  const ext=allowed[coverFile.type];if(!ext)throw new Error("صيغة صورة الغلاف غير مدعومة.");\n  if(coverFile.size>5*1024*1024)throw new Error("حجم صورة الغلاف يجب ألا يتجاوز 5 ميجابايت.");\n  const path="courses/"+crypto.randomUUID()+"."+ext;\n  const {error:uploadError}=await db.storage.from("homepage-course-covers").upload(path,coverFile,{contentType:coverFile.type,upsert:false});\n  if(uploadError)throw new Error("تعذّر رفع غلاف الدورة: "+uploadError.message);\n  cover_url=db.storage.from("homepage-course-covers").getPublicUrl(path).data.publicUrl;\n }
+ const published=form.get("published")==="on";
+ const coverFile=form.get("cover_file");
+ let cover_url:string|null=null;
+ if(coverFile instanceof File&&coverFile.size>0){
+  const allowed:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};
+  const ext=allowed[coverFile.type];if(!ext)throw new Error("صيغة صورة الغلاف غير مدعومة.");
+  if(coverFile.size>5*1024*1024)throw new Error("حجم صورة الغلاف يجب ألا يتجاوز 5 ميجابايت.");
+  const path="courses/"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await db.storage.from("homepage-course-covers").upload(path,coverFile,{contentType:coverFile.type,upsert:false});
+  if(uploadError)throw new Error("تعذّر رفع غلاف الدورة: "+uploadError.message);
+  cover_url=db.storage.from("homepage-course-covers").getPublicUrl(path).data.publicUrl;
+ }
  const {error}=await db.from("courses").insert({
   title,description,level:String(form.get("level")||"عام"),
   category:String(form.get("category")||"عام"),
