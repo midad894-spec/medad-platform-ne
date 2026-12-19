@@ -3,7 +3,7 @@ import AdminFrame from "@/components/admin-frame";
 import {saveInitiative,updateInitiative} from "./actions";
 import {CalendarDays,Users,Eye,EyeOff,ClipboardCheck} from "lucide-react";
 function value(v:string|null|undefined){return v||""}
-function toLocal(v:string|null){return v?new Date(v).toISOString().slice(0,16):""}
+function toLocal(v:string|null){return v?new Date(new Date(v).getTime()+3*60*60*1000).toISOString().slice(0,16):""}
 export default async function InitiativesAdmin(){
  const {db}=await requireStaffPermission("manage_initiatives");
  const {data:rows}=await db.from("initiatives").select("id,title,description,status,is_visible,start_date,end_date,registration_opens_at,registration_closes_at,tracking_enabled,tracking_title,tracking_description,created_at,initiative_participations(count)").order("created_at",{ascending:false});
