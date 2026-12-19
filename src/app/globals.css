@@ -565,3 +565,79 @@ button,input,textarea{font:inherit}
  .reviews-section .review-card{width:min(350px,88vw);min-height:215px;max-height:250px;padding:19px 18px}
  .reviews-section .review-card>p{-webkit-line-clamp:6;line-clamp:6;font-size:14px;line-height:1.9}
 }
+
+
+/* Refined Medad testimonials: spacious, softly sculpted and editorial. */
+.reviews-section .review-card{
+  width:min(450px,88vw);
+  min-height:310px;
+  max-height:350px;
+  padding:27px 28px 23px;
+  border:1px solid #d6b56d55;
+  border-radius:30px 30px 30px 10px;
+  background:
+    radial-gradient(ellipse at 100% 0%,#d6b56d16 0%,transparent 44%),
+    linear-gradient(145deg,#1b533d 0%,#123d2c 72%,#103626 100%);
+  box-shadow:0 18px 42px #061d142e,inset 0 1px 0 #ffffff12;
+  position:relative;
+  overflow:hidden;
+}
+.reviews-section .review-card:after{
+  content:"";
+  position:absolute;
+  width:112px;height:112px;
+  inset-inline-end:-57px;bottom:-59px;
+  border:1px solid #d6b56d25;
+  border-radius:50%;
+  box-shadow:0 0 0 12px #d6b56d08,0 0 0 25px #d6b56d06;
+  pointer-events:none;
+}
+.reviews-section .review-stars{font-size:12px;gap:10px;color:#efd99e}
+.reviews-section .review-stars svg{width:18px;height:18px}
+.reviews-section .review-card>p{
+  -webkit-line-clamp:8;
+  line-clamp:8;
+  margin:17px 0 19px;
+  font-size:15px;
+  line-height:1.95;
+  color:#f7f5ed;
+}
+.reviews-section .review-card-footer{
+  padding-top:14px;
+  border-top:1px solid #e8c77f30;
+  position:relative;
+  z-index:1;
+}
+.reviews-section .review-author>span{
+  width:41px;height:41px;
+  border:1px solid #e8c77f80;
+  background:linear-gradient(145deg,#e8c77f,#c9a95e);
+  color:#173d2e;
+  box-shadow:0 4px 12px #0002;
+}
+.reviews-section .review-author b{font-size:14px;color:#fff}
+.reviews-section .review-author small{font-size:11px;color:#d9e4d9}
+.reviews-section .review-read-more{
+  border-radius:999px;
+  padding:9px 14px;
+  background:#e8c77f12;
+  border-color:#e8c77f80;
+  color:#f3d995;
+  font-size:11px;
+}
+.reviews-section .review-read-more:hover{background:#e8c77f25}
+@media(max-width:600px){
+  .reviews-section .review-card{
+    width:min(370px,89vw);
+    min-height:295px;
+    max-height:330px;
+    padding:23px 21px 20px;
+    border-radius:25px 25px 25px 9px;
+  }
+  .reviews-section .review-card>p{
+    -webkit-line-clamp:8;
+    line-clamp:8;
+    font-size:14px;
+    line-height:1.9;
+  }
+}
