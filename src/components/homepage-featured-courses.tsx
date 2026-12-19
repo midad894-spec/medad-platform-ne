@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import {useEffect,useState} from "react";
 import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,GraduationCap} from "lucide-react";
 type Course={id:string;title:string;description:string|null;cover_url:string|null;category:string|null;starts_at:string|null;ends_at:string|null};
