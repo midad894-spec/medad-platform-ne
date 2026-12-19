@@ -14,7 +14,7 @@ alter table public.events
 drop index if exists public.events_initiative_id_unique;
 create unique index if not exists events_initiative_event_type_unique
   on public.events(initiative_id, initiative_event_type)
-  where initiative_id is not null and initiative_event_type is not null;
+;
 
 create table if not exists public.initiative_daily_logs (
   id uuid primary key default gen_random_uuid(),
