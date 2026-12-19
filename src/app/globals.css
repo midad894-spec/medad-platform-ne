@@ -707,3 +707,40 @@ button,input,textarea{font:inherit}
 .homepage-calendar-agenda article a{display:inline-block;margin-top:7px;color:#277456;font-size:10px;font-weight:800}
 .homepage-calendar-empty{padding:20px 5px;color:#899389;font-size:11px;line-height:1.9}
 @media(max-width:700px){.homepage-featured-section,.homepage-calendar-section{padding:54px 0}.homepage-section-heading{align-items:flex-start;flex-direction:column;gap:10px}.homepage-course-art{border-radius:23px}.homepage-course-info{width:94%;padding:23px 22px 27px;border-radius:0 0 30px 30px}.homepage-calendar-card{grid-template-columns:1fr;gap:15px;padding:15px}.homepage-calendar-month{grid-column:auto}.homepage-calendar-grid{gap:3px}.homepage-calendar-grid>button,.homepage-calendar-grid>span{min-height:39px}.homepage-calendar-grid>b{font-size:9px}}
+
+
+/* Swipeable horizontal carousels for courses and library books */
+.content-carousel-section{margin:22px 0 38px}
+.content-carousel-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:18px}
+.content-carousel-heading h2{margin-top:7px;color:#173d32;font-size:clamp(22px,3vw,30px);font-weight:850;line-height:1.5}
+.content-carousel-heading p{margin-top:5px;color:#849084;font-size:12px;line-height:1.8}
+.content-carousel-arrows{display:flex;gap:8px;flex-shrink:0}
+.content-carousel-arrows button{display:grid;width:39px;height:39px;place-items:center;border:1px solid #d9e3d8;border-radius:50%;background:#fffefa;color:#28634b;box-shadow:0 4px 12px #183d2a0b}
+.content-carousel-track{display:flex;gap:17px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 15px}
+.content-carousel-track::-webkit-scrollbar{display:none}
+.content-carousel-card{flex:0 0 calc((100% - 34px)/3);min-width:245px;overflow:hidden;scroll-snap-align:start;border:1px solid #e9e5d9;border-radius:20px;background:#fffefa;box-shadow:0 10px 28px #1d3d2b0a;transition:transform .2s,box-shadow .2s}
+.content-carousel-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px #1d3d2b12}
+.content-carousel-cover{height:185px;overflow:hidden;background:#e8eee6}
+.content-carousel-cover img{width:100%;height:100%;object-fit:cover}
+.content-carousel-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:linear-gradient(135deg,#174b38,#d0b56f);color:white}
+.content-carousel-placeholder>span{font-size:11px;letter-spacing:3px;color:#ffffffb8}
+.content-carousel-placeholder small{font-size:10px;color:#ffffffc9}
+.content-carousel-body{padding:17px 18px 19px}
+.content-carousel-tags{display:flex;flex-wrap:wrap;gap:7px}
+.content-carousel-tags span,.content-carousel-book-label{display:inline-flex;align-items:center;gap:4px;border-radius:20px;background:#edf2e9;padding:5px 9px;color:#52734f;font-size:9px;font-weight:800}
+.content-carousel-tags span+span{background:#f6f0df;color:#947943}
+.content-carousel-body h3{margin-top:10px;color:#193e30;font-size:17px;font-weight:850;line-height:1.6}
+.content-carousel-body>p{display:-webkit-box;min-height:47px;margin-top:5px;overflow:hidden;color:#7e897f;font-size:11px;line-height:1.9;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.content-carousel-meta{margin-top:10px;color:#999d91;font-size:10px}
+.content-carousel-body>a{display:inline-flex;align-items:center;gap:8px;margin-top:15px;color:#286b50;font-size:11px;font-weight:850}
+.content-carousel-hint{margin-top:3px;text-align:center;color:#9aa397;font-size:9px}
+.books-carousel-track .book-carousel-card{flex-basis:calc((100% - 51px)/4)}
+.book-cover-art{position:relative;display:flex;height:210px;align-items:center;justify-content:center;flex-direction:column;gap:12px;overflow:hidden;margin:14px 14px 0;border:5px solid #d8c18b;border-radius:5px 13px 13px 5px;background:linear-gradient(135deg,#1a4d39,#2f7054 58%,#b59a5b);color:#fff;text-align:center;box-shadow:inset 8px 0 0 #102f24,0 8px 18px #183d2a20}
+.book-cover-ornament{position:absolute;inset:10px;border:1px solid #e8d49a99;border-radius:2px 8px 8px 2px}
+.book-cover-index{position:absolute;top:22px;right:24px;color:#e8d49a;font-size:10px;letter-spacing:2px}
+.book-cover-art>b{z-index:1;max-width:80%;font-size:17px;line-height:1.8}
+.book-cover-art>small{z-index:1;color:#f0dfb7;font-size:10px}
+.book-cover-art>svg{z-index:1;color:#e8d49a}
+.book-carousel-card .content-carousel-body{padding-top:13px}
+@media(max-width:850px){.content-carousel-card{flex-basis:calc((100% - 17px)/2)}.books-carousel-track .book-carousel-card{flex-basis:calc((100% - 17px)/2)}}
+@media(max-width:560px){.content-carousel-heading{align-items:flex-start}.content-carousel-heading h2{font-size:21px}.content-carousel-heading p{max-width:260px;font-size:10px}.content-carousel-arrows button{width:34px;height:34px}.content-carousel-track{gap:12px}.content-carousel-card{flex-basis:84%;min-width:0}.books-carousel-track .book-carousel-card{flex-basis:72%}.content-carousel-cover{height:175px}.book-cover-art{height:195px}}
