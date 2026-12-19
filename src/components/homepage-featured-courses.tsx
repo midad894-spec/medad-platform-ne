@@ -12,7 +12,7 @@ export default function HomepageFeaturedCourses({courses}:{courses:Course[]}){
  return <section id="homepage-courses" className="homepage-featured-section">
   <div className="container">
    <div className="homepage-section-heading"><div><span className="section-eyebrow">مَسَارَاتٌ تَسْتَحِقُّ الاكْتِشَاف</span><h2>دوراتٌ ومساراتٌ مختارة</h2><p>تعرّف إلى البرامج المتاحة، واختر خطوتك العلمية القادمة.</p></div><Link href="/courses">جميع الدورات <ArrowLeft size={16}/></Link></div>
-   <div className="homepage-course-stage" onMouseEnter={()=>{}} dir="rtl">
+   <div className="homepage-course-stage homepage-course-stage-premium" dir="rtl">
     <div className="homepage-course-art">{course.cover_url?<img src={course.cover_url} alt={course.title}/>:<div className="homepage-course-art-placeholder"><span>مِداد</span><BookOpen size={54}/><small>يَسْرِي بِنُورِ الْيَقِين</small></div>}<span className="homepage-course-art-shade"/><b className="homepage-course-art-title">{course.title}</b><span className="homepage-course-art-mark">مِداد · يَسْرِي بِنُورِ الْيَقِين</span></div>
     <article className="homepage-course-info">
      <span className="homepage-course-kicker">{course.starts_at&&new Date(course.starts_at).getTime()>Date.now()?"موعد الانطلاق قريب":"من مسارات مِداد العلمية"}</span>
