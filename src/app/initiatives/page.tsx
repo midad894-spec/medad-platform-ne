@@ -1,11 +1,11 @@
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 import {joinInitiative} from "./actions";
-import {CalendarDays,ArrowLeft,Sparkles,ClipboardCheck,Lock,Clock3} from "lucide-react";
-function state(r:any){const now=Date.now();const ended=!!r.end_date&&new Date(r.end_date+"T23:59:59+03:00").getTime()<now;const notOpen=!!r.registration_opens_at&&new Date(r.registration_opens_at).getTime()>now;const closed=!!r.registration_closes_at&&new Date(r.registration_closes_at).getTime()<now;const dateEnded=!!r.end_date&&new Date(r.end_date+"T23:59:59+03:00").getTime()<now;return {ended,canJoin:r.status==="published"&&!ended&&!notOpen&&!closed,label:ended?"انتهت المبادرة":r.status==="closed"?"التسجيل مغلق":notOpen?"يفتح التسجيل لاحقًا":closed?"انتهى التسجيل":"التسجيل متاح"};}
+import {CalendarDays,ArrowLeft,Sparkles,ClipboardCheck,Lock} from "lucide-react";
+function state(r:any){const now=Date.now();const ended=!!r.end_date&&new Date(r.end_date+"T23:59:59+03:00").getTime()<now;const notOpen=!!r.registration_opens_at&&new Date(r.registration_opens_at).getTime()>now;const closed=!!r.registration_closes_at&&new Date(r.registration_closes_at).getTime()<now;return {ended,canJoin:r.status==="published"&&!ended&&!notOpen&&!closed,label:ended?"انتهت المبادرة":r.status==="closed"?"التسجيل مغلق":notOpen?"يفتح التسجيل لاحقًا":closed?"انتهى التسجيل":"التسجيل متاح"};}
 export default async function Initiatives(){
  const db=await createClient();
- const [{data:rows},{data:{user}}]=await Promise.all([db.from("initiatives").select("id,title,description,start_date,end_date,registration_opens_at,registration_closes_at,tracking_enabled").in("status",["published","closed"]).eq("is_visible",true).order("start_date",{ascending:false}),db.auth.getUser()]);
+ const [{data:rows},{data:{user}}]=await Promise.all([db.from("initiatives").select("id,title,description,status,start_date,end_date,registration_opens_at,registration_closes_at,tracking_enabled").in("status",["published","closed"]).eq("is_visible",true).order("start_date",{ascending:false}),db.auth.getUser()]);
  const {data:joined}=user?await db.from("initiative_participations").select("initiative_id,status").eq("user_id",user.id):{data:[] as any[]};
  const joinedMap=new Map((joined||[]).map(x=>[x.initiative_id,x.status]));
  return <main className="courses-shell min-h-screen"><header className="student-topbar"><div className="container flex h-[76px] items-center justify-between"><Link href="/" className="brand-lockup"><span className="brand-mark">م</span><span><b>مِداد</b><small>المبادرات والأنشطة</small></span></Link><Link href="/dashboard" className="student-admin-link">مساحة الطالب <ArrowLeft size={15}/></Link></div></header>
