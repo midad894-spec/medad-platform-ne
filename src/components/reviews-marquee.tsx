@@ -16,7 +16,7 @@ export default function ReviewsMarquee({reviews,settings:providedSettings}:{revi
    <div className="reviews-heading"><div><span className="section-eyebrow">{settings.section_eyebrow}</span><h2>{settings.section_title}</h2><p>{settings.section_description}</p></div><span className="reviews-heading-mark"><MessageCircle size={22}/></span></div>
   </div>
   <div className="reviews-marquee" aria-label="آراء وتجارب أعضاء مِداد">
-   <div className="reviews-track">{cards.map((review,index)=><article className="review-card" key={review.id+"-"+index}><div className="review-stars"><MessageCircle size={16}/><span>من تجارب أهل مِداد</span></div><p>{review.content}</p><div className="review-card-footer"><div className="review-author"><span>{review.display_name.trim().slice(0,1)}</span><div><b>{review.display_name}</b>{review.affiliation&&<small>{review.affiliation}</small>}</div></div><Link href={`/reviews/${review.id}`} className="review-read-more">عرض المزيد <ArrowLeft size={13}/></Link></div></article>)}</div>
+   <div className="reviews-track">{cards.map((review,index)=><article className="review-card" key={review.id+"-"+index}><div className="review-stars"><MessageCircle size={16}/><span>من تجارب أهل مِداد</span></div><p>{review.content}</p><div className="review-card-footer"><div className="review-author"><span>{review.display_name.trim().slice(0,1)}</span><div><b>{review.display_name}</b>{review.affiliation&&<small>{review.affiliation}</small>}</div></div>{review.content.trim().length>190&&<Link href={`/reviews/${review.id}`} className="review-read-more">قراءة الرأي كاملًا <ArrowLeft size={14}/></Link>}</div></article>)}</div>
   </div>
  </section>;
 }
