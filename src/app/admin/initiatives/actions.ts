@@ -15,3 +15,21 @@ function payload(form:FormData){return {title:String(form.get("title")||"").trim
 export async function saveInitiative(form:FormData){const {db,user}=await context();const data=payload(form);if(!data.title)throw new Error("عنوان المبادرة مطلوب");const {data:row,error}=await db.from("initiatives").insert(data).select("id").single();if(error)throw new Error("تعذر حفظ المبادرة: "+error.message);await syncCalendar(db,user.id,row.id,data.title,data.description,data.start_date,data.end_date);revalidatePath("/admin/initiatives");revalidatePath("/initiatives");revalidatePath("/calendar");revalidatePath("/dashboard");}
 export async function updateInitiative(id:string,form:FormData){const {db,user}=await context();const data=payload(form);if(!data.title)throw new Error("عنوان المبادرة مطلوب");const {error}=await db.from("initiatives").update(data).eq("id",id);if(error)throw new Error("تعذر تحديث المبادرة: "+error.message);await syncCalendar(db,user.id,id,data.title,data.description,data.start_date,data.end_date);revalidatePath("/admin/initiatives");revalidatePath("/initiatives");revalidatePath("/initiatives/"+id);revalidatePath("/calendar");revalidatePath("/dashboard");}
 export async function changeInitiativeStatus(id:string,status:"draft"|"published"|"closed"){const {db}=await context();const {error}=await db.from("initiatives").update({status}).eq("id",id);if(error)throw new Error(error.message);revalidatePath("/admin/initiatives");revalidatePath("/initiatives");}
+
+export async function addInitiativeScheduleEvent(id:string,form:FormData){
+ const {db,user}=await context();
+ const title=String(form.get("event_title")||"").trim();
+ const start=String(form.get("event_starts_at")||"").trim();
+ const description=String(form.get("event_description")||"").trim();
+ const end=String(form.get("event_ends_at")||"").trim();
+ if(!title||!start)throw new Error("عنوان الموعد وتاريخه مطلوبان");
+ const {error}=await db.from("events").insert({initiative_id:id,initiative_event_type:null,title,description,starts_at:new Date(start+"+03:00").toISOString(),ends_at:end?new Date(end+"+03:00").toISOString():null,visibility:"public",created_by:user.id});
+ if(error)throw new Error("تعذر إضافة الموعد: "+error.message);
+ revalidatePath("/admin/initiatives");revalidatePath("/initiatives/"+id+"/calendar");revalidatePath("/calendar");revalidatePath("/dashboard");
+}
+export async function deleteInitiativeScheduleEvent(id:string,eventId:string){
+ const {db}=await context();
+ const {error}=await db.from("events").delete().eq("id",eventId).eq("initiative_id",id).is("initiative_event_type",null);
+ if(error)throw new Error("تعذر حذف الموعد: "+error.message);
+ revalidatePath("/admin/initiatives");revalidatePath("/initiatives/"+id+"/calendar");revalidatePath("/calendar");revalidatePath("/dashboard");
+}
