@@ -50,7 +50,7 @@ export async function createCourse(form:FormData){
  }).select("id").single();
  if(error)throw new Error("تعذّر إنشاء الدورة: "+error.message);
  await syncCourseCalendar(db,user.id,created.id,title,description,starts_at,ends_at,published);
- revalidatePath("/admin");revalidatePath("/courses");revalidatePath("/");
+ revalidatePath("/admin");revalidatePath("/courses");revalidatePath("/");revalidatePath("/calendar");
 }
 
 export async function toggleCourse(id:string,published:boolean){
