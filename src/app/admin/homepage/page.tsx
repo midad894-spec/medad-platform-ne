@@ -30,4 +30,6 @@ export default async function HomepageAdmin({searchParams}:{searchParams?:Promis
  <HomepageSectionOrder initialOrder={c.section_order as string[]}/><div className="wide homepage-section-visibility"><b>إظهار الأقسام أو إخفاؤها</b>{[["courses","الدورات المختارة"],["calendar","تقويم البرامج والمبادرات (تُدار مواعيده من صفحاتها الأصلية)"],["reviews","آراء المستخدمين"],["about","عن مِداد"],["features","المزايا"],["journey","الرحلة التعليمية"],["cta","الدعوة الختامية"]].map(([key,label])=><label key={key}><input type="checkbox" name={"show_"+key} defaultChecked={visible.includes(key)}/>{label}</label>)}</div>
  <div className="wide flex flex-wrap gap-3"><button type="submit">حفظ محتوى وترتيب الصفحة</button><a className="admin-secondary-button" href="/" target="_blank" rel="noreferrer">معاينة الصفحة في نافذة جديدة</a></div>
  </form></section>
-\n </AdminFrame>\n}\n
+
+ </AdminFrame>
+}
