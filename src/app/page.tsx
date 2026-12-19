@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 import ReviewsMarquee from "@/components/reviews-marquee";
+import HomepageFeaturedCourses from "@/components/homepage-featured-courses";
+import HomepageCalendar from "@/components/homepage-calendar";
 import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
 
 const defaultPillars = [
@@ -23,13 +25,16 @@ const defaultStages = [
 
 export default async function Home() {
   const db=await createClient();
-  const [{data:reviews},{data:reviewSettings},{data:homeSettings}]=await Promise.all([db.from("user_reviews").select("id,display_name,affiliation,content").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(30),db.from("user_reviews_settings").select("section_eyebrow,section_title,section_description,helper_text,is_enabled").eq("id",true).maybeSingle(),db.from("homepage_settings").select("content").eq("id",true).maybeSingle()]);
+  const [{data:reviews},{data:reviewSettings},{data:homeSettings},{data:publishedCourses},{data:calendarItems}]=await Promise.all([db.from("user_reviews").select("id,display_name,affiliation,content").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(30),db.from("user_reviews_settings").select("section_eyebrow,section_title,section_description,helper_text,is_enabled").eq("id",true).maybeSingle(),db.from("homepage_settings").select("content").eq("id",true).maybeSingle(),db.from("courses").select("id,title,description,cover_url,category,starts_at,ends_at,featured").eq("published",true).order("featured",{ascending:false}).order("created_at",{ascending:false}).limit(12),db.from("homepage_calendar_items").select("id,title,description,item_type,starts_at,ends_at,course_id,initiative_id").eq("is_visible",true).order("starts_at",{ascending:true}).limit(100)]);
   const home={...((homeSettings?.content||{}) as Record<string,any>)};
   const pillars=defaultPillars.map((item,index)=>({...item,...(home.pillars?.[index]||{})}));
   const stages=defaultStages.map((item,index)=>({...item,...(home.stages?.[index]||{})}));
-  const sectionOrder=(Array.isArray(home.section_order)?home.section_order:["reviews","about","features","journey","cta"]) as string[];
+  const sectionOrder=(Array.isArray(home.section_order)?home.section_order:["courses","calendar","reviews","about","features","journey","cta"]) as string[];
   const sectionPosition=(key:string)=>({order:sectionOrder.indexOf(key)<0?99:sectionOrder.indexOf(key)});
-  const visibleSections=(Array.isArray(home.visible_sections)?home.visible_sections:["reviews","about","features","journey","cta"]) as string[];
+  const visibleSections=(Array.isArray(home.visible_sections)?home.visible_sections:["courses","calendar","reviews","about","features","journey","cta"]) as string[];
+  const hasCourseSelection=Array.isArray(home.featured_course_ids);
+  const selectedCourseIds=hasCourseSelection?home.featured_course_ids as string[]:[];
+  const courses=(publishedCourses||[]).filter((course:any)=>hasCourseSelection?selectedCourseIds.includes(course.id):true).sort((a:any,b:any)=>hasCourseSelection?selectedCourseIds.indexOf(a.id)-selectedCourseIds.indexOf(b.id):Number(b.featured)-Number(a.featured)).slice(0,8);
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="site-header">
@@ -75,7 +80,7 @@ export default async function Home() {
         <div className="hero-bottom-line"/>
       </section>
 
-      <div className="homepage-sections">{visibleSections.includes("reviews")&&<div style={sectionPosition("reviews")}><ReviewsMarquee reviews={reviews||[]} settings={reviewSettings||undefined}/></div>}
+      <div className="homepage-sections">{visibleSections.includes("courses")&&courses.length>0&&<div style={sectionPosition("courses")}><HomepageFeaturedCourses courses={courses}/></div>}{visibleSections.includes("calendar")&&<div style={sectionPosition("calendar")}><HomepageCalendar items={calendarItems||[]}/></div>}{visibleSections.includes("reviews")&&<div style={sectionPosition("reviews")}><ReviewsMarquee reviews={reviews||[]} settings={reviewSettings||undefined}/></div>}
 
       {visibleSections.includes("about")&&<section id="about" style={sectionPosition("about")} className="container intro-section">
         <div className="section-eyebrow">مِنْ هُنَا تَبْدَأُ الرِّحْلَة</div>

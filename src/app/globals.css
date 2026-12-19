@@ -655,3 +655,55 @@ button,input,textarea{font:inherit}
 .initiative-admin-card .admin-course-row{border:0}
 .initiative-admin-card .admin-course-row:hover{background:transparent}
 @media(max-width:600px){.initiative-admin-card{padding-inline:11px}.initiative-admin-card>summary{margin-inline:-11px;padding-inline:11px;flex-wrap:wrap}.initiative-settings-form .admin-check{font-size:11px}}
+
+
+/* Public homepage course carousel and visitor calendar */
+.homepage-featured-section,.homepage-calendar-section{padding:76px 0;background:#f0f1e9}
+.homepage-calendar-section{background:#f8f6ef}
+.homepage-section-heading{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:28px}
+.homepage-section-heading h2{margin-top:9px;color:#173d32;font-size:clamp(25px,3vw,36px);font-weight:800;line-height:1.5}
+.homepage-section-heading p{margin-top:7px;color:#7b887d;font-size:13px;line-height:1.9}
+.homepage-section-heading>a{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#28634b;font-size:12px;font-weight:800}
+.homepage-course-stage{position:relative;max-width:900px;margin-inline:auto}
+.homepage-course-art{position:relative;display:grid;place-items:center;width:min(100%,560px);aspect-ratio:1.08;margin-inline:auto;overflow:hidden;border-radius:30px;background:linear-gradient(135deg,#1d715b,#d2b56f);box-shadow:0 18px 48px #203d2a20}
+.homepage-course-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.homepage-course-art-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;color:#fff;font-size:32px;font-weight:800;text-shadow:0 2px 12px #163d2b55}
+.homepage-course-art-placeholder small{font-size:11px;letter-spacing:3px;color:#fff9}
+.homepage-course-art-shade{position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#102d25b8)}
+.homepage-course-art-title{position:absolute;right:30px;bottom:27px;left:30px;color:#fff;font-size:clamp(22px,3vw,34px);line-height:1.5;text-shadow:0 2px 12px #102d2580}
+.homepage-course-info{position:relative;width:min(92%,610px);margin:-8px auto 0;padding:30px 36px 34px;border-radius:0 0 42px 42px;background:#fffefa;box-shadow:0 18px 36px #243b2910}
+.homepage-course-kicker{color:#a68b50;font-size:12px;font-weight:800}
+.homepage-course-info h3{margin-top:9px;color:#153e30;font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.5}
+.homepage-course-info>p{margin-top:8px;color:#879087;font-size:14px;line-height:2}
+.homepage-course-meta{display:flex;flex-wrap:wrap;gap:15px;margin-top:17px;padding-top:14px;border-top:1px solid #eeeae0;color:#52735f;font-size:11px}
+.homepage-course-meta span{display:inline-flex;align-items:center;gap:6px}
+.homepage-course-link{display:inline-flex;align-items:center;gap:9px;margin-top:20px;color:#1d6b58;font-size:13px;font-weight:800}
+.homepage-course-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:27px}
+.homepage-course-controls>button{display:grid;width:43px;height:43px;place-items:center;border:1px solid #9dbba7;border-radius:50%;background:#fff;color:#2c795b;box-shadow:0 5px 16px #24472c10}
+.homepage-course-dots{display:flex;align-items:center;gap:10px}
+.homepage-course-dots button{width:9px;height:9px;border:0;border-radius:50%;background:#c4cec4}
+.homepage-course-dots button.active{width:11px;height:11px;background:#32845e}
+.homepage-calendar-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:28px;padding:25px;border:1px solid #e7e3d7;border-radius:24px;background:#fffefa;box-shadow:0 14px 40px #1b3a2a0b}
+.homepage-calendar-month{display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1;padding-bottom:15px;border-bottom:1px solid #eeeae1}
+.homepage-calendar-month>div:first-child>span{color:#a58a52;font-size:10px;font-weight:800}
+.homepage-calendar-month h3{margin-top:3px;color:#173d32;font-size:22px;font-weight:800}
+.homepage-calendar-month>div:last-child{display:flex;gap:8px}
+.homepage-calendar-month button{display:grid;width:36px;height:36px;place-items:center;border:1px solid #e1e8df;border-radius:50%;color:#28634b}
+.homepage-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-content:start}
+.homepage-calendar-grid>b{padding:8px 0;text-align:center;color:#8c968c;font-size:10px}
+.homepage-calendar-grid>span{min-height:44px}
+.homepage-calendar-grid>button{position:relative;display:flex;min-height:44px;align-items:center;justify-content:center;border:1px solid transparent;border-radius:12px;color:#425a49;font-size:12px}
+.homepage-calendar-grid>button:hover{background:#f0f4ed}
+.homepage-calendar-grid>button.selected{border-color:#9bbca5;background:#eaf2e9;color:#1c684c;font-weight:800}
+.homepage-calendar-grid>button i{position:absolute;bottom:6px;width:5px;height:5px;border-radius:50%;background:#b28e4c}
+.homepage-calendar-agenda{padding:15px;border-radius:17px;background:#f7f7f1}
+.homepage-calendar-agenda h4{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:#214b36;font-size:13px;font-weight:800}
+.homepage-calendar-agenda article{display:flex;gap:12px;padding:13px 0;border-top:1px solid #e8e9df}
+.homepage-calendar-type{flex:0 0 auto;align-self:flex-start;padding:5px 8px;border-radius:8px;background:#e8efe7;color:#3b6c4c;font-size:9px;font-weight:800}
+.homepage-calendar-agenda article>div{min-width:0}
+.homepage-calendar-agenda article b{display:block;color:#274b37;font-size:12px}
+.homepage-calendar-agenda article p{margin-top:4px;color:#849084;font-size:10px;line-height:1.8}
+.homepage-calendar-agenda article small{display:flex;align-items:center;gap:5px;margin-top:7px;color:#8a9188;font-size:10px}
+.homepage-calendar-agenda article a{display:inline-block;margin-top:7px;color:#277456;font-size:10px;font-weight:800}
+.homepage-calendar-empty{padding:20px 5px;color:#899389;font-size:11px;line-height:1.9}
+@media(max-width:700px){.homepage-featured-section,.homepage-calendar-section{padding:54px 0}.homepage-section-heading{align-items:flex-start;flex-direction:column;gap:10px}.homepage-course-art{border-radius:23px}.homepage-course-info{width:94%;padding:23px 22px 27px;border-radius:0 0 30px 30px}.homepage-calendar-card{grid-template-columns:1fr;gap:15px;padding:15px}.homepage-calendar-month{grid-column:auto}.homepage-calendar-grid{gap:3px}.homepage-calendar-grid>button,.homepage-calendar-grid>span{min-height:39px}.homepage-calendar-grid>b{font-size:9px}}

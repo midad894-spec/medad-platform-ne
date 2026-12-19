@@ -1,0 +1,27 @@
+"use client";
+import Link from "next/link";
+import {useEffect,useState} from "react";
+import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,GraduationCap} from "lucide-react";
+type Course={id:string;title:string;description:string|null;cover_url:string|null;category:string|null;starts_at:string|null;ends_at:string|null};
+export default function HomepageFeaturedCourses({courses}:{courses:Course[]}){
+ const [active,setActive]=useState(0);
+ useEffect(()=>{if(courses.length<2)return;const timer=window.setInterval(()=>setActive(v=>(v+1)%courses.length),6000);return()=>window.clearInterval(timer)},[courses.length]);
+ if(!courses.length)return null;
+ const course=courses[active];
+ const dateLabel=course.starts_at?new Intl.DateTimeFormat("ar-QA",{dateStyle:"long",timeZone:"Asia/Qatar"}).format(new Date(course.starts_at)):null;
+ return <section id="homepage-courses" className="homepage-featured-section">
+  <div className="container">
+   <div className="homepage-section-heading"><div><span className="section-eyebrow">مَسَارَاتٌ تَسْتَحِقُّ الاكْتِشَاف</span><h2>دوراتٌ ومساراتٌ مختارة</h2><p>تعرّف إلى البرامج المتاحة، واختر خطوتك العلمية القادمة.</p></div><Link href="/courses">جميع الدورات <ArrowLeft size={16}/></Link></div>
+   <div className="homepage-course-stage" onMouseEnter={()=>{}} dir="rtl">
+    <div className="homepage-course-art">{course.cover_url?<img src={course.cover_url} alt={course.title}/>:<div className="homepage-course-art-placeholder"><span>مِداد</span><BookOpen size={54}/><small>يَسْرِي بِنُورِ الْيَقِين</small></div>}<span className="homepage-course-art-shade"/><b className="homepage-course-art-title">{course.title}</b></div>
+    <article className="homepage-course-info">
+     <span className="homepage-course-kicker">{course.starts_at&&new Date(course.starts_at).getTime()>Date.now()?"تُفتَح قريبًا":"مسارٌ تعليميٌّ من مِداد"}</span>
+     <h3>{course.title}</h3><p>{course.description||"مادة نافعة من مكتبة مِداد، في مسار تعليمي منظم."}</p>
+     <div className="homepage-course-meta"><span><GraduationCap size={15}/>{course.category||"دورة علمية"}</span>{dateLabel&&<span><CalendarDays size={15}/>موعد البداية: {dateLabel}</span>}</div>
+     <Link href={"/courses/"+course.id} className="homepage-course-link">اكتشف الدورة <ArrowLeft size={17}/></Link>
+    </article>
+   </div>
+   {courses.length>1&&<div className="homepage-course-controls"><button type="button" onClick={()=>setActive(v=>(v-1+courses.length)%courses.length)} aria-label="الدورة السابقة"><ArrowRight size={20}/></button><div className="homepage-course-dots">{courses.map((c,i)=><button key={c.id} type="button" aria-label={"عرض "+c.title} aria-current={i===active} onClick={()=>setActive(i)} className={i===active?"active":""}/>)}</div><button type="button" onClick={()=>setActive(v=>(v+1)%courses.length)} aria-label="الدورة التالية"><ArrowLeft size={20}/></button></div>}
+  </div>
+ </section>;
+}
