@@ -17,7 +17,6 @@ export default async function HomepageAdmin({searchParams}:{searchParams?:Promis
  const selected=new Set(c.featured_course_ids||[]);
  return <AdminFrame title="إدارة الصفحة الرئيسية" description="تحرير نصوص الواجهة وترتيب أقسامها واختيار ما يظهر للزوار؛ أما بيانات الدورات والمبادرات ومواعيدها فتُدار من صفحاتها الأصلية.">
  {params?.saved==="1"&&<div className="mb-4 rounded-xl border border-[#cfe2d0] bg-[#edf6ed] p-4 text-sm font-bold text-[#28623b]">تم حفظ إعدادات الصفحة الرئيسية بنجاح.</div>}
- {params?.upload==="1"&&<div className="mb-4 rounded-xl border border-[#cfe2d0] bg-[#edf6ed] p-4 text-sm font-bold text-[#28623b]">تم رفع صورة الدورة وتحديثها بنجاح.</div>}
  {params?.error&&<div className="mb-4 rounded-xl border border-[#edcfca] bg-[#fff0ed] p-4 text-sm font-bold text-[#9b4038]">تعذّر إتمام العملية: {params.error}</div>}
  <section className="admin-panel"><div className="admin-panel-heading"><div><span className="section-eyebrow">محتوى واجهة مِداد العامة</span><h2>تحرير الصفحة الرئيسية</h2></div><span className="admin-status published">إدارة المحتوى</span></div><p className="admin-panel-desc">تظهر التغييرات للزوار مباشرة بعد الحفظ. يمكنك ترتيب الأقسام وإظهارها أو إخفاؤها.</p>
  <form action={saveHomepageContent} className="admin-course-form homepage-editor">
