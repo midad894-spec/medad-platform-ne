@@ -1,13 +1,13 @@
 "use server";
 import {revalidatePath} from "next/cache";
 import {redirect} from "next/navigation";
-import {requireRootAdmin} from "@/lib/admin-access";
+import {requireStaffPermission} from "@/lib/admin-access";
 const fields=["hero_eyebrow","hero_title","hero_description","about_title","about_description","features_eyebrow","features_title","features_description","journey_eyebrow","journey_title","cta_title","cta_description"] as const;
 function text(form:FormData,key:string){return String(form.get(key)||"").trim();}
 function qatarDate(value:string,label:string){const date=new Date(value+"+03:00");if(Number.isNaN(date.getTime()))throw new Error("تاريخ "+label+" غير صالح.");return date.toISOString();}
 function safeMessage(error:unknown){return error instanceof Error?error.message:"حدث خطأ غير متوقع أثناء الحفظ.";}
 export async function saveHomepageContent(form:FormData){
- const {db}=await requireRootAdmin();let failure="";
+ const {db}=await requireStaffPermission("manage_homepage");let failure="";
  try{
   const {data:existing,error:readError}=await db.from("homepage_settings").select("content").eq("id",true).maybeSingle();
   if(readError)throw new Error("تعذّر قراءة الإعدادات الحالية: "+readError.message);
