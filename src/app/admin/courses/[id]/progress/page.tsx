@@ -1,12 +1,12 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import {requireRootAdmin} from "@/lib/admin-access";
+import {requireStaffPermission} from "@/lib/admin-access";
 import AdminFrame from "@/components/admin-frame";
 import {ArrowRight,CheckCircle2,Clock3,XCircle,Users} from "lucide-react";
 
 export default async function CourseProgress({params}:{params:Promise<{id:string}>}){
  const {id}=await params;
- const {db}=await requireRootAdmin();
+ const {db}=await requireStaffPermission("view_course_progress");
  const [{data:course},{data:enrollments},{data:lessons},{data:quizzes}]=await Promise.all([
   db.from("courses").select("id,title").eq("id",id).maybeSingle(),
   db.from("enrollments").select("id,user_id,status").eq("course_id",id).in("status",["active","completed"]).order("created_at",{ascending:false}),
