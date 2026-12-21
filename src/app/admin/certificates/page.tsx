@@ -19,7 +19,8 @@ export default async function CertificatesAdmin(){
    <form action={issueManual} className="admin-course-form">
     <label>الطالب<select name="student_id" required><option value="">اختر الطالب</option>{students?.map(s=><option key={s.id} value={s.id}>{s.full_name||s.id}</option>)}</select></label>
     <label>الدورة<select name="course_id" required><option value="">اختر الدورة</option>{courses?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
-    <button type="submit">إصدار الشهادة</button>
+    <label className="wide">ملف الشهادة الجاهز (PDF)<input name="certificate_pdf" type="file" accept="application/pdf,.pdf" required/><small className="mt-1 block text-xs text-stone-500">سيُرسل الملف كما رفعته تمامًا، دون تغيير أو إضافة أي عناصر.</small></label>
+    <button type="submit">رفع الشهادة وإرسالها للطالب</button>
    </form>
   </section>
   <section id="certificate-templates" className="admin-panel mt-4">
@@ -37,7 +38,7 @@ export default async function CertificatesAdmin(){
      <span className="admin-course-symbol"><Award size={18}/></span>
      <div className="admin-course-info"><b>{t.title}</b><small>{t.course_id?(courses?.find((course:any)=>course.id===t.course_id)?.title||"دورة محددة"):"قالب افتراضي لجميع الدورات"} · {t.issue_mode==="quiz_score"?"الاستحقاق بالاختبار":t.issue_mode==="lessons_only"?"إتمام الدروس":t.issue_mode==="manual"?"يدوي فقط":"إتمام الدروس والاختبارات"} · أدنى درجة: {t.min_quiz_score}%</small></div>
      <span className={t.active?"admin-status published":"admin-status draft"}>{t.active?"نشط":"متوقف"}</span>
-     <div className="admin-row-actions"><form action={async()=>{"use server";await setTemplateActive(t.id,!t.active)}}><button className="admin-toggle-button">{t.active?"تعطيل":"تفعيل"}</button></form><form action={async()=>{"use server";await deleteTemplate(t.id)}}><button className="admin-toggle-button text-red-700" formAction={async()=>{"use server";await deleteTemplate(t.id)}}>حذف القالب</button></form></div>
+     <div className="admin-row-actions"><form action={async()=>{"use server";await setTemplateActive(t.id,!t.active)}}><button className="admin-toggle-button">{t.active?"تعطيل":"تفعيل"}</button></form><form action={async()=>{"use server";await deleteTemplate(t.id)}}><button className="admin-toggle-button text-red-700">حذف القالب</button></form></div>
     </div>
     <CertificateTemplateEditor templateId={t.id} title={t.title} backgroundPath={t.background_path||null} layout={t.layout||null}/>
    </div>):<div className="admin-empty"><Award size={25}/><b>لم تُنشأ قوالب بعد</b><p>أنشئ قالبًا للبدء في إعداد شكل الشهادة الآلية.</p></div>}
