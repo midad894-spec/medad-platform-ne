@@ -13,6 +13,8 @@ export const STAFF_PERMISSION_OPTIONS = [
  {key:"manage_support",label:"الدعم ورسائل التواصل",group:"التواصل"},
  {key:"manage_reviews",label:"آراء المستخدمين",group:"التواصل"},
  {key:"manage_homepage",label:"إدارة الصفحة الرئيسية",group:"إدارة المنصة"},
+ {key:"manage_dashboard_layout",label:"ترتيب لوحة الطالب",group:"إدارة المنصة"},
+ {key:"view_course_progress",label:"متابعة إنجاز الطلاب في الدورات",group:"التعليم"},
  {key:"view_reports",label:"عرض التقارير وتصديرها",group:"التقارير"}
 ] as const;
 export type StaffPermission = typeof STAFF_PERMISSION_OPTIONS[number]["key"];
