@@ -1,5 +1,5 @@
 import AdminFrame from "@/components/admin-frame";
-import {requireRootAdmin} from "@/lib/admin-access";
+import {requireStaffPermission} from "@/lib/admin-access";
 import {saveStudentDashboardOrder} from "./actions";
 import DashboardOrderEditor from "./dashboard-order-editor";
 
@@ -16,7 +16,7 @@ const sections=[
  ["courses_certificates","الدورات والشهادات"]
 ] as const;
 export default async function StudentDashboardLayout(){
- const {db}=await requireRootAdmin();
+ const {db}=await requireStaffPermission("manage_dashboard_layout");
  const {data}=await db.from("student_dashboard_settings").select("section_order").eq("id",true).maybeSingle();
  const order=(data?.section_order as string[]|undefined)||sections.map(x=>x[0]);
  return <AdminFrame title="ترتيب لوحة الطالب" description="تحكم في ترتيب جميع أقسام لوحة الطالب، ويظهر الترتيب الجديد لكل الطلاب.">
