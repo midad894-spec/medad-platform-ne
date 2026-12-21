@@ -1,5 +1,5 @@
 import AdminFrame from "@/components/admin-frame";
-import {requireRootAdmin} from "@/lib/admin-access";
+import {requireStaffPermission} from "@/lib/admin-access";
 import {saveHomepageContent} from "./actions";
 import HomepageSectionOrder from "./homepage-section-order";
 
@@ -9,7 +9,7 @@ const defaultStages=[["تعرّف إلى المسار","استكشف البرا�
 function localDate(v:string|null){return v?new Date(new Date(v).getTime()+3*60*60*1000).toISOString().slice(0,16):""}
 function dateText(v:string){return new Intl.DateTimeFormat("ar-QA",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Qatar"}).format(new Date(v))}
 export default async function HomepageAdmin({searchParams}:{searchParams?:Promise<{saved?:string;error?:string}>}){
- const {db}=await requireRootAdmin();const params=await searchParams;
+ const {db}=await requireStaffPermission("manage_homepage");const params=await searchParams;
  const [{data},{data:courses}]=await Promise.all([db.from("homepage_settings").select("content").eq("id",true).maybeSingle(),db.from("courses").select("id,title,description,published,starts_at,ends_at").order("created_at",{ascending:false})]);
  const c={...defaults,...(data?.content||{})} as typeof defaults & {pillars?:{title:string;text:string}[];stages?:{title:string;text:string}[];visible_sections?:string[];featured_course_ids?:string[]};
  const visible=c.visible_sections||["courses","calendar","reviews","about","features","journey","cta"];
