@@ -1,0 +1,1 @@
+import type {MetadataRoute} from "next";export default function manifest():MetadataRoute.Manifest{return{name:"مِداد | يسري بنور اليقين",short_name:"مِداد",description:"منصة مِداد التعليمية",start_url:"/dashboard",display:"standalone",background_color:"#f3f0e6",theme_color:"#123d2c",lang:"ar",dir:"rtl",icons:[{src:"/icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"}]};}

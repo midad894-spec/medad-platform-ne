@@ -749,3 +749,89 @@ button,input,textarea{font:inherit}
 .book-carousel-card .content-carousel-body{padding-top:13px}
 @media(max-width:850px){.content-carousel-card{flex-basis:calc((100% - 17px)/2)}.books-carousel-track .book-carousel-card{flex-basis:calc((100% - 17px)/2)}}
 @media(max-width:560px){.content-carousel-heading{align-items:flex-start}.content-carousel-heading h2{font-size:21px}.content-carousel-heading p{max-width:260px;font-size:10px}.content-carousel-arrows button{width:34px;height:34px}.content-carousel-track{gap:12px}.content-carousel-card{flex-basis:84%;min-width:0}.books-carousel-track .book-carousel-card{flex-basis:72%}.content-carousel-cover{height:175px}.book-cover-art{height:195px}}
+
+
+/* Admin usability: consistent controls, clear states, and touch-friendly layouts */
+.admin-shell button,
+.admin-shell [role="button"],
+.admin-shell a.admin-manage-link,
+.admin-shell .admin-row-actions a{
+  -webkit-tap-highlight-color:transparent;
+}
+.admin-shell button{
+  min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid #d9dfd4;border-radius:11px;padding:9px 15px;background:#fffefa;
+  color:#244b35;font-size:12px;font-weight:800;line-height:1.5;cursor:pointer;
+  transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s;
+}
+.admin-shell button:hover:not(:disabled){background:#eef2e9;border-color:#bfcfbd;box-shadow:0 4px 12px #173c2b0d}
+.admin-shell button:active:not(:disabled){transform:translateY(1px)}
+.admin-shell button:focus-visible,.admin-shell a:focus-visible,.admin-shell input:focus-visible,
+.admin-shell select:focus-visible,.admin-shell textarea:focus-visible{outline:3px solid #d8e5d3;outline-offset:2px}
+.admin-shell button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.admin-shell .admin-course-form>button,.admin-shell .admin-course-form button[type="submit"],
+.admin-shell form>button[type="submit"],.admin-shell .admin-inline-form button,.admin-shell .admin-row-actions button{
+  background:linear-gradient(115deg,#123d2c,#20563c);color:#fff;border-color:#174832;box-shadow:0 5px 13px #123d2c17;
+}
+.admin-shell .admin-course-form>button:hover:not(:disabled),.admin-shell form>button[type="submit"]:hover:not(:disabled),
+.admin-shell .admin-inline-form button:hover:not(:disabled),.admin-shell .admin-row-actions button:hover:not(:disabled){
+  background:#285b40;border-color:#285b40;color:#fff
+}
+.admin-shell .admin-toggle-button{min-height:35px;background:#f7f6ef;color:#426447;border-color:#e2e4d9;padding:7px 12px}
+.admin-shell .admin-inline-form{flex-wrap:wrap}
+.admin-shell .admin-inline-form select,.admin-shell select,
+.admin-shell input:not([type="checkbox"]):not([type="file"]),.admin-shell textarea{min-width:0;max-width:100%;color:#244332}
+.admin-shell input[type="checkbox"]{width:17px;height:17px;accent-color:#1d6546;flex:0 0 auto}
+.admin-shell input[type="file"]{max-width:100%;font-size:12px}
+.admin-shell label{line-height:1.7}
+.admin-shell .admin-course-form label{min-width:0}
+.admin-shell .admin-course-form .admin-check{display:flex;align-items:center;align-self:center;min-height:42px;padding:8px 10px;border:1px solid #ece9df;border-radius:10px;background:#fbfaf5}
+.admin-shell .admin-course-form textarea{min-height:100px;line-height:1.8}
+.admin-shell .admin-panel{overflow:hidden}
+.admin-shell .admin-course-row{min-width:0}
+.admin-shell .admin-course-info small{line-height:1.8;overflow-wrap:anywhere}
+.admin-shell .admin-row-actions{flex-wrap:wrap}
+.admin-shell .admin-page-heading{isolation:isolate}
+.admin-shell .admin-page-heading:after{content:"";position:absolute;inset-inline-start:0;top:18px;bottom:18px;width:3px;border-radius:5px;background:linear-gradient(#c9ad68,#e8dfc8);opacity:.8}
+.admin-shell .admin-nav-link.active{font-weight:900;box-shadow:inset -3px 0 #b49351}
+.admin-shell .admin-nav-link svg{flex:0 0 auto}
+.admin-shell .admin-nav-link span{flex:0 0 6px}
+.admin-shell .admin-view-site:hover{background:#edf1e8;border-color:#cbd8c8}
+.admin-shell .admin-subpage-content>.admin-panel+.admin-panel{margin-top:0}
+.admin-shell .admin-stat-card{min-height:94px}
+.admin-shell .admin-empty{padding:38px 16px;text-align:center}
+.admin-shell .admin-empty p{line-height:1.9;text-align:center}
+.admin-shell .admin-panel-heading p{max-width:720px}
+.admin-shell .admin-panel-heading .admin-panel-desc{margin-top:8px}
+@media(max-width:900px){
+ .admin-layout{grid-template-columns:185px minmax(0,1fr);gap:13px}
+ .admin-sidebar{padding:12px 8px}
+ .admin-nav-link{gap:8px;padding:10px 9px;font-size:11px}
+ .admin-course-row{align-items:flex-start}
+}
+@media(max-width:700px){
+ .admin-layout{display:flex;flex-direction:column;gap:12px}
+ .admin-sidebar{width:100%;display:flex;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:8px;position:sticky;top:66px;z-index:25;background:rgba(255,254,250,.97);backdrop-filter:blur(12px)}
+ .admin-sidebar:before{content:"";display:block;flex:0 0 3px;height:25px;border-radius:4px;background:#d6bd82}
+ .admin-nav-link{flex:0 0 auto;min-height:40px;white-space:nowrap;margin:0;padding:9px 11px}
+ .admin-nav-link.active{box-shadow:inset 0 -2px #b49351}
+ .admin-main{width:100%}.admin-page-heading{width:100%}
+ .admin-course-form{grid-template-columns:minmax(0,1fr);gap:12px}
+ .admin-course-form label.wide{grid-column:auto}
+ .admin-course-form>button{width:100%;min-height:46px}
+ .admin-course-row{gap:9px}.admin-course-info{min-width:calc(100% - 52px)}
+ .admin-status{margin-right:47px}
+ .admin-inline-form{margin-right:47px;width:calc(100% - 47px)}
+ .admin-inline-form select{flex:1;min-height:40px}
+ .admin-inline-form button{min-width:82px}
+ .admin-row-actions{margin-right:47px}
+ .admin-shell button{min-height:42px}
+}
+@media(max-width:390px){
+ .admin-stat-grid{grid-template-columns:1fr 1fr}
+ .admin-stat-card{align-items:flex-start}
+ .admin-stat-card b{font-size:19px}
+ .admin-page-heading h1{font-size:21px}
+ .admin-panel{padding:13px}
+ .admin-nav-link{font-size:10px;padding-inline:9px}
+}

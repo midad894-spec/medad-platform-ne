@@ -1,0 +1,7 @@
+import webpush from "web-push";
+import type {SupabaseClient} from "@supabase/supabase-js";
+export async function sendNotificationPush(db:SupabaseClient,notification:{id:string;title:string;body:string;href:string|null;recipient_id:string|null}){
+ const publicKey=process.env.VAPID_PUBLIC_KEY||process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;const privateKey=process.env.VAPID_PRIVATE_KEY;const subject=process.env.VAPID_SUBJECT||"mailto:notifications@medad-platform-ne.vercel.app";if(!publicKey||!privateKey)return;
+ webpush.setVapidDetails(subject,publicKey,privateKey);let query=db.from("notification_subscriptions").select("id,endpoint,p256dh,auth");if(notification.recipient_id)query=query.eq("user_id",notification.recipient_id);const {data:subscriptions,error}=await query;if(error||!subscriptions?.length)return;
+ const payload=JSON.stringify({title:notification.title,body:notification.body,url:notification.href||"/notifications",tag:notification.id});const results=await Promise.allSettled(subscriptions.map(async(subscription:any)=>{try{await webpush.sendNotification({endpoint:subscription.endpoint,keys:{p256dh:subscription.p256dh,auth:subscription.auth}},payload);}catch(error:any){if(error?.statusCode===404||error?.statusCode===410)await db.from("notification_subscriptions").delete().eq("id",subscription.id);else throw error;}}));const failed=results.filter(result=>result.status==="rejected").length;if(failed)console.error("Some Medad push notifications failed:",failed);
+}

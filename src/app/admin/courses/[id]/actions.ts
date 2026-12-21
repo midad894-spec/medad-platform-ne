@@ -124,14 +124,16 @@ export async function addCourseLessonFormAction(courseId:string,previousState:{m
 export async function updateCourseSchedule(courseId:string,form:FormData){
  const db=await admin();
  const parse=(key:string)=>{const value=formText(form,key);if(!value)return null;const offset=Number(form.get("timezone_offset")||0);if(!Number.isFinite(offset)||Math.abs(offset)>840)throw new Error("منطقة زمنية غير صالحة");const date=new Date(new Date(value).getTime()-offset*60000);if(Number.isNaN(date.getTime()))throw new Error("موعد الدورة غير صالح");return date.toISOString();};
- const starts_at=parse("starts_at"),ends_at=parse("ends_at");
+ const starts_at=parse("starts_at"),ends_at=parse("ends_at"),registration_closes_at=parse("registration_closes_at"),calendar_visible=form.get("calendar_visible")==="on";
  if(starts_at&&ends_at&&new Date(ends_at)<=new Date(starts_at))throw new Error("موعد إغلاق الدورة يجب أن يكون بعد موعد فتحها");
+ if(starts_at&&registration_closes_at&&new Date(registration_closes_at)>new Date(starts_at))throw new Error("موعد إغلاق التسجيل يجب ألا يتجاوز موعد بداية الدورة.");
  const {data:course,error:readError}=await db.from("courses").select("title,description,published").eq("id",courseId).maybeSingle();if(readError||!course)throw new Error("تعذّر تحميل بيانات الدورة.");
- const {error}=await db.from("courses").update({starts_at,ends_at}).eq("id",courseId);
- if(error)throw new Error("تعذّر حفظ مواعيد الدورة: "+error.message);
+ const {error}=await db.from("courses").update({starts_at,ends_at,registration_closes_at,calendar_visible}).eq("id",courseId);if(error)throw new Error("تعذّر حفظ مواعيد الدورة: "+error.message);
  const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("يجب تسجيل الدخول.");
- for(const [type,date] of [["start",starts_at],["end",ends_at]] as const){if(!date){const {error:removeError}=await db.from("events").delete().eq("course_id",courseId).eq("course_event_type",type);if(removeError)throw new Error("تعذّر تحديث تقويم الدورة: "+removeError.message);continue;}const {error:eventError}=await db.from("events").upsert({course_id:courseId,course_event_type:type,title:(type==="start"?"بداية الدورة: ":"ختام الدورة: ")+course.title,description:course.description||"موعد مرتبط بدورة من دورات مِداد.",starts_at:date,ends_at:null,visibility:course.published?"public":"private",created_by:user.id},{onConflict:"course_id,course_event_type"});if(eventError)throw new Error("تعذّر ربط الموعد بتقويم الدورة: "+eventError.message);}
- revalidatePath("/admin/courses/"+courseId);revalidatePath("/courses/"+courseId);revalidatePath("/courses");
+ for(const [type,date] of [["start",starts_at],["end",ends_at]] as const){if(!date){const {error:removeError}=await db.from("events").delete().eq("course_id",courseId).eq("course_event_type",type);if(removeError)throw new Error("تعذّر تحديث تقويم الدورة: "+removeError.message);continue;}const {error:eventError}=await db.from("events").upsert({course_id:courseId,course_event_type:type,title:(type==="start"?"بداية الدورة: ":"ختام الدورة: ")+course.title,description:course.description||"موعد مرتبط بدورة من دورات مِداد.",starts_at:date,ends_at:null,visibility:course.published&&calendar_visible?"public":"private",created_by:user.id},{onConflict:"course_id,course_event_type"});if(eventError)throw new Error("تعذّر ربط الموعد بتقويم الدورة: "+eventError.message);}
+ const {error:removeClose}=await db.from("events").delete().eq("course_id",courseId).is("course_event_type",null).like("title","إغلاق التسجيل: %");if(removeClose)throw new Error("تعذّر تحديث موعد إغلاق التسجيل.");
+ if(registration_closes_at){const {error:closeError}=await db.from("events").insert({course_id:courseId,course_event_type:null,title:"إغلاق التسجيل: "+course.title,description:"آخر موعد للتسجيل في هذه الدورة.",starts_at:registration_closes_at,ends_at:null,visibility:course.published&&calendar_visible?"public":"private",created_by:user.id});if(closeError)throw new Error("تعذّر إضافة موعد إغلاق التسجيل إلى التقويم: "+closeError.message);}
+ revalidatePath("/admin/courses/"+courseId);revalidatePath("/courses/"+courseId);revalidatePath("/courses");revalidatePath("/");revalidatePath("/calendar");revalidatePath("/dashboard");
 }
 
 export async function updateCourseDetails(courseId:string,form:FormData){

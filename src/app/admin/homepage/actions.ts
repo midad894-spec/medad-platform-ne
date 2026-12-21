@@ -1,13 +1,13 @@
 "use server";
 import {revalidatePath} from "next/cache";
 import {redirect} from "next/navigation";
-import {requireRootAdmin} from "@/lib/admin-access";
+import {requireStaffPermission} from "@/lib/admin-access";
 const fields=["hero_eyebrow","hero_title","hero_description","about_title","about_description","features_eyebrow","features_title","features_description","journey_eyebrow","journey_title","cta_title","cta_description"] as const;
 function text(form:FormData,key:string){return String(form.get(key)||"").trim();}
 function qatarDate(value:string,label:string){const date=new Date(value+"+03:00");if(Number.isNaN(date.getTime()))throw new Error("تاريخ "+label+" غير صالح.");return date.toISOString();}
 function safeMessage(error:unknown){return error instanceof Error?error.message:"حدث خطأ غير متوقع أثناء الحفظ.";}
 export async function saveHomepageContent(form:FormData){
- const {db}=await requireRootAdmin();let failure="";
+ const {db}=await requireStaffPermission("manage_homepage");let failure="";
  try{
   const {data:existing,error:readError}=await db.from("homepage_settings").select("content").eq("id",true).maybeSingle();
   if(readError)throw new Error("تعذّر قراءة الإعدادات الحالية: "+readError.message);
@@ -25,6 +25,9 @@ export async function saveHomepageContent(form:FormData){
   const selected=Array.from(new Set(form.getAll("featured_course_ids").map(String).filter(Boolean)));
   if(selected.length){const {data:valid,error}=await db.from("courses").select("id").in("id",selected).eq("published",true);if(error)throw new Error("تعذّر التحقق من الدورات المختارة: "+error.message);if((valid||[]).length!==selected.length)throw new Error("توجد دورة مختارة غير منشورة أو لم تعد متاحة.");}
   content.featured_course_ids=selected;
+  const footerLinks=Array.from({length:6},(_,i)=>({label:text(form,"footer_label_"+i),url:text(form,"footer_url_"+i)})).filter(x=>x.label&&x.url);
+  if(footerLinks.some(x=>x.label.length>50||x.url.length>500||!/^https:\/\//i.test(x.url)))throw new Error("روابط التذييل يجب أن تكون روابط HTTPS صحيحة، وعناوينها لا تتجاوز 50 حرفًا.");
+  content.footer_links=footerLinks;
   const {error}=await db.from("homepage_settings").upsert({id:true,content:content as any,updated_at:new Date().toISOString()},{onConflict:"id"});
   if(error)throw new Error("تعذّر حفظ إعدادات الصفحة الرئيسية: "+error.message);
  }catch(error){failure=safeMessage(error);}

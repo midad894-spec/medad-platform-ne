@@ -12,8 +12,10 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   {href:"/admin/enrollments",label:"التسجيلات",icon:GraduationCap,permission:"manage_enrollments"},
   {href:"/admin/certificates",label:"الشهادات",icon:Award,permission:"manage_certificates"},
   {href:"/admin/courses",label:"الدورات",icon:BookOpen,permission:"manage_courses"},
+  {href:"/admin/course-progress",label:"متابعة إنجاز الطلاب",icon:Users,permission:"view_course_progress"},
   {href:"/admin/quizzes",label:"الاختبارات",icon:ClipboardCheck,permission:"manage_courses"},
   {href:"/admin/operations",label:"اللجان والمهام والتقويم",icon:ClipboardList,permission:"manage_operations"},
+  {href:"/admin/activities",label:"مساحة الأنشطة",icon:CalendarDays,permission:"manage_operations"},
   {href:"/admin/support",label:"الدعم والتواصل",icon:HelpCircle,permission:"manage_support"},
   {href:"/admin/reviews",label:"آراء المستخدمين",icon:MessageCircle,permission:"manage_reviews"},
   {href:"/admin/initiatives",label:"المبادرات والأنشطة",icon:CalendarDays,permission:"manage_initiatives"},
@@ -27,7 +29,7 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   <div className="sidebar-label">مساحة الإدارة</div>
   {isAdmin&&<Link href="/admin" aria-current={active("/admin")?"page":undefined} className={"admin-nav-link"+(active("/admin")?" active":"")}><LayoutDashboard size={18}/>الرئيسية{active("/admin")&&<span/>}</Link>}
   {visible.map(item=>{const Icon=item.icon;const selected=active(item.href);return <Link key={item.href} href={item.href} aria-current={selected?"page":undefined} className={"admin-nav-link"+(selected?" active":"")}><Icon size={18}/>{item.label}{selected&&<span/>}</Link>})}
-  {isAdmin&&<><Link href="/admin/homepage" aria-current={active("/admin/homepage")?"page":undefined} className={"admin-nav-link"+(active("/admin/homepage")?" active":"")}><PanelsTopLeft size={18}/>إدارة الصفحة الرئيسية{active("/admin/homepage")&&<span/>}</Link><Link href="/admin/dashboard-layout" aria-current={active("/admin/dashboard-layout")?"page":undefined} className={"admin-nav-link"+(active("/admin/dashboard-layout")?" active":"")}><Settings2 size={18}/>ترتيب لوحة الطالب{active("/admin/dashboard-layout")&&<span/>}</Link><div className="sidebar-divider"/><div className="sidebar-label">إدارة الصلاحيات</div><Link href="/admin/staff-access" aria-current={active("/admin/staff-access")?"page":undefined} className={"admin-nav-link"+(active("/admin/staff-access")?" active":"")}><ShieldCheck size={18}/>صلاحيات المشرفين{active("/admin/staff-access")&&<span/>}</Link></>}
+  {(isAdmin||permissions.includes("manage_homepage"))&&<Link href="/admin/homepage" aria-current={active("/admin/homepage")?"page":undefined} className={"admin-nav-link"+(active("/admin/homepage")?" active":"")}><PanelsTopLeft size={18}/>إدارة الصفحة الرئيسية{active("/admin/homepage")&&<span/>}</Link>}{(isAdmin||permissions.includes("manage_dashboard_layout"))&&<Link href="/admin/dashboard-layout" aria-current={active("/admin/dashboard-layout")?"page":undefined} className={"admin-nav-link"+(active("/admin/dashboard-layout")?" active":"")}><Settings2 size={18}/>ترتيب لوحة الطالب{active("/admin/dashboard-layout")&&<span/>}</Link>}{isAdmin&&<><div className="sidebar-divider"/><div className="sidebar-label">إدارة الصلاحيات</div><Link href="/admin/staff-access" aria-current={active("/admin/staff-access")?"page":undefined} className={"admin-nav-link"+(active("/admin/staff-access")?" active":"")}><ShieldCheck size={18}/>صلاحيات المشرفين{active("/admin/staff-access")&&<span/>}</Link></>}
   <div className="sidebar-divider"/><div className="sidebar-label">إدارة المحتوى</div><Link href="/courses" className="admin-nav-link"><BookOpen size={18}/>معاينة الدورات</Link>
  </aside>;
 }

@@ -6,12 +6,15 @@ export const STAFF_PERMISSION_OPTIONS = [
  {key:"manage_enrollments",label:"إدارة التسجيلات",group:"شؤون الطلاب"},
  {key:"manage_certificates",label:"إدارة الشهادات",group:"التعليم"},
  {key:"manage_courses",label:"إدارة الدورات ومحتواها",group:"التعليم"},
- {key:"manage_operations",label:"اللجان والمهام والتقويم والنقاط والمكتبة",group:"التشغيل"},
+ {key:"manage_operations",label:"اللجان والمهام والتقويم والنقاط",group:"التشغيل"},
  {key:"manage_initiatives",label:"إدارة المبادرات",group:"التواصل"},
  {key:"manage_announcements",label:"إدارة الإعلانات",group:"التواصل"},
  {key:"manage_notifications",label:"إرسال الإشعارات",group:"التواصل"},
  {key:"manage_support",label:"الدعم ورسائل التواصل",group:"التواصل"},
  {key:"manage_reviews",label:"آراء المستخدمين",group:"التواصل"},
+ {key:"manage_homepage",label:"إدارة الصفحة الرئيسية",group:"إدارة المنصة"},
+ {key:"manage_dashboard_layout",label:"ترتيب لوحة الطالب",group:"إدارة المنصة"},
+ {key:"view_course_progress",label:"متابعة إنجاز الطلاب في الدورات",group:"التعليم"},
  {key:"view_reports",label:"عرض التقارير وتصديرها",group:"التقارير"}
 ] as const;
 export type StaffPermission = typeof STAFF_PERMISSION_OPTIONS[number]["key"];
