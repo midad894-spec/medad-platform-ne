@@ -1,11 +1,11 @@
 "use server";
 
 import {revalidatePath} from "next/cache";
-import {requireRootAdmin} from "@/lib/admin-access";
+import {requireStaffPermission} from "@/lib/admin-access";
 
 const keys=["welcome","calendar","reviews","quizzes","stats","admin_leaderboard","points","tasks_projects","announcements_initiatives","courses_certificates"];
 export async function saveStudentDashboardOrder(form:FormData){
- const {db}=await requireRootAdmin();
+ const {db}=await requireStaffPermission("manage_dashboard_layout");
  const values=keys.map(key=>Number(form.get(key)));
  if(values.some(value=>!Number.isInteger(value)||value<1||value>keys.length)||new Set(values).size!==keys.length)throw new Error("يجب اختيار ترتيب مختلف من 1 إلى 10 لكل قسم.");
  const section_order=[...keys].sort((a,b)=>values[keys.indexOf(a)]-values[keys.indexOf(b)]);
