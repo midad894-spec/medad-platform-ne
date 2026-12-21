@@ -112,6 +112,17 @@ for all to authenticated
 using (activity_id is not null and (is_admin() or has_staff_permission('manage_operations')))
 with check (activity_id is not null and (is_admin() or has_staff_permission('manage_operations')));
 
+
+insert into public.activity_kinds (name,slug,description,interaction_mode,is_active)
+values
+  ('مَن هو؟','من-هو','نشاط معرفي يقوم على قراءة القرائن وإرسال الإجابة.','answer',true),
+  ('هِمّة وعمل','همة-وعمل','تحدٍّ عملي يسجّل فيه المشارك إتمام المطلوب.','completion',true)
+on conflict (slug) do update set
+  name = excluded.name,
+  description = excluded.description,
+  interaction_mode = excluded.interaction_mode,
+  is_active = true;
+
 grant select on public.activity_kinds, public.activities to anon, authenticated;
 grant select, insert, update, delete on public.activity_kinds, public.activities to authenticated;
 grant select, insert, update, delete on public.activity_submissions to authenticated;
