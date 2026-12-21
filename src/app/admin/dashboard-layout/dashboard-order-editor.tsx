@@ -4,7 +4,7 @@ import {useState} from "react";
 import {ArrowDown,ArrowUp,GripVertical} from "lucide-react";
 
 type Section={key:string;label:string};
-export default function DashboardOrderEditor({sections,initialOrder,saveAction}:{sections:Section[];initialOrder:string[];saveAction:(formData:FormData)=>Promise<void>;pointsVisible:boolean}){
+export default function DashboardOrderEditor({sections,initialOrder,saveAction,pointsVisible}:{sections:Section[];initialOrder:string[];saveAction:(formData:FormData)=>Promise<void>;pointsVisible:boolean}){
  const [order,setOrder]=useState(()=>{const valid=initialOrder.filter(key=>sections.some(s=>s.key===key));return [...valid,...sections.map(s=>s.key).filter(key=>!valid.includes(key))]});
  function move(index:number,delta:number){const target=index+delta;if(target<0||target>=order.length)return;setOrder(current=>{const next=[...current];[next[index],next[target]]=[next[target],next[index]];return next;});}
  const byKey=new Map(sections.map(s=>[s.key,s]));
