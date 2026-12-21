@@ -1,0 +1,1 @@
+alter table public.student_dashboard_settings add column if not exists points_visible boolean not null default true;
