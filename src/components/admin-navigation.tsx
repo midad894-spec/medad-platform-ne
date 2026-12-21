@@ -15,6 +15,7 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   {href:"/admin/course-progress",label:"متابعة إنجاز الطلاب",icon:Users,permission:"view_course_progress"},
   {href:"/admin/quizzes",label:"الاختبارات",icon:ClipboardCheck,permission:"manage_courses"},
   {href:"/admin/operations",label:"اللجان والمهام والتقويم",icon:ClipboardList,permission:"manage_operations"},
+  {href:"/admin/activities",label:"مساحة الأنشطة",icon:CalendarDays,permission:"manage_operations"},
   {href:"/admin/support",label:"الدعم والتواصل",icon:HelpCircle,permission:"manage_support"},
   {href:"/admin/reviews",label:"آراء المستخدمين",icon:MessageCircle,permission:"manage_reviews"},
   {href:"/admin/initiatives",label:"المبادرات والأنشطة",icon:CalendarDays,permission:"manage_initiatives"},
