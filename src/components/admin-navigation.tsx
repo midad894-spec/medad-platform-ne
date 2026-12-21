@@ -12,6 +12,7 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   {href:"/admin/enrollments",label:"التسجيلات",icon:GraduationCap,permission:"manage_enrollments"},
   {href:"/admin/certificates",label:"الشهادات",icon:Award,permission:"manage_certificates"},
   {href:"/admin/courses",label:"الدورات",icon:BookOpen,permission:"manage_courses"},
+  {href:"/admin/course-progress",label:"متابعة إنجاز الطلاب",icon:Users,permission:"view_course_progress"},
   {href:"/admin/quizzes",label:"الاختبارات",icon:ClipboardCheck,permission:"manage_courses"},
   {href:"/admin/operations",label:"اللجان والمهام والتقويم",icon:ClipboardList,permission:"manage_operations"},
   {href:"/admin/support",label:"الدعم والتواصل",icon:HelpCircle,permission:"manage_support"},
