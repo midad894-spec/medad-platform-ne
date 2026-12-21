@@ -42,8 +42,7 @@ alter table public.events
   add column if not exists activity_event_type text;
 
 create unique index if not exists events_activity_event_type_unique
-  on public.events(activity_id,activity_event_type)
-  where activity_id is not null and activity_event_type is not null;
+  on public.events(activity_id,activity_event_type);
 
 create index if not exists activities_course_id_idx on public.activities(course_id);
 create index if not exists activities_starts_at_idx on public.activities(starts_at);
