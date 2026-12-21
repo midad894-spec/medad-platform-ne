@@ -8,18 +8,12 @@ alter table public.notifications
   add column if not exists admin_hidden_at timestamptz;
 
 grant select, insert, update, delete on public.notifications to authenticated;
-grant select, update on public.contact_messages to authenticated;
+grant select on public.contact_messages to authenticated;
 
 drop policy if exists "Users read own contact messages" on public.contact_messages;
 create policy "Users read own contact messages"
 on public.contact_messages for select to authenticated
 using (user_id = (select auth.uid()));
-
-drop policy if exists "Users update own contact messages" on public.contact_messages;
-create policy "Users update own contact messages"
-on public.contact_messages for update to authenticated
-using (user_id = (select auth.uid()))
-with check (user_id = (select auth.uid()));
 
 drop policy if exists "Staff manage support messages" on public.contact_messages;
 create policy "Staff manage support messages"
