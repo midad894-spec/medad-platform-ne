@@ -47,3 +47,13 @@ export async function submitActivity(activityId:string,form:FormData){
  if(error)throw new Error("تعذر تسجيل مشاركتك: "+error.message);
  revalidatePath("/activities");revalidatePath("/activities/"+activityId);revalidatePath("/dashboard");
 }
+
+export async function deleteActivity(id:string){
+ const {db}=await admin();
+ const {error:eventError}=await db.from("events").delete().eq("activity_id",id);
+ if(eventError)throw new Error("تعذّر حذف موعد النشاط من التقويم: "+eventError.message);
+ const {error}=await db.from("activities").delete().eq("id",id);
+ if(error)throw new Error("تعذّر حذف النشاط: "+error.message);
+ revalidatePath("/admin/activities");revalidatePath("/activities");revalidatePath("/calendar");revalidatePath("/dashboard");
+ redirect("/admin/activities?deleted=1");
+}
