@@ -3,9 +3,9 @@ import Link from "next/link";
 import {useEffect,useState} from "react";
 import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,GraduationCap,Pause,Play} from "lucide-react";
 type Course={id:string;title:string;description:string|null;cover_url:string|null;category:string|null;starts_at:string|null;ends_at:string|null;show_coming_soon?:boolean};
-export default function HomepageFeaturedCourses({courses}:{courses:Course[]}){
- const [active,setActive]=useState(0);
- useEffect(()=>{if(courses.length<2)return;const timer=window.setInterval(()=>setActive(v=>(v+1)%courses.length),6000);return()=>window.clearInterval(timer)},[courses.length]);
+export default function HomepageFeaturedCourses({courses,intervalSeconds=6}:{courses:Course[];intervalSeconds?:number}){
+ const [active,setActive]=useState(0);const [paused,setPaused]=useState(false);
+ useEffect(()=>{if(courses.length<2||paused)return;const timer=window.setInterval(()=>setActive(v=>(v+1)%courses.length),Math.max(3,intervalSeconds)*1000);return()=>window.clearInterval(timer)},[courses.length,intervalSeconds,paused]);
  if(!courses.length)return null;
  const course=courses[active];
  const dateLabel=course.starts_at?new Intl.DateTimeFormat("ar-QA",{dateStyle:"long",timeZone:"Asia/Qatar"}).format(new Date(course.starts_at)):null;
