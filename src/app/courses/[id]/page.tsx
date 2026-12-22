@@ -22,7 +22,7 @@ export default async function CourseDetails({params,searchParams}:{params:Promis
   supabase.from("quizzes").select("id,title,description,available_from,available_until").eq("course_id",id).eq("published",true).order("title")
  ]);
  const [{data:enrollment},{data:progressRows}]=user?await Promise.all([
-  supabase.from("enrollments").select("id,status").eq("user_id",user.id).eq("course_id",id).in("status",["active","completed"]).maybeSingle(),
+  supabase.from("enrollments").select("id,status").or(`user_id.eq.${user.id},student_id.eq.${user.id}`).eq("course_id",id).in("status",["active","completed"]).maybeSingle(),
   supabase.from("lesson_progress").select("lesson_id").eq("student_id",user.id)
  ]):[{data:null},{data:null}];
  const lessons=(lessonRows||[]) as any[];
