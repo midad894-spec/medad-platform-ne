@@ -11,7 +11,7 @@ export default async function CourseDetails({params,searchParams}:{params:Promis
  const [{id},query]=await Promise.all([params,searchParams]);const month=/^\d{4}-\d{2}$/.test(query.month||"")?query.month!:new Date().toISOString().slice(0,7);const [calendarYear,calendarMonth]=month.split("-").map(Number);const monthStart=new Date(Date.UTC(calendarYear,calendarMonth-1,1)-3*60*60*1000);const monthEnd=new Date(Date.UTC(calendarYear,calendarMonth,1)-3*60*60*1000);
  const supabase=await createClient();
  const [{data:course},{data:{user}}]=await Promise.all([
-  supabase.from("courses").select("id,title,description,level,category,duration_label,program_type,enrollment_open,cover_url,starts_at,ends_at").eq("id",id).eq("published",true).maybeSingle(),
+  supabase.from("courses").select("id,title,description,level,category,duration_label,program_type,enrollment_open,cover_url,starts_at,ends_at,visibility,show_coming_soon").eq("id",id).eq("published",true).maybeSingle(),
   supabase.auth.getUser()
  ]);
  if(!course)notFound();
