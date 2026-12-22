@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
-import {joinInitiative} from "./actions";\nimport AutoCarousel from "@/components/auto-carousel";
+import {joinInitiative} from "./actions";
+import AutoCarousel from "@/components/auto-carousel";
 import {CalendarDays,ArrowLeft,Sparkles,ClipboardCheck,Lock} from "lucide-react";
 function state(r:any){const now=Date.now();const ended=!!r.end_date&&new Date(r.end_date+"T23:59:59+03:00").getTime()<now;const notOpen=!!r.registration_opens_at&&new Date(r.registration_opens_at).getTime()>now;const closed=!!r.registration_closes_at&&new Date(r.registration_closes_at).getTime()<now;return {ended,canJoin:r.status==="published"&&!ended&&!notOpen&&!closed,label:ended?"انتهت المبادرة":r.status==="closed"?"التسجيل مغلق":notOpen?"يفتح التسجيل لاحقًا":closed?"انتهى التسجيل":"التسجيل متاح"};}
 export default async function Initiatives({searchParams}:{searchParams?:Promise<{scope?:string}>}){
