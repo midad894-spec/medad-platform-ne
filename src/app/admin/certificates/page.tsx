@@ -10,8 +10,9 @@ export default async function CertificatesAdmin(){
  const [{data:students},{data:courses},{data:initiatives},{data:certs},{data:templates}]=await Promise.all([
   db.from("profiles").select("id,full_name").eq("role","member").order("full_name"),
   db.from("courses").select("id,title").order("title"),
-  db.from("certificates").select("id,student_id,certificate_number,issue_type,issued_at,revoked_at,profiles!certificates_student_id_fkey(full_name),courses(title)").order("issued_at",{ascending:false}).limit(100),
-  db.from("certificate_templates").select("id,title,active,min_quiz_score,background_path,layout,undefined").order("created_at",{ascending:false})
+  db.from("initiatives").select("id,title").order("title"),
+  db.from("certificates").select("id,student_id,certificate_number,issue_type,issued_at,revoked_at,profiles!certificates_student_id_fkey(full_name),courses(title),initiatives(title)").order("issued_at",{ascending:false}).limit(100),
+  db.from("certificate_templates").select("id,title,active,min_quiz_score,background_path,layout,course_id,initiative_id,issue_mode,available_at").order("created_at",{ascending:false})
  ]);
  return <AdminFrame title="إدارة الشهادات" description="قوالب الشهادات وإصداراتها اليدوية والآلية وسجل التحقق.">
   <nav className="admin-panel flex flex-wrap gap-2" aria-label="أقسام الشهادات"><a className="admin-toggle-button" href="#manual-certificates">إصدار يدوي</a><a className="admin-toggle-button" href="#certificate-templates">القوالب والآلية</a><a className="admin-toggle-button" href="#certificate-archive">سجل الشهادات</a><Link className="admin-toggle-button" href="/dashboard">شهادات الطلاب</Link></nav>\n  <section id="manual-certificates" className="admin-panel">
@@ -47,7 +48,7 @@ export default async function CertificatesAdmin(){
    <div className="admin-panel-heading"><div><span className="section-eyebrow">الأرشيف</span><h2>سجل الشهادات</h2></div></div>
    <div className="mt-4"><h3 className="mb-2 text-sm font-bold text-[#315b41]">الشهادات اليدوية ({(certs||[]).filter((c:any)=>c.issue_type==="manual").length})</h3>{(certs||[]).filter((c:any)=>c.issue_type==="manual").map((c:any)=><article key={c.id} className="admin-course-row">
     <span className="admin-course-symbol"><Award size={18}/></span>
-    <div className="admin-course-info"><b>{c.profiles?.full_name||"طالب"} — {c.courses?.title||"دورة"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div>
+    <div className="admin-course-info"><b>{c.profiles?.full_name||"طالب"} — {c.courses?.title||c.initiatives?.title||"برنامج"}</b><small>{c.certificate_number} · {c.issue_type==="manual"?"يدوية":"آلية"} · {new Date(c.issued_at).toLocaleDateString("ar")}</small></div>
     <span className={c.revoked_at?"admin-status cancelled":"admin-status published"}>{c.revoked_at?"ملغاة":"سارية"}</span>
     <div className="admin-row-actions"><Link href={`/certificates/${c.id}`}>عرض</Link>{!c.revoked_at&&<form action={async()=>{"use server";await revokeCertificate(c.id)}}><button>إلغاء</button></form>}</div>
    </article>)}</div>
