@@ -19,7 +19,8 @@ export default async function CourseDetails({params,searchParams}:{params:Promis
   supabase.from("course_modules").select("id,title,sort_order").eq("course_id",id).order("sort_order"),
   supabase.rpc("get_course_lesson_outline",{p_course_id:id}),
   user?supabase.from("profiles").select("role").eq("id",user.id).maybeSingle():Promise.resolve({data:null}),
-  supabase.from("quizzes").select("id,title,description,available_from,available_until").eq("course_id",id).eq("published",true).order("title")
+  supabase.from("quizzes").select("id,title,description,available_from,available_until").eq("course_id",id).eq("published",true).order("title"),
+  user?supabase.from("certificates").select("id,issued_at,revoked_at").or(`user_id.eq.${user.id},student_id.eq.${user.id}`).eq("course_id",id).is("revoked_at",null).order("issued_at",{ascending:false}).limit(1):Promise.resolve({data:[] as any[]})
  ]);
  const [{data:enrollment},{data:progressRows}]=user?await Promise.all([
   supabase.from("enrollments").select("id,status").eq("user_id",user.id).eq("course_id",id).in("status",["active","completed"]).maybeSingle(),
