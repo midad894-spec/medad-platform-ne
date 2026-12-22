@@ -1,5 +1,5 @@
 export type ProgramCalendarItem={id:string;title:string;description:string|null;item_type:string;starts_at:string;ends_at:string|null;course_id:string|null;initiative_id:string|null};
-function dateOnlyAtQatar(value:string|null|undefined){if(!value)return null;return value.includes("T")?new Date(value).toISOString():new Date(value+"T09:00:00+03:00").toISOString();}
+function dateOnlyAtQatar(value:string|null|undefined){if(!value)return null;return /^\\d{4}-\\d{2}-\\d{2}$/.test(value)?new Date(value+"T09:00:00+03:00").toISOString():new Date(value).toISOString();}
 export function buildProgramCalendarItems(courses:any[],initiatives:any[]):ProgramCalendarItem[]{
  const items:ProgramCalendarItem[]=[];
  for(const c of courses||[]){
