@@ -10,7 +10,7 @@ export function buildProgramCalendarItems(courses:any[],initiatives:any[]):Progr
   add("course-close-"+c.id,"ختام الدورة: "+c.title,c.ends_at,"course_close","موعد نهاية الدورة.");
  }
  for(const x of initiatives||[]){
-  if(x.is_visible===false||!["published","closed"].includes(x.status))continue;
+  if(x.is_visible===false||x.calendar_visible===false||!["published","closed"].includes(x.status))continue;
   const add=(id:string,title:string,date:string|null|undefined,type:string,description:string)=>{if(date)items.push({id,title,description,item_type:type,starts_at:dateOnlyAtQatar(date)!,ends_at:null,course_id:null,initiative_id:x.id});};
   add("initiative-registration-open-"+x.id,"فتح التسجيل: "+x.title,x.registration_opens_at,"initiative_registration_open","موعد فتح التسجيل في المبادرة.");
   add("initiative-open-"+x.id,"انطلاق المبادرة: "+x.title,x.start_date,"initiative_open","موعد بداية المبادرة.");
