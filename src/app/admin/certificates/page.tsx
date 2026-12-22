@@ -22,11 +22,11 @@ export default async function CertificatesAdmin(){
     <label>الطالب<select name="student_id" required><option value="">اختر الطالب</option>{students?.map(s=><option key={s.id} value={s.id}>{s.full_name||s.id}</option>)}</select></label>
     <label>الدورة (اختياري)<select name="course_id"><option value="">— لا توجد —</option>{courses?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><label>المبادرة (اختياري)<select name="initiative_id"><option value="">— لا توجد —</option>{initiatives?.map(i=><option key={i.id} value={i.id}>{i.title}</option>)}</select></label>
     <label className="wide">ملف الشهادة الجاهز (PDF)<input name="certificate_pdf" type="file" accept="application/pdf,.pdf" required/><small className="mt-1 block text-xs text-stone-500">سيُرسل الملف كما رفعته تمامًا، دون تغيير أو إضافة أي عناصر.</small></label>
-    <button type="submit">رفع الشهادة وإرسالها للطالب</button>
+    <button type="submit">رفع الشهادة وإتاحتها للطالب</button>
    </form>
   </section>
   <section id="certificate-templates" className="admin-panel mt-4">
-   <div className="admin-panel-heading"><div><span className="section-eyebrow">إعدادات الإصدار الآلي</span><h2>قوالب الشهادات</h2><p className="admin-panel-desc">أنشئ القالب، وارفع خلفيته، ثم ارفع الشهادة كاملة، واضبط الاسم فقط؛ بقية التصميم ستظل كما رفعته.</p></div><span className="admin-panel-icon"><Award size={20}/></span></div>
+   <div className="admin-panel-heading"><div><span className="section-eyebrow">إعدادات الإصدار الآلي</span><h2>قوالب الشهادات</h2><p className="admin-panel-desc">أنشئ القالب، وارفع خلفيته، ثم اارفع خلفية الشهادة، واضبط موضع الاسم؛ ويُضاف اسم البرنامج ورقم الشهادة وتاريخ الإصدار تلقائيًا.</p></div><span className="admin-panel-icon"><Award size={20}/></span></div>
    <form action={createTemplate} className="admin-course-form">
     <label>اسم القالب<input name="title" required placeholder="اسم القالب"/></label>
     <label>الدورة المرتبطة (اختياري)<select name="course_id"><option value="">قالب عام للدورات</option>{courses?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><label>المبادرة المرتبطة (اختياري)<select name="initiative_id"><option value="">— لا توجد —</option>{initiatives?.map(i=><option key={i.id} value={i.id}>{i.title}</option>)}</select></label>
@@ -38,7 +38,7 @@ export default async function CertificatesAdmin(){
    {templates?.length?templates.map((t:any)=><div key={t.id} className="mt-5 border-t border-stone-100 pt-4">
     <div className="admin-course-row">
      <span className="admin-course-symbol"><Award size={18}/></span>
-     <div className="admin-course-info"><b>{t.title}</b><small>{t.course_id?(courses?.find((course:any)=>course.id===t.course_id)?.title||"دورة محددة"):t.initiative_id?(initiatives?.find((initiative:any)=>initiative.id===t.initiative_id)?.title||"مبادرة محددة"):"قالب افتراضي للدورات"} · {t.issue_mode==="quiz_score"?"الاستحقاق بالاختبار":t.issue_mode==="lessons_only"?"إتمام الدروس":t.issue_mode==="manual"?"يدوي فقط":"إتمام الدروس والاختبارات"} · أدنى درجة: {t.min_quiz_score}%</small></div>
+     <div className="admin-course-info"><b>{t.title}</b><small>{t.course_id?(courses?.find((course:any)=>course.id===t.course_id)?.title||"دورة محددة"):t.initiative_id?(initiatives?.find((initiative:any)=>initiative.id===t.initiative_id)?.title||"مبادرة محددة"):"قالب افتراضي للدورات"} · {t.issue_mode==="quiz_score"?"الاستحقاق بالاختبار":t.issue_mode==="lessons_only"?"إتمام الدروس":t.issue_mode==="manual"?"يدوي فقط":"إتمام الدروس والاختبارات"} · أدنى درجة: {t.min_quiz_score}%{t.available_at?" · الإتاحة: "+new Date(t.available_at).toLocaleString("ar-QA",{timeZone:"Asia/Qatar"}):""}</small></div>
      <span className={t.active?"admin-status published":"admin-status draft"}>{t.active?"نشط":"متوقف"}</span>
      <div className="admin-row-actions"><form action={async()=>{"use server";await setTemplateActive(t.id,!t.active)}}><button className="admin-toggle-button">{t.active?"تعطيل":"تفعيل"}</button></form><form action={async()=>{"use server";await deleteTemplate(t.id)}}><button className="admin-toggle-button text-red-700">حذف القالب</button></form></div>
     </div>
