@@ -1,0 +1,2 @@
+alter table public.initiatives add column if not exists calendar_visible boolean not null default true;
+comment on column public.initiatives.calendar_visible is 'Controls whether initiative dates appear in the public general calendar, independently of public initiative visibility.';

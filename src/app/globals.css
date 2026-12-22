@@ -835,3 +835,15 @@ button,input,textarea{font:inherit}
  .admin-panel{padding:13px}
  .admin-nav-link{font-size:10px;padding-inline:9px}
 }
+
+/* Course cards: clearer schedule metadata and calmer hierarchy */
+.course-carousel-dates{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.course-carousel-dates span{display:inline-flex;align-items:center;border:1px solid #e7eadf;border-radius:999px;background:#f8f9f4;padding:5px 9px;color:#617466;font-size:10px;font-weight:700}
+.course-carousel-card .content-carousel-cover{position:relative;height:190px}
+.course-carousel-card .content-carousel-cover img{transition:transform .45s ease}
+.course-carousel-card:hover .content-carousel-cover img{transform:scale(1.035)}
+.course-carousel-card .content-carousel-body{display:flex;min-height:270px;flex-direction:column}
+.course-carousel-card .content-carousel-body>a{justify-content:center;margin-top:auto;border-radius:12px;background:#174832;padding:12px 14px;color:#fff}
+.course-carousel-card .content-carousel-body>a:hover{background:#245c40}
+.course-carousel-card .content-carousel-meta{margin-top:12px}
+@media(max-width:560px){.course-carousel-card .content-carousel-cover{height:178px}.course-carousel-card .content-carousel-body{min-height:280px}}
