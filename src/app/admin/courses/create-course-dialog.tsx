@@ -29,7 +29,7 @@ export default function CreateCourseDialog({action}:Props){
      <label className="admin-check"><input type="checkbox" name="featured"/> تمييز البرنامج في الواجهة</label>
      <label className="wide">وصف الدورة<textarea name="description" placeholder="اكتب نبذة موجزة عن الدورة وأهدافها..."/></label>
      <label className="admin-check"><input type="checkbox" name="published"/> نشر الدورة بعد الحفظ</label>
-     <label className="admin-check"><input type="checkbox" name="enrollment_open" defaultChecked/> فتح التسجيل</label>
+     <label>من يمكنه رؤية الدورة؟<select name="visibility" defaultValue="public"><option value="public">ظاهرة للجميع</option><option value="enrolled">للمشتركين فقط</option><option value="hidden">مخفية تمامًا</option></select></label><label className="admin-check"><input type="checkbox" name="show_coming_soon"/> إظهار بطاقة «قريبًا» قبل موعد الفتح</label><label className="admin-check"><input type="checkbox" name="enrollment_open" defaultChecked/> فتح التسجيل للطلاب الجدد</label>
      <div className="wide mt-2 flex flex-col-reverse justify-end gap-2 border-t border-[#eee9dc] pt-4 sm:flex-row">
       <button type="button" disabled={saving} onClick={()=>setOpen(false)} className="rounded-xl border border-stone-300 bg-white px-5 py-3 text-sm font-bold text-stone-600 transition hover:bg-stone-50 disabled:opacity-50">إلغاء</button>
       <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#174b36] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#123d2c] disabled:cursor-wait disabled:opacity-60">{saving?"جارٍ الحفظ...":"حفظ الدورة"} <ArrowLeft size={16}/></button>

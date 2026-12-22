@@ -17,6 +17,9 @@ export async function saveHomepageContent(form:FormData){
   const allowed=["courses","calendar","reviews","about","features","journey","cta"];
   if(orderRaw.length!==allowed.length||new Set(orderRaw).size!==allowed.length||orderRaw.some(x=>!allowed.includes(x)))throw new Error("ترتيب الأقسام غير صحيح. أعد ترتيب الأقسام ثم حاول الحفظ.");
   content.section_order=orderRaw;
+  const carouselInterval=Number(form.get("carousel_interval_seconds")||6);
+  if(!Number.isInteger(carouselInterval)||carouselInterval<3||carouselInterval>30)throw new Error("مدة التقليب يجب أن تكون بين 3 و30 ثانية.");
+  content.carousel_interval_seconds=carouselInterval;
   content.visible_sections=allowed.filter(key=>form.get("show_"+key)==="on");
   const pillars=Array.from({length:8},(_,i)=>({title:text(form,"pillar_title_"+i),text:text(form,"pillar_text_"+i)}));
   const stages=Array.from({length:4},(_,i)=>({title:text(form,"stage_title_"+i),text:text(form,"stage_text_"+i)}));

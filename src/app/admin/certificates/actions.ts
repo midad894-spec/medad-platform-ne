@@ -6,16 +6,16 @@ async function admin(){return requireStaffPermission("manage_certificates");}
 export async function issueManual(form:FormData){
  const {db,user}=await admin();
  const student_id=String(form.get("student_id")||"");
- const course_id=String(form.get("course_id")||"");
+ const course_id=String(form.get("course_id")||"");const initiative_id=String(form.get("initiative_id")||"");
  const file=form.get("certificate_pdf");
- if(!student_id||!course_id)throw new Error("اختر الطالب والدورة");
+ if(!student_id||(!course_id&&!initiative_id)||(course_id&&initiative_id))throw new Error("اختر الطالب ودورة واحدة أو مبادرة واحدة.");
  if(!(file instanceof File)||file.size===0)throw new Error("ارفع ملف الشهادة بصيغة PDF");
  if(file.type!=="application/pdf"||file.size>20*1024*1024)throw new Error("يجب أن يكون الملف PDF وألا يتجاوز 20 ميجابايت");
  const path=`${student_id}/${crypto.randomUUID()}.pdf`;
  const bytes=new Uint8Array(await file.arrayBuffer());
  const {error:uploadError}=await db.storage.from("manual-certificates").upload(path,bytes,{contentType:"application/pdf",upsert:false});
  if(uploadError)throw new Error("تعذّر رفع ملف الشهادة: "+uploadError.message);
- const {error}=await db.from("certificates").insert({user_id:student_id,student_id,course_id,issue_type:"manual",issued_by:user.id,pdf_path:path,metadata:{source:"admin_manual_pdf_upload",original_filename:file.name}});
+ const {error}=await db.from("certificates").insert({user_id:student_id,student_id,course_id:course_id||null,initiative_id:initiative_id||null,issue_type:"manual",issued_by:user.id,pdf_path:path,metadata:{source:"admin_manual_pdf_upload",original_filename:file.name}});
  if(error){await db.storage.from("manual-certificates").remove([path]);throw new Error("تعذّر إصدار الشهادة: "+error.message);}
  revalidatePath("/admin/certificates");revalidatePath("/dashboard");
 }
@@ -30,14 +30,14 @@ export async function revokeCertificate(id:string){
 export async function createTemplate(form:FormData){
  const {db}=await admin();
  const title=String(form.get("title")||"").trim();
- const course_id=String(form.get("course_id")||"")||null;
+ const course_id=String(form.get("course_id")||"")||null;const initiative_id=String(form.get("initiative_id")||"")||null;const availableRaw=String(form.get("available_at")||"").trim();const available_at=availableRaw?new Date(availableRaw+"+03:00").toISOString():null;
  const issue_mode=String(form.get("issue_mode")||"completion");
  const min_quiz_score=Number(form.get("min_quiz_score")??70);
- if(!title)throw new Error("اسم القالب مطلوب");
+ if(!title)throw new Error("اسم القالب مطلوب");if(course_id&&initiative_id)throw new Error("اختر دورة أو مبادرة واحدة، لا كليهما.");if(availableRaw&&(!available_at||Number.isNaN(new Date(available_at).getTime())))throw new Error("موعد إتاحة الشهادات غير صالح.");
  if(!["completion","quiz_score","lessons_only","manual"].includes(issue_mode))throw new Error("طريقة الاستحقاق غير صالحة");
  if(!Number.isInteger(min_quiz_score)||min_quiz_score<0||min_quiz_score>100)throw new Error("درجة الاختبار يجب أن تكون بين 0 و100");
  const layout={version:2,name:{x:50,y:50,fontFamily:"Arial",fontSize:30,color:"#173f2d",align:"center",bold:true}};
- const {error}=await db.from("certificate_templates").insert({title,course_id,issue_mode,completion_required:issue_mode==="completion"||issue_mode==="lessons_only",min_quiz_score,active:form.get("active")==="on",layout});
+ const {error}=await db.from("certificate_templates").insert({title,course_id,initiative_id,available_at,issue_mode,completion_required:issue_mode==="completion"||issue_mode==="lessons_only",min_quiz_score,active:form.get("active")==="on",layout});
  if(error)throw new Error(error.message);
  revalidatePath("/admin/certificates");
 }

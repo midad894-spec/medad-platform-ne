@@ -41,3 +41,12 @@ export async function deleteInitiativeScheduleEvent(id:string,eventId:string){
  if(error)throw new Error("تعذر حذف الموعد: "+error.message);
  revalidatePath("/admin/initiatives");revalidatePath("/initiatives/"+id+"/calendar");revalidatePath("/calendar");revalidatePath("/dashboard");
 }
+
+export async function setParticipantCompletion(participationId:string,completed:boolean){
+ const {db}=await requireStaffPermission("manage_initiatives");
+ const {error}=await db.from("initiative_participations").update({status:completed?"completed":"active",progress:completed?100:0}).eq("id",participationId);
+ if(error)throw new Error("تعذّر تحديث حالة المشارك: "+error.message);
+ revalidatePath("/admin/initiatives");
+ revalidatePath("/initiatives");
+ revalidatePath("/dashboard");
+}

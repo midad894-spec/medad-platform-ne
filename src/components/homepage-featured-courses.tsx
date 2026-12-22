@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState} from "react";
-import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,GraduationCap} from "lucide-react";
-type Course={id:string;title:string;description:string|null;cover_url:string|null;category:string|null;starts_at:string|null;ends_at:string|null};
-export default function HomepageFeaturedCourses({courses}:{courses:Course[]}){
- const [active,setActive]=useState(0);
- useEffect(()=>{if(courses.length<2)return;const timer=window.setInterval(()=>setActive(v=>(v+1)%courses.length),6000);return()=>window.clearInterval(timer)},[courses.length]);
+import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,GraduationCap,Pause,Play} from "lucide-react";
+type Course={id:string;title:string;description:string|null;cover_url:string|null;category:string|null;starts_at:string|null;ends_at:string|null;show_coming_soon?:boolean};
+export default function HomepageFeaturedCourses({courses,intervalSeconds=6}:{courses:Course[];intervalSeconds?:number}){
+ const [active,setActive]=useState(0);const [paused,setPaused]=useState(false);
+ useEffect(()=>{if(courses.length<2||paused)return;const timer=window.setInterval(()=>setActive(v=>(v+1)%courses.length),Math.max(3,intervalSeconds)*1000);return()=>window.clearInterval(timer)},[courses.length,intervalSeconds,paused]);
  if(!courses.length)return null;
  const course=courses[active];
  const dateLabel=course.starts_at?new Intl.DateTimeFormat("ar-QA",{dateStyle:"long",timeZone:"Asia/Qatar"}).format(new Date(course.starts_at)):null;
@@ -15,13 +15,13 @@ export default function HomepageFeaturedCourses({courses}:{courses:Course[]}){
    <div className="homepage-course-stage homepage-course-stage-premium" dir="rtl">
     <div className="homepage-course-art">{course.cover_url?<img src={course.cover_url} alt={course.title}/>:<div className="homepage-course-art-placeholder"><span>مِداد</span><BookOpen size={54}/><small>يَسْرِي بِنُورِ الْيَقِين</small></div>}<span className="homepage-course-art-shade"/><b className="homepage-course-art-title">{course.title}</b><span className="homepage-course-art-mark">مِداد · يَسْرِي بِنُورِ الْيَقِين</span></div>
     <article className="homepage-course-info">
-     <span className="homepage-course-kicker">{course.starts_at&&new Date(course.starts_at).getTime()>Date.now()?"موعد الانطلاق قريب":"من مسارات مِداد العلمية"}</span>
+     <span className="homepage-course-kicker">{course.starts_at&&new Date(course.starts_at).getTime()>Date.now()&&course.show_coming_soon?"قريبًا":"من مسارات مِداد العلمية"}</span>
      <h3>{course.title}</h3><p>{course.description||"مادة نافعة من مكتبة مِداد، في مسار تعليمي منظم."}</p>
      <div className="homepage-course-meta"><span><GraduationCap size={15}/>{course.category||"دورة علمية"}</span>{dateLabel&&<span><CalendarDays size={15}/>تبدأ: {dateLabel}</span>}{course.ends_at&&<span><CalendarDays size={15}/>تنتهي: {new Intl.DateTimeFormat("ar-QA",{dateStyle:"long",timeZone:"Asia/Qatar"}).format(new Date(course.ends_at))}</span>}</div>
      <Link href={"/courses/"+course.id} className="homepage-course-link">اكتشف الدورة <ArrowLeft size={17}/></Link>
     </article>
    </div>
-   {courses.length>1&&<div className="homepage-course-controls"><button type="button" onClick={()=>setActive(v=>(v-1+courses.length)%courses.length)} aria-label="الدورة السابقة"><ArrowRight size={20}/></button><div className="homepage-course-dots">{courses.map((c,i)=><button key={c.id} type="button" aria-label={"عرض "+c.title} aria-current={i===active} onClick={()=>setActive(i)} className={i===active?"active":""}/>)}</div><button type="button" onClick={()=>setActive(v=>(v+1)%courses.length)} aria-label="الدورة التالية"><ArrowLeft size={20}/></button></div>}
+   {courses.length>1&&<div className="homepage-course-controls"><button type="button" onClick={()=>setPaused(v=>!v)} aria-label={paused?"تشغيل التقليب التلقائي":"إيقاف التقليب التلقائي"} title={paused?"تشغيل التقليب التلقائي":"إيقاف التقليب التلقائي"}>{paused?<Play size={16}/>:<Pause size={16}/>}</button><button type="button" onClick={()=>setActive(v=>(v-1+courses.length)%courses.length)} aria-label="الدورة السابقة"><ArrowRight size={20}/></button><div className="homepage-course-dots">{courses.map((c,i)=><button key={c.id} type="button" aria-label={"عرض "+c.title} aria-current={i===active} onClick={()=>setActive(i)} className={i===active?"active":""}/>)}</div><button type="button" onClick={()=>setActive(v=>(v+1)%courses.length)} aria-label="الدورة التالية"><ArrowLeft size={20}/></button></div>}
   </div>
  </section>;
 }

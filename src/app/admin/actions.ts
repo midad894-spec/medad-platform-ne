@@ -38,6 +38,7 @@ export async function createCourse(form:FormData){
   cover_url,
   featured:form.get("featured")==="on",
   enrollment_open:form.get("enrollment_open")==="on",
+  visibility:String(form.get("visibility")||"public"),show_coming_soon:form.get("show_coming_soon")==="on",
   starts_at,ends_at,published,status:published?"published":"draft",created_by:user.id
  }).select("id").single();
  if(error)throw new Error("تعذّر إنشاء الدورة: "+error.message);

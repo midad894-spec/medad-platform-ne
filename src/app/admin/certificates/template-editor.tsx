@@ -28,7 +28,7 @@ export default function CertificateTemplateEditor({templateId,title,backgroundPa
  };
  const save=async()=>{setSaving(true);setError("");setNotice("");try{await saveTemplateDesign(templateId,{version:2,name},bg||null);setNotice("حُفظ قالب الشهادة.");}catch(e){setError(e instanceof Error?e.message:"تعذّر الحفظ.");}finally{setSaving(false);}};
  return <section className="mt-5 rounded-2xl border border-[#e8e4d8] bg-[#fbfaf5] p-4 sm:p-5">
-  <div className="flex flex-wrap items-center justify-between gap-3"><div><span className="text-[10px] font-bold tracking-widest text-[#9b7a3d]">قالب الشهادة الجاهز</span><h3 className="mt-1 text-base font-extrabold text-[#174832]">{title}</h3><p className="mt-1 text-xs text-stone-500">ارفع تصميم الشهادة كاملًا، واترك موضع الاسم فارغًا. لن نضيف أي عناصر أخرى.</p></div>
+  <div className="flex flex-wrap items-center justify-between gap-3"><div><span className="text-[10px] font-bold tracking-widest text-[#9b7a3d]">قالب الشهادة الجاهز</span><h3 className="mt-1 text-base font-extrabold text-[#174832]">{title}</h3><p className="mt-1 text-xs text-stone-500">ارفع خلفية الشهادة، وحدّد موضع اسم الطالب؛ ويُضاف اسم الدورة أو المبادرة ورقم الشهادة وتاريخ الإصدار تلقائيًا.</p></div>
    <label className="inline-flex cursor-pointer items-center rounded-xl border border-[#d9cfb9] bg-white px-3 py-2 text-xs font-bold text-[#315d42]">{uploading?"جارٍ الرفع…":"رفع صورة الشهادة الجاهزة"}<input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" disabled={uploading} onChange={e=>{const file=e.target.files?.[0];if(file)void upload(file);e.currentTarget.value="";}}/></label>
   </div>
   <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(250px,.7fr)]">
@@ -37,7 +37,7 @@ export default function CertificateTemplateEditor({templateId,title,backgroundPa
     <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap px-2" style={{left:name.x+"%",top:name.y+"%",fontFamily:name.fontFamily,fontSize:`clamp(10px,${name.fontSize/7.5}vw,${name.fontSize}px)`,color:name.color,textAlign:name.align,fontWeight:name.bold?700:400}}>{imageUrl?"اسم الطالب":""}</div>
    </div>
    <div className="rounded-xl border border-[#e8e4d8] bg-white p-4">
-    <h4 className="text-sm font-bold text-[#174832]">إعدادات الاسم فقط</h4>
+    <h4 className="text-sm font-bold text-[#174832]">موضع اسم الطالب</h4>
     <div className="mt-3 space-y-3">
      <label className="block text-xs text-stone-600">نوع الخط<select value={name.fontFamily} onChange={e=>update({fontFamily:e.target.value})} className="mt-1 w-full rounded-lg border border-stone-200 p-2"><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Amiri">Amiri</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Traditional Arabic">Traditional Arabic</option><option value="Cairo">Cairo</option></select></label>
      <label className="block text-xs text-stone-600">حجم الاسم: {name.fontSize}px<input type="range" min="10" max="72" value={name.fontSize} onChange={e=>update({fontSize:Number(e.target.value)})} className="mt-1 w-full"/></label>
