@@ -19,8 +19,7 @@ export default async function CourseDetails({params,searchParams}:{params:Promis
   supabase.from("course_modules").select("id,title,sort_order").eq("course_id",id).order("sort_order"),
   supabase.rpc("get_course_lesson_outline",{p_course_id:id}),
   user?supabase.from("profiles").select("role").eq("id",user.id).maybeSingle():Promise.resolve({data:null}),
-  supabase.from("quizzes").select("id,title,description,available_from,available_until").eq("course_id",id).eq("published",true).order("title"),
-  user?supabase.from("certificates").select("id,issued_at,revoked_at").or(`user_id.eq.${user.id},student_id.eq.${user.id}`).eq("course_id",id).is("revoked_at",null).order("issued_at",{ascending:false}).limit(1):Promise.resolve({data:[] as any[]})
+  supabase.from("quizzes").select("id,title,description,available_from,available_until").eq("course_id",id).eq("published",true).order("title")
  ]);
  const [{data:enrollment},{data:progressRows}]=user?await Promise.all([
   supabase.from("enrollments").select("id,status").eq("user_id",user.id).eq("course_id",id).in("status",["active","completed"]).maybeSingle(),
@@ -29,6 +28,10 @@ export default async function CourseDetails({params,searchParams}:{params:Promis
  const availableCertificate=(certificateRows||[])[0]||null;\n const lessons=(lessonRows||[]) as any[];
  const completedIds=(progressRows||[]).map((row:any)=>row.lesson_id).filter((lessonId:string)=>lessons.some(lesson=>lesson.id===lessonId));
  const canAccessAll=!!enrollment||profile?.role==="admin";
+ if(user&&enrollment)await supabase.rpc("issue_certificate_if_eligible",{p_course_id:id});
+ const {data:certificateRows}=user?await supabase.from("certificates").select("id,issued_at,revoked_at").or(`user_id.eq.${user.id},student_id.eq.${user.id}`).eq("course_id",id).is("revoked_at",null).order("issued_at",{ascending:false}).limit(1):{data:[] as any[]};
+ const availableCertificate=(certificateRows||[])[0]||null;
+
  const now=Date.now();const startsAt=course.starts_at?new Date(course.starts_at).getTime():null;const endsAt=course.ends_at?new Date(course.ends_at).getTime():null;const beforeCourseOpen=startsAt!==null&&now<startsAt;const afterCourseClose=endsAt!==null&&now>endsAt;const courseAccessible=!beforeCourseOpen&&!afterCourseClose;
  const availableQuizzes=(quizRows||[]).filter((q:any)=>(!q.available_from||new Date(q.available_from).getTime()<=now)&&(!q.available_until||new Date(q.available_until).getTime()>=now));
  const {data:calendarLessons}=canAccessAll?await supabase.from("lessons").select("id,title,description,release_at").eq("course_id",id).not("release_at","is",null).gte("release_at",monthStart.toISOString()).lt("release_at",monthEnd.toISOString()):{data:[]};
