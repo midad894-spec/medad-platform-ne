@@ -68,7 +68,7 @@ export default function CourseLearningContent({
     : 0;
 
   return (
-    <section className="mt-9" dir="rtl">
+    <section className="course-learning-shell mt-9" dir="rtl">
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-wide text-[#a1844a]">
@@ -104,7 +104,7 @@ export default function CourseLearningContent({
         </label>
       </div>
 
-      <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="course-learning-stats mb-5 grid grid-cols-3 gap-2 sm:gap-3">
         <div className="rounded-2xl border border-[#e9e5d9] bg-white px-3 py-3 text-center shadow-[0_3px_12px_rgba(30,50,35,.025)] sm:flex sm:items-center sm:justify-center sm:gap-2 sm:px-4">
           <span className="block text-xl font-extrabold tabular-nums text-[#294634] sm:text-lg">{lessons.length}</span>
           <span className="mt-1 block text-[10px] font-medium text-stone-500 sm:mt-0 sm:text-xs">محاضرة</span>
@@ -120,7 +120,7 @@ export default function CourseLearningContent({
       </div>
 
       {lessons.length > 0 && (
-        <div className="mb-5 flex items-center gap-3 rounded-2xl bg-[#eaf0e7] px-4 py-3">
+        <div className="course-learning-progress mb-5 flex items-center gap-3 rounded-2xl bg-[#eaf0e7] px-4 py-3">
           <div className="min-w-0 flex-1">
             <div className="mb-2 flex items-center justify-between gap-3 text-[11px]">
               <span className="font-bold text-[#315a3d]">إنجازك في المحاضرات</span>
@@ -149,9 +149,9 @@ export default function CourseLearningContent({
               <details
                 key={group.id}
                 open={index === 0 || !!normalized}
-                className="group overflow-hidden rounded-[22px] border border-[#e5e3d9] bg-white shadow-[0_6px_22px_rgba(23,61,44,.045)] transition-shadow open:shadow-[0_10px_28px_rgba(23,61,44,.07)]"
+                className="course-learning-module group overflow-hidden rounded-[22px] border border-[#e5e3d9] bg-white shadow-[0_6px_22px_rgba(23,61,44,.045)] transition-shadow open:shadow-[0_10px_28px_rgba(23,61,44,.07)]"
               >
-                <summary className="flex min-h-[94px] cursor-pointer list-none items-center justify-between gap-3 bg-gradient-to-l from-[#f2f5ef] via-[#fafbf8] to-white px-4 py-4 marker:hidden sm:px-6 [&::-webkit-details-marker]:hidden">
+                <summary className="course-learning-module-heading flex min-h-[94px] cursor-pointer list-none items-center justify-between gap-3 bg-gradient-to-l from-[#f2f5ef] via-[#fafbf8] to-white px-4 py-4 marker:hidden sm:px-6 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3 sm:gap-4">
                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] bg-[#e7eee4] text-[#376347] sm:h-[54px] sm:w-[54px]">
                       <BookOpen size={23} strokeWidth={1.9} />
@@ -183,7 +183,7 @@ export default function CourseLearningContent({
                     return (
                       <div
                         key={lesson.id}
-                        className="flex items-center gap-3 border-b border-[#f2f0ea] py-4 last:border-b-0 sm:gap-4 sm:py-[18px]"
+                        className="course-learning-lesson flex items-center gap-3 border-b border-[#f2f0ea] py-4 last:border-b-0 sm:gap-4 sm:py-[18px]"
                       >
                         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] sm:h-11 sm:w-11 ${
                           done ? "bg-[#eaf2e8] text-[#4b7852]" :
@@ -239,7 +239,7 @@ export default function CourseLearningContent({
       ) : null}
 
       {standaloneLessons.length > 0 && (
-        <div className="mt-4 space-y-3" aria-label="محاضرات مستقلة">
+        <div className="course-learning-standalone mt-4 space-y-3" aria-label="محاضرات مستقلة">
           {standaloneLessons.map((lesson, lessonIndex) => {
             const done = completed.has(lesson.id);
             const releaseLocked = !!lesson.release_at && new Date(lesson.release_at).getTime() > Date.now();
