@@ -31,7 +31,10 @@ export async function POST(request: Request) {
   if (course.ends_at && new Date(course.ends_at).getTime() < now) {
     return NextResponse.json({error: "انتهت مدة التسجيل في هذه الدورة"}, {status: 403});
   }
-  if (course.registration_closes_at && new Date(course.registration_closes_at).getTime() < now) {\n    return NextResponse.json({error: "انتهت مهلة التسجيل في هذه الدورة"}, {status: 403});\n  }\n  if (course.enrollment_open === false) {
+  if (course.registration_closes_at && new Date(course.registration_closes_at).getTime() < now) {
+    return NextResponse.json({error: "انتهت مهلة التسجيل في هذه الدورة"}, {status: 403});
+  }
+  if (course.enrollment_open === false) {
     return NextResponse.json({error: "التسجيل في هذه الدورة مغلق حاليًا"}, {status: 403});
   }
 
