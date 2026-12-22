@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 import {CalendarDays,ArrowLeft,ArrowRight} from "lucide-react";
+import {buildProgramCalendarItems} from "@/lib/program-calendar";
 function monthKey(date:Date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`}
 function validMonth(value:string|undefined){if(!value||!/^\d{4}-\d{2}$/.test(value))return new Date();const [y,m]=value.split("-").map(Number);if(m<1||m>12||y<2000||y>2100)return new Date();return new Date(y,m-1,1)}
 function dateKey(value:string){const d=new Date(value);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
@@ -8,8 +9,10 @@ export default async function Calendar({searchParams}:{searchParams:Promise<{mon
  const params=await searchParams;const month=validMonth(params.month);const year=month.getFullYear();const monthIndex=month.getMonth();
  const gridStart=new Date(year,monthIndex,1-new Date(year,monthIndex,1).getDay());const monthEnd=new Date(year,monthIndex+1,1);
  const db=await createClient();const {data:{user}}=await db.auth.getUser();
- const {data:rows,error}=await db.from("events").select("id,title,description,starts_at,ends_at,initiative_id,course_id,activity_id").gte("starts_at",gridStart.toISOString()).lt("starts_at",monthEnd.toISOString()).in("visibility",user?["public","members"]:["public"]).order("starts_at").limit(200);
- const events=rows||[];const eventMap=new Map<string,typeof events>();for(const event of events){const key=dateKey(event.starts_at);eventMap.set(key,[...(eventMap.get(key)||[]),event]);}
+ const [{data:rows,error},{data:courseRows},{data:initiativeRows}]=await Promise.all([db.from("events").select("id,title,description,starts_at,ends_at,initiative_id,course_id,activity_id,course_event_type,initiative_event_type").gte("starts_at",gridStart.toISOString()).lt("starts_at",monthEnd.toISOString()).in("visibility",user?["public","members"]:["public"]).order("starts_at").limit(200),db.from("courses").select("id,title,description,starts_at,ends_at,registration_closes_at,calendar_visible,published,status").eq("published",true).eq("status","published"),db.from("initiatives").select("id,title,description,status,is_visible,start_date,end_date,registration_opens_at,registration_closes_at").in("status",["published","closed"]).eq("is_visible",true)]);
+ const derived=buildProgramCalendarItems(courseRows||[],initiativeRows||[]).filter((item:any)=>new Date(item.starts_at)>=gridStart&&new Date(item.starts_at)<monthEnd);
+ const manual=(rows||[]).filter((e:any)=>!e.course_event_type&&!e.initiative_event_type);
+ const events=[...derived,...manual].sort((a:any,b:any)=>new Date(a.starts_at).getTime()-new Date(b.starts_at).getTime());const eventMap=new Map<string,typeof events>();for(const event of events){const key=dateKey(event.starts_at);eventMap.set(key,[...(eventMap.get(key)||[]),event]);}
  const today=dateKey(new Date().toISOString());const days=Array.from({length:42},(_,i)=>new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i));
  const prev=new Date(year,monthIndex-1,1);const next=new Date(year,monthIndex+1,1);const label=new Intl.DateTimeFormat("ar",{month:"long",year:"numeric"}).format(month);const weekdays=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
  return <main className="courses-shell min-h-screen"><header className="student-topbar"><div className="container flex h-[76px] items-center justify-between"><Link href="/" className="brand-lockup"><span className="brand-mark">م</span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link><Link href="/dashboard" className="student-admin-link">مساحة الطالب <ArrowLeft size={15}/></Link></div></header>
