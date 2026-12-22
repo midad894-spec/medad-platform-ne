@@ -15,7 +15,8 @@ export default async function CertificatesAdmin(){
   db.from("certificate_templates").select("id,title,active,min_quiz_score,background_path,layout,course_id,initiative_id,issue_mode,available_at").order("created_at",{ascending:false})
  ]);
  return <AdminFrame title="إدارة الشهادات" description="قوالب الشهادات وإصداراتها اليدوية والآلية وسجل التحقق.">
-  <nav className="admin-panel flex flex-wrap gap-2" aria-label="أقسام الشهادات"><a className="admin-toggle-button" href="#manual-certificates">إصدار يدوي</a><a className="admin-toggle-button" href="#certificate-templates">القوالب والآلية</a><a className="admin-toggle-button" href="#certificate-archive">سجل الشهادات</a><Link className="admin-toggle-button" href="/dashboard">شهادات الطلاب</Link></nav>\n  <section id="manual-certificates" className="admin-panel">
+  <nav className="admin-panel flex flex-wrap gap-2" aria-label="أقسام الشهادات"><a className="admin-toggle-button" href="#manual-certificates">إصدار يدوي</a><a className="admin-toggle-button" href="#certificate-templates">القوالب والآلية</a><a className="admin-toggle-button" href="#certificate-archive">سجل الشهادات</a><Link className="admin-toggle-button" href="/dashboard">شهادات الطلاب</Link></nav>
+  <section id="manual-certificates" className="admin-panel">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">إصدار مباشر</span><h2>إصدار شهادة يدوية</h2></div><span className="admin-panel-icon"><Award size={20}/></span></div>
    <form action={issueManual} className="admin-course-form">
     <label>الطالب<select name="student_id" required><option value="">اختر الطالب</option>{students?.map(s=><option key={s.id} value={s.id}>{s.full_name||s.id}</option>)}</select></label>
