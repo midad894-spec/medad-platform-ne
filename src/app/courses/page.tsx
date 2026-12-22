@@ -4,7 +4,7 @@ import {BookOpen,ArrowLeft,GraduationCap,Sparkles,Search} from "lucide-react";
 import {CourseCarousel} from "@/components/content-card-carousels";
 export default async function Courses({searchParams}:{searchParams?:Promise<{q?:string;category?:string;scope?:string}>}){
  const params=await searchParams;const q=(params?.q||"").trim();const category=(params?.category||"").trim();const scope=params?.scope==="mine"?"mine":"all";const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
- let query=supabase.from("courses").select("id,title,description,level,category,duration_label,program_type,featured,cover_url").eq("published",true).order("featured",{ascending:false}).order("created_at",{ascending:false});
+ let query=supabase.from("courses").select("id,title,description,level,category,duration_label,program_type,featured,cover_url,starts_at,ends_at").eq("published",true).order("featured",{ascending:false}).order("created_at",{ascending:false});
  if(q)query=query.ilike("title","%"+q+"%");
  if(category)query=query.eq("category",category);
  const [{data:allCourses},{data:categoryRows},{data:enrollments}]=await Promise.all([query,supabase.from("courses").select("category").eq("published",true).order("category"),user?supabase.from("enrollments").select("course_id,status").or(`user_id.eq.${user.id},student_id.eq.${user.id}`).in("status",["active","completed"]):Promise.resolve({data:[] as any[]})]);const enrolledIds=new Set((enrollments||[]).map((e:any)=>e.course_id));const courses=(allCourses||[]).filter((course:any)=>scope==="all"||enrolledIds.has(course.id));
