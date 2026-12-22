@@ -149,31 +149,25 @@ export default function CourseLearningContent({
               <details
                 key={group.id}
                 open={index === 0 || !!normalized}
-                className="course-learning-module group overflow-hidden rounded-[22px] border border-[#e5e3d9] bg-white shadow-[0_6px_22px_rgba(23,61,44,.045)] transition-shadow open:shadow-[0_10px_28px_rgba(23,61,44,.07)]"
+                className="course-learning-module group overflow-hidden rounded-[22px] border border-[#e5e3d9] bg-white"
               >
-                <summary className="course-learning-module-heading flex min-h-[94px] cursor-pointer list-none items-center justify-between gap-3 bg-gradient-to-l from-[#f2f5ef] via-[#fafbf8] to-white px-4 py-4 marker:hidden sm:px-6 [&::-webkit-details-marker]:hidden">
-                  <span className="flex min-w-0 items-center gap-3 sm:gap-4">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] bg-[#e7eee4] text-[#376347] sm:h-[54px] sm:w-[54px]">
-                      <BookOpen size={23} strokeWidth={1.9} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <b className="block truncate text-[15px] font-extrabold text-[#214632] sm:text-base">{group.title}</b>
-                      <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-stone-500 sm:text-[11px]">
-                        <span>{group.lessons.length} محاضرة في هذه المرحلة</span>
-                        <span className="text-stone-300">•</span>
-                        <span className="font-bold text-[#55795a]">{groupCompleted} مكتملة</span>
-                      </span>
-                      <span className="mt-2 block h-1 w-full max-w-[180px] overflow-hidden rounded-full bg-[#e5e9e1]">
-                        <span className="block h-full rounded-full bg-[#6b9270]" style={{ width: groupPercent + "%" }} />
-                      </span>
+                <summary className="course-learning-module-heading flex cursor-pointer list-none items-center gap-4 marker:hidden [&::-webkit-details-marker]:hidden">
+                  <span className="course-module-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="course-module-kicker">الوحدة التعليمية</span>
+                    <b className="mt-1 block text-base font-extrabold leading-7 text-[#214632] sm:text-lg">{group.title}</b>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-stone-500">
+                      <span>{group.lessons.length} محاضرة</span>
+                      <span className="course-module-dot" />
+                      <span className="font-bold text-[#55795a]">{groupCompleted} مكتملة</span>
+                      <span className="course-module-dot" />
+                      <span className="font-bold text-[#927943]">{groupPercent}% إنجاز</span>
                     </span>
                   </span>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/80 text-[#718476] shadow-sm transition group-open:rotate-180">
-                    <ChevronDown size={19} />
-                  </span>
+                  <span className="course-module-toggle"><ChevronDown size={18} /></span>
                 </summary>
 
-                <div className="border-t border-[#f0eee7] px-3 sm:px-5">
+                <div className="course-module-lessons px-3 sm:px-5">
                   {group.lessons.map((lesson, lessonIndex) => {
                     const done = completed.has(lesson.id);
                     const releaseLocked = !!lesson.release_at && new Date(lesson.release_at).getTime() > Date.now();
