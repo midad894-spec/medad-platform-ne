@@ -6,7 +6,7 @@ async function admin(){return requireStaffPermission("manage_certificates");}
 export async function issueManual(form:FormData){
  const {db,user}=await admin();
  const student_id=String(form.get("student_id")||"");
- const course_id=String(form.get("course_id")||"");
+ const course_id=String(form.get("course_id")||"");const initiative_id=String(form.get("initiative_id")||"");
  const file=form.get("certificate_pdf");
  if(!student_id||(!course_id&&!initiative_id)||(course_id&&initiative_id))throw new Error("اختر الطالب ودورة واحدة أو مبادرة واحدة.");
  if(!(file instanceof File)||file.size===0)throw new Error("ارفع ملف الشهادة بصيغة PDF");
@@ -30,7 +30,7 @@ export async function revokeCertificate(id:string){
 export async function createTemplate(form:FormData){
  const {db}=await admin();
  const title=String(form.get("title")||"").trim();
- const course_id=String(form.get("course_id")||"")||null;
+ const course_id=String(form.get("course_id")||"")||null;const initiative_id=String(form.get("initiative_id")||"")||null;const availableRaw=String(form.get("available_at")||"").trim();const available_at=availableRaw?new Date(availableRaw+"+03:00").toISOString():null;
  const issue_mode=String(form.get("issue_mode")||"completion");
  const min_quiz_score=Number(form.get("min_quiz_score")??70);
  if(!title)throw new Error("اسم القالب مطلوب");if(course_id&&initiative_id)throw new Error("اختر دورة أو مبادرة واحدة، لا كليهما.");if(availableRaw&&(!available_at||Number.isNaN(new Date(available_at).getTime())))throw new Error("موعد إتاحة الشهادات غير صالح.");
