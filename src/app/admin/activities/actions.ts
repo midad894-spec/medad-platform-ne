@@ -13,7 +13,7 @@ export async function createActivityKind(form:FormData){
  if(!["answer","completion","none"].includes(mode))throw new Error("نوع التفاعل غير صالح");
  const {error}=await db.from("activity_kinds").insert({name,slug:slugify(name),description,interaction_mode:mode,is_active:true});
  if(error)throw new Error("تعذر إضافة نوع النشاط: "+error.message);
- revalidatePath("/admin/activities");revalidatePath("/activities");
+ revalidatePath("/admin/activities");revalidatePath("/activities");redirect("/admin/activities?saved=1");
 }
 export async function saveActivity(form:FormData){
  const {db}=await admin();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
@@ -32,7 +32,7 @@ export async function saveActivity(form:FormData){
   const {error}=await db.from("events").delete().eq("activity_id",activityId).eq("activity_event_type","activity");
   if(error)throw new Error("تعذر تحديث ربط النشاط بالتقويم: "+error.message);
  }
- revalidatePath("/admin/activities");revalidatePath("/activities");revalidatePath("/calendar");revalidatePath("/dashboard");
+ revalidatePath("/admin/activities");revalidatePath("/activities");revalidatePath("/calendar");revalidatePath("/dashboard");redirect("/admin/activities?saved=1");
 }
 export async function submitActivity(activityId:string,form:FormData){
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
@@ -46,4 +46,14 @@ export async function submitActivity(activityId:string,form:FormData){
  const {error}=await db.from("activity_submissions").upsert({activity_id:activityId,user_id:user.id,response:mode==="answer"?response:null,completed:mode==="completion"||mode==="none",updated_at:new Date().toISOString()},{onConflict:"activity_id,user_id"});
  if(error)throw new Error("تعذر تسجيل مشاركتك: "+error.message);
  revalidatePath("/activities");revalidatePath("/activities/"+activityId);revalidatePath("/dashboard");
+}
+
+export async function deleteActivity(id:string){
+ const {db}=await admin();
+ const {error:eventError}=await db.from("events").delete().eq("activity_id",id);
+ if(eventError)throw new Error("تعذّر حذف موعد النشاط من التقويم: "+eventError.message);
+ const {error}=await db.from("activities").delete().eq("id",id);
+ if(error)throw new Error("تعذّر حذف النشاط: "+error.message);
+ revalidatePath("/admin/activities");revalidatePath("/activities");revalidatePath("/calendar");revalidatePath("/dashboard");
+ redirect("/admin/activities?deleted=1");
 }
