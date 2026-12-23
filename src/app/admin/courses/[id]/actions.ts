@@ -20,7 +20,7 @@ async function uploadFile(db:any,courseId:string,moduleId:string,kind:"video"|"a
 function validateUrl(value:string,label:string){if(value&&!/^https?:\/\//i.test(value))throw new Error(`رابط ${label} يجب أن يبدأ بـ https:// أو http://`);}
 function parseQuickQuestions(raw:string){
  if(!raw)return [];
- const rows=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ const rows=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  if(rows.length>20)throw new Error("الحد الأقصى 20 سؤالًا تفاعليًا لكل محاضرة.");
  return rows.map((row,index)=>{
   const parts=row.split("|").map(x=>x.trim());
