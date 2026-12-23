@@ -18,6 +18,18 @@ async function uploadFile(db:any,courseId:string,moduleId:string,kind:"video"|"a
  return path;
 }
 function validateUrl(value:string,label:string){if(value&&!/^https?:\/\//i.test(value))throw new Error(`رابط ${label} يجب أن يبدأ بـ https:// أو http://`);}
+function parseQuickQuestions(raw:string){
+ if(!raw)return [];
+ const rows=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ if(rows.length>20)throw new Error("الحد الأقصى 20 سؤالًا تفاعليًا لكل محاضرة.");
+ return rows.map((row,index)=>{
+  const parts=row.split("|").map(x=>x.trim());
+  if(parts.length<5)throw new Error(`السؤال ${index+1}: اكتب السؤال وخيارين على الأقل ورقم الإجابة الصحيحة والتفسير.`);
+  const question=parts[0],explanation=parts[parts.length-1],correctIndex=Number(parts[parts.length-2])-1,options=parts.slice(1,-2);
+  if(!question||options.length<2||options.some(x=>!x)||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>=options.length)throw new Error(`راجع بيانات السؤال التفاعلي رقم ${index+1}.`);
+  return {question,options,correctIndex,explanation};
+ });
+}
 
 export async function addModule(courseId:string,form:FormData){
  const db=await admin();const title=formText(form,"title");if(!title)throw new Error("اسم الوحدة مطلوب");
