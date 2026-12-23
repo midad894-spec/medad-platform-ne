@@ -1,7 +1,7 @@
 "use client";
 
 import {useState} from "react";
-import {CheckCircle2,RotateCcw,Sparkles,XCircle} from "lucide-react";
+import {RotateCcw,Sparkles} from "lucide-react";
 
 type Question={question:string;options:string[];correctIndex:number;explanation?:string};
 export default function LessonQuickCheck({questions}:{questions:Question[]}){
