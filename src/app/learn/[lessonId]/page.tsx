@@ -1,7 +1,8 @@
 import Link from "next/link";
 import {redirect,notFound} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import LessonCompletionButton from "./lesson-completion-button";\nimport LessonQuickCheck from "./lesson-quick-check";
+import LessonCompletionButton from "./lesson-completion-button";
+import LessonQuickCheck from "./lesson-quick-check";
 import {ArrowRight,ArrowLeft,BookOpen,CheckCircle2,ChevronLeft,Clock3,FileText,Headphones,LockKeyhole,PlayCircle} from "lucide-react";
 
 function youtubeEmbed(url:string){try{const parsed=new URL(url);let id="";if(parsed.hostname.includes("youtu.be"))id=parsed.pathname.slice(1);else if(parsed.hostname.includes("youtube.com"))id=parsed.searchParams.get("v")||parsed.pathname.split("/").filter(Boolean).pop()||"";return id?`https://www.youtube-nocookie.com/embed/${id}`:url;}catch{return url;}}
@@ -33,7 +34,8 @@ export default async function LessonPage({params}:{params:Promise<{lessonId:stri
   db.from("lesson_progress").select("id").eq("lesson_id",lessonId).eq("student_id",user.id).maybeSingle(),
   lesson.video_path?db.storage.from("course-media").createSignedUrl(lesson.video_path,3600):Promise.resolve({data:null}),
   lesson.audio_path?db.storage.from("course-media").createSignedUrl(lesson.audio_path,3600):Promise.resolve({data:null}),
-  lesson.pdf_path?db.storage.from("course-media").createSignedUrl(lesson.pdf_path,3600):Promise.resolve({data:null})
+  lesson.pdf_path?db.storage.from("course-media").createSignedUrl(lesson.pdf_path,3600):Promise.resolve({data:null}),
+  lesson.transcript_path?db.storage.from("course-media").createSignedUrl(lesson.transcript_path,3600):Promise.resolve({data:null})
  ]);
  const videoSrc=videoSigned?.signedUrl||lesson.video_url;const audioSrc=audioSigned?.signedUrl||lesson.audio_url;const pdfSrc=pdfSigned?.signedUrl||lesson.pdf_url||lesson.file_url;const transcriptSrc=transcriptSigned?.signedUrl||null;const videoEmbed=videoSrc?youtubeEmbed(videoSrc):null;
  const lessonList=(moduleId:string)=>orderedLessons.filter((row:any)=>row.module_id===moduleId);
