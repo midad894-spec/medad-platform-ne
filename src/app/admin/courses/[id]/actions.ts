@@ -4,10 +4,10 @@ import {requireStaffPermission} from "@/lib/admin-access";
 
 async function admin(){return (await requireStaffPermission("manage_courses")).db;}
 const MAX_FILE_SIZE=50*1024*1024;
-const MIME:Record<string,string[]>={video:["video/mp4","video/webm","video/quicktime"],audio:["audio/mpeg","audio/mp4","audio/aac","audio/ogg","audio/wav"],pdf:["application/pdf"]};
+const MIME:Record<string,string[]>={video:["video/mp4","video/webm","video/quicktime"],audio:["audio/mpeg","audio/mp4","audio/aac","audio/ogg","audio/wav"],pdf:["application/pdf"],transcript:["application/pdf","text/plain","application/vnd.openxmlformats-officedocument.wordprocessingml.document"]};
 function formText(form:FormData,key:string){return String(form.get(key)||"").trim();}
 function releaseDate(form:FormData){const value=formText(form,"release_at");if(!value)return null;const offset=Number(form.get("timezone_offset")||0);if(!Number.isFinite(offset)||Math.abs(offset)>840)throw new Error("منطقة زمنية غير صالحة");const date=new Date(new Date(value).getTime()-offset*60000);if(Number.isNaN(date.getTime()))throw new Error("موعد فتح الدرس غير صالح");return date.toISOString();}
-async function uploadFile(db:any,courseId:string,moduleId:string,kind:"video"|"audio"|"pdf",value:FormDataEntryValue|null){
+async function uploadFile(db:any,courseId:string,moduleId:string,kind:"video"|"audio"|"pdf"|"transcript",value:FormDataEntryValue|null){
  if(!(value instanceof File)||value.size===0)return null;
  if(value.size>MAX_FILE_SIZE)throw new Error("الحد الأقصى لحجم الملف 50 ميجابايت");
  if(!MIME[kind].includes(value.type))throw new Error(kind==="pdf"?"يُسمح بملفات PDF فقط":"صيغة الملف غير مدعومة لهذا النوع");
@@ -32,34 +32,34 @@ export async function addCourseLesson(courseId:string,form:FormData){
  if(moduleId){const {data:module}=await db.from("course_modules").select("id").eq("id",moduleId).eq("course_id",courseId).maybeSingle();if(!module)throw new Error("الوحدة المختارة لا تتبع هذه الدورة");}
  const videoUrl=formText(form,"video_url"),audioUrl=formText(form,"audio_url"),pdfUrl=formText(form,"pdf_url");
  validateUrl(videoUrl,"الفيديو");validateUrl(audioUrl,"الصوت");validateUrl(pdfUrl,"ملف PDF");
- const [videoPath,audioPath,pdfPath]=await Promise.all([uploadFile(db,courseId,moduleId||"direct","video",form.get("video_file")),uploadFile(db,courseId,moduleId||"direct","audio",form.get("audio_file")),uploadFile(db,courseId,moduleId||"direct","pdf",form.get("pdf_file"))]);
+ const [videoPath,audioPath,pdfPath,transcriptPath]=await Promise.all([uploadFile(db,courseId,moduleId||"direct","video",form.get("video_file")),uploadFile(db,courseId,moduleId||"direct","audio",form.get("audio_file")),uploadFile(db,courseId,moduleId||"direct","pdf",form.get("pdf_file")),uploadFile(db,courseId,moduleId||"direct","transcript",form.get("transcript_file"))]);
  let sortQuery=db.from("lessons").select("sort_order").eq("course_id",courseId);sortQuery=moduleId?sortQuery.eq("module_id",moduleId):sortQuery.is("module_id",null);const {data:rows}=await sortQuery.order("sort_order",{ascending:false}).limit(1);
  const release_at=releaseDate(form);
- const {error}=await db.from("lessons").insert({course_id:courseId,module_id:moduleId,title,description:formText(form,"description")||null,content:formText(form,"content"),video_url:videoUrl||null,audio_url:audioUrl||null,pdf_url:pdfUrl||null,video_path:videoPath,audio_path:audioPath,pdf_path:pdfPath,release_at,is_preview:form.get("is_preview")==="on",sort_order:(rows?.[0]?.sort_order??0)+1});
- if(error){const paths=[videoPath,audioPath,pdfPath].filter(Boolean) as string[];if(paths.length)await db.storage.from("course-media").remove(paths);throw new Error("تعذّر حفظ الدرس: "+error.message);}
+ const {error}=await db.from("lessons").insert({course_id:courseId,module_id:moduleId,title,description:formText(form,"description")||null,content:formText(form,"content"),video_url:videoUrl||null,audio_url:audioUrl||null,pdf_url:pdfUrl||null,video_path:videoPath,audio_path:audioPath,pdf_path:pdfPath,transcript_path:transcriptPath,transcript_name:form.get("transcript_file") instanceof File?(form.get("transcript_file") as File).name:null,summary:formText(form,"summary")||null,mind_map:formText(form,"mind_map")||null,quick_questions:parseQuickQuestions(formText(form,"quick_questions")),release_at,is_preview:form.get("is_preview")==="on",sort_order:(rows?.[0]?.sort_order??0)+1});
+ if(error){const paths=[videoPath,audioPath,pdfPath,transcriptPath].filter(Boolean) as string[];if(paths.length)await db.storage.from("course-media").remove(paths);throw new Error("تعذّر حفظ الدرس: "+error.message);}
  revalidatePath("/admin/courses/"+courseId);revalidatePath("/courses/"+courseId);
 }
 
 export async function updateLesson(courseId:string,lessonId:string,form:FormData){
  const db=await admin();const title=formText(form,"title");if(!title)throw new Error("عنوان الدرس مطلوب");
- const {data:old}=await db.from("lessons").select("id,module_id,video_path,audio_path,pdf_path,video_url,audio_url,pdf_url,release_at").eq("id",lessonId).eq("course_id",courseId).maybeSingle();if(!old)throw new Error("الدرس غير موجود");
+ const {data:old}=await db.from("lessons").select("id,module_id,video_path,audio_path,pdf_path,transcript_path,video_url,audio_url,pdf_url,release_at").eq("id",lessonId).eq("course_id",courseId).maybeSingle();if(!old)throw new Error("الدرس غير موجود");
  const moduleId=formText(form,"module_id")||null;if(moduleId){const {data:module}=await db.from("course_modules").select("id").eq("id",moduleId).eq("course_id",courseId).maybeSingle();if(!module)throw new Error("الوحدة المختارة لا تتبع هذه الدورة");}
  const videoUrl=formText(form,"video_url"),audioUrl=formText(form,"audio_url"),pdfUrl=formText(form,"pdf_url");validateUrl(videoUrl,"الفيديو");validateUrl(audioUrl,"الصوت");validateUrl(pdfUrl,"ملف PDF");
- const [newVideo,newAudio,newPdf]=await Promise.all([uploadFile(db,courseId,moduleId||"direct","video",form.get("video_file")),uploadFile(db,courseId,moduleId||"direct","audio",form.get("audio_file")),uploadFile(db,courseId,moduleId||"direct","pdf",form.get("pdf_file"))]);
+ const [newVideo,newAudio,newPdf,newTranscript]=await Promise.all([uploadFile(db,courseId,moduleId||"direct","video",form.get("video_file")),uploadFile(db,courseId,moduleId||"direct","audio",form.get("audio_file")),uploadFile(db,courseId,moduleId||"direct","pdf",form.get("pdf_file")),uploadFile(db,courseId,moduleId||"direct","transcript",form.get("transcript_file"))]);
  const releaseValue=formText(form,"release_at");
- const update:any={title,module_id:moduleId,description:formText(form,"description")||null,content:formText(form,"content"),is_preview:form.get("is_preview")==="on"};
+ const update:any={title,module_id:moduleId,description:formText(form,"description")||null,content:formText(form,"content"),summary:formText(form,"summary")||null,mind_map:formText(form,"mind_map")||null,quick_questions:parseQuickQuestions(formText(form,"quick_questions")),is_preview:form.get("is_preview")==="on"};if(newTranscript){update.transcript_path=newTranscript;update.transcript_name=(form.get("transcript_file") as File).name;}
  if(form.get("clear_release_at")==="on")update.release_at=null;else if(releaseValue)update.release_at=releaseDate(form);
  for(const [kind,url,path] of [["video",videoUrl,"video_path"],["audio",audioUrl,"audio_path"],["pdf",pdfUrl,"pdf_path"]] as const){const uploaded=kind==="video"?newVideo:kind==="audio"?newAudio:newPdf;if(uploaded){update[path]=uploaded;update[kind+"_url"]=null;}else if(url){update[kind+"_url"]=url;update[path]=null;}}
  const {error}=await db.from("lessons").update(update).eq("id",lessonId).eq("course_id",courseId);
- if(error){const paths=[newVideo,newAudio,newPdf].filter(Boolean) as string[];if(paths.length)await db.storage.from("course-media").remove(paths);throw new Error("تعذّر تعديل الدرس: "+error.message);}
- const oldPaths=[newVideo&&old.video_path,newAudio&&old.audio_path,newPdf&&old.pdf_path].filter(Boolean) as string[];if(oldPaths.length)await db.storage.from("course-media").remove(oldPaths);
+ if(error){const paths=[newVideo,newAudio,newPdf,newTranscript].filter(Boolean) as string[];if(paths.length)await db.storage.from("course-media").remove(paths);throw new Error("تعذّر تعديل الدرس: "+error.message);}
+ const oldPaths=[newVideo&&old.video_path,newAudio&&old.audio_path,newPdf&&old.pdf_path,newTranscript&&old.transcript_path].filter(Boolean) as string[];if(oldPaths.length)await db.storage.from("course-media").remove(oldPaths);
  revalidatePath("/admin/courses/"+courseId);revalidatePath("/courses/"+courseId);revalidatePath("/learn/"+lessonId);
 }
 
 export async function deleteLesson(courseId:string,lessonId:string){
- const db=await admin();const {data:old}=await db.from("lessons").select("video_path,audio_path,pdf_path").eq("id",lessonId).eq("course_id",courseId).maybeSingle();if(!old)throw new Error("الدرس غير موجود");
+ const db=await admin();const {data:old}=await db.from("lessons").select("video_path,audio_path,pdf_path,transcript_path").eq("id",lessonId).eq("course_id",courseId).maybeSingle();if(!old)throw new Error("الدرس غير موجود");
  const {error}=await db.from("lessons").delete().eq("id",lessonId).eq("course_id",courseId);if(error)throw new Error("تعذّر حذف الدرس: "+error.message);
- const paths=[old.video_path,old.audio_path,old.pdf_path].filter(Boolean) as string[];if(paths.length)await db.storage.from("course-media").remove(paths);
+ const paths=[old.video_path,old.audio_path,old.pdf_path,old.transcript_path].filter(Boolean) as string[];if(paths.length)await db.storage.from("course-media").remove(paths);
  revalidatePath("/admin/courses/"+courseId);revalidatePath("/courses/"+courseId);
 }
 
