@@ -12,7 +12,7 @@ export default async function InitiativeCalendar({params,searchParams}:{params:P
  const dailyRows:any[]=[];
  if(initiative.tracking_enabled&&initiative.start_date){
   const monthFirst=valid+"-01";
-  const monthLast=${y}+"-"+String(m).padStart(2,"0")+"-"+String(new Date(Date.UTC(y,m,0)).getUTCDate()).padStart(2,"0");
+  const monthLast=`${y}-${String(m).padStart(2,"0")}-${String(new Date(Date.UTC(y,m,0)).getUTCDate()).padStart(2,"0")}`;
   const from=initiative.start_date>monthFirst?initiative.start_date:monthFirst;
   const until=initiative.end_date&&initiative.end_date<monthLast?initiative.end_date:monthLast;
   if(from<=until){
