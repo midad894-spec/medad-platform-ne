@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm audit --json > .audit-report.json || true && node -e 'const a=require("./.audit-report.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log("AUDIT_FINDING", JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x === "string" ? x : {name:x.name,title:x.title,url:x.url,range:x.range,severity:x.severity})}))',
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
