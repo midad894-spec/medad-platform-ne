@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {ArrowLeft,ArrowRight,CalendarDays,Pause,Play,Sparkles} from "lucide-react";
-type Initiative={id:string;title:string;cover_url:string|null;start_date:string|null;end_date:string|null;registration_opens_at:string|null;registration_closes_at:string|null};
+type Initiative={id:string;title:string;status:"published"|"closed";cover_url:string|null;start_date:string|null;end_date:string|null;registration_opens_at:string|null;registration_closes_at:string|null};
 function dateLabel(value:string|null){return value?new Intl.DateTimeFormat("ar-QA",{dateStyle:"long",timeZone:"Asia/Qatar"}).format(new Date(value+"T12:00:00+03:00")):null;}
 export default function HomepageFeaturedInitiatives({initiatives,intervalSeconds=6,authenticated=false}:{initiatives:Initiative[];intervalSeconds?:number;authenticated?:boolean}){
  const [active,setActive]=useState(0);const [paused,setPaused]=useState(false);
