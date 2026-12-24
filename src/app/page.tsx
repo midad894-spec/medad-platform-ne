@@ -8,21 +8,21 @@ import {buildProgramCalendarItems} from "@/lib/program-calendar";
 import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
 
 const defaultPillars = [
-  { icon: BookOpen, title: "مَسَارٌ يُحْكِمُ الْخُطَى", text: "دورات وسلاسل ومقررات تُعرض في بنية واضحة، حتى يعرف الطالب من أين يبدأ وإلى أين يمضي." },
-  { icon: Video, title: "مَعْرِفَةٌ تَجِدُ مَوْضِعَهَا", text: "الدروس وموادها وروابطها واختباراتها ضمن صفحة الدورة، بدل تشتت الطالب بين صفحات متفرقة." },
-  { icon: CheckCircle2, title: "أَثَرٌ يُرَى وَيُتَابَع", text: "مساحة شخصية تجمع الدورات الملتحق بها، ونسبة التقدم، وما أتمّه الطالب وما بقي له." },
-  { icon: Award, title: "إِنْجَازٌ مَوْثُوق", text: "إصدارات يدوية وآلية، بأرقام مستقلة ورمز تحقق وصفحة مخصصة لكل شهادة." },
-  { icon: Users, title: "عَمَلٌ يُدَارُ بِبَصِيرَة", text: "تنظيم الطلاب والتسجيلات والمحتوى من لوحة إدارة محمية بالصلاحيات." },
-  { icon: LibraryBig, title: "مَكْتَبَةٌ تُوَسِّعُ الْمَدَارِكَ", text: "مساحة قابلة للتوسع لتجميع الكتب والملفات والمواد المرتبطة بالبرامج." },
-  { icon: CalendarDays, title: "مَبَادَرَاتٌ تُحَوِّلُ الْعِلْمَ إِلَى عَمَل", text: "مساحات للمشاركة العملية، ومواعيد البرامج واللقاءات والأنشطة في تقويم واحد." },
-  { icon: MessageCircle, title: "صِلَةٌ لَا تَنْقَطِع", text: "إجابات للأسئلة الشائعة، وقناة مباشرة لإرسال الاستفسارات والمقترحات إلى الإدارة." },
+  { icon: BookOpen, title: "مَسَارٌ يُحْكِمُ الْخُطَى", text: "مساراتٌ متآلفة، ومقرراتٌ متدرجة، وخطواتٌ معلومة؛ فلا يتيه الطالب بين البدايات، ولا ينقطع به الطريق عن غايته." },
+  { icon: Video, title: "مَعْرِفَةٌ تَجِدُ مَوْضِعَهَا", text: "تجتمع مادة الدرس ووسائله وتقويمه في موضعٍ واحد؛ لتبقى عناية المتعلم منصرفةً إلى الفهم والتحصيل، لا إلى ملاحقة الروابط." },
+  { icon: CheckCircle2, title: "أَثَرٌ يُرَى وَيُتَابَع", text: "موضعٌ يحفظ للطالب سيره: ما تلقّاه، وما أتمّه، وما ينتظره؛ فيعود إلى تعلّمه من حيث انتهى، لا من حيث بدأ." },
+  { icon: Award, title: "إِنْجَازٌ مَوْثُوق", text: "توثيقٌ للمنجزات بإصداراتٍ منضبطة، وأرقامٍ مستقلة، ووسائل تحقق تصون موثوقية الشهادة." },
+  { icon: Users, title: "عَمَلٌ يُدَارُ بِبَصِيرَة", text: "إدارةٌ تجمع شؤون البرامج والمنتسبين وفريق العمل، وتوزّع المسؤوليات بصلاحياتٍ واضحة ومساراتٍ قابلة للمتابعة." },
+  { icon: LibraryBig, title: "مَكْتَبَةٌ تُوَسِّعُ الْمَدَارِكَ", text: "وعاءٌ للكتب والمراجع والمواد المساندة، يقرّب مصادر المعرفة ويصلها بسياقاتها التعليمية." },
+  { icon: CalendarDays, title: "مَبَادَرَاتٌ تُحَوِّلُ الْعِلْمَ إِلَى عَمَل", text: "مبادراتٌ تنقل المعاني من حيّز التلقي إلى ميدان الممارسة، ومواعيدٌ تنتظم في تقويمٍ جامع." },
+  { icon: MessageCircle, title: "صِلَةٌ لَا تَنْقَطِع", text: "نافذةٌ للسؤال والاقتراح، وصلةٌ تحفظ وضوح التواصل بين المتعلم والقائمين على المنصة." },
 ];
 
 const defaultStages = [
-  { n: "01", title: "تعرّف إلى المسار", text: "استكشف البرامج والدورات، واقرأ وصف كل مسار ومحتواه." },
-  { n: "02", title: "التحق وابدأ", text: "سجّل دخولك، والتحق بالدورة المتاحة، وابدأ دروسك بالترتيب." },
-  { n: "03", title: "تابع تقدّمك", text: "أكمل الدروس والاختبارات، وارجع إلى مساحة الطالب لمراجعة إنجازك." },
-  { n: "04", title: "وثّق ثمرة التعلّم", text: "اعرض شهادتك الصادرة وشارك رابط التحقق الخاص بها." },
+  { n: "01", title: "تبيّن وجهتك", text: "تأمّل المسارات المتاحة، واستبصر مقاصدها ومقرراتها، واختر منها ما يلائم وجهتك." },
+  { n: "02", title: "اعقد العزم وابدأ", text: "التحق ببرنامجك، وخذ موضعك من أول الطريق، وامضِ في وحداته على ترتيبها." },
+  { n: "03", title: "لازم طريقك", text: "تابع دروسك وتطبيقاتك، واستعن بمساحتك لتتبين ما استقرّ وما يحتاج إلى مزيد عناية." },
+  { n: "04", title: "اجنِ ثمرة السعي", text: "احتفِ بإنجازك الموثّق، وشارك شهادتك برابطٍ يتيح التحقق منها." },
 ];
 
 export default async function Home() {
@@ -75,11 +75,11 @@ export default async function Home() {
           </div>
           <div className="hero-showcase" aria-label="مكونات الرحلة التعليمية">
             <div className="showcase-top"><span className="showcase-dot"/><span className="showcase-dot"/><span className="showcase-dot"/><small>رِحْلَتُكَ فِي مِداد</small></div>
-            <div className="showcase-heading"><span>مسار التعلّم</span><b>خطوة بعد خطوة</b></div>
-            <div className="showcase-course"><span className="showcase-icon"><BookMarked size={22}/></span><div><b>الدورات والمسارات</b><small>محتوى مرتب ووحدات واضحة</small></div><ArrowLeft size={17}/></div>
-            <div className="showcase-course"><span className="showcase-icon"><ListChecks size={22}/></span><div><b>الدروس والاختبارات</b><small>تعلّم، طبّق، وتابع إنجازك</small></div><ArrowLeft size={17}/></div>
-            <div className="showcase-course"><span className="showcase-icon"><Award size={22}/></span><div><b>الشهادات والإنجازات</b><small>إصدارات موثّقة قابلة للتحقق</small></div><ArrowLeft size={17}/></div>
-            <div className="showcase-foot"><span className="showcase-seal"><GraduationCap size={22}/></span><div><b>العلمُ بناءٌ متدرّج</b><small>ومع كل خطوة يزداد الأثر</small></div></div>
+            <div className="showcase-heading"><span>مَعَالِمُ الرِّحْلَة</span><b>منهجٌ يقود إلى أثر</b></div>
+            <div className="showcase-course"><span className="showcase-icon"><BookMarked size={22}/></span><div><b>مساراتٌ محكمة</b><small>مقرراتٌ متآلفة ومقاصد واضحة</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><ListChecks size={22}/></span><div><b>تعلّمٌ يتبعه تطبيق</b><small>افهم، ومارِس، وتفقّد حصيلتك</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><Award size={22}/></span><div><b>ثمرةٌ موثّقة</b><small>إنجازاتٌ تحفظها وسائل تحقق موثوقة</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-foot"><span className="showcase-seal"><GraduationCap size={22}/></span><div><b>العِلْمُ رِفْعَةٌ بِالتَّدَرُّج</b><small>وَبِكُلِّ خُطْوَةٍ يَتَّسِعُ الْأَثَر</small></div></div>
           </div>
         </div>
         <div className="hero-bottom-line"/>
