@@ -10,10 +10,10 @@ export default async function InitiativeCalendar({params,searchParams}:{params:P
  const {data:events}=await db.from("events").select("id,title,description,starts_at,ends_at,initiative_event_type").eq("initiative_id",id).gte("starts_at",gridStart.toISOString()).lt("starts_at",end.toISOString()).order("starts_at");
  const rows=events||[];
  const dailyRows:any[]=[];
- if(initiative.tracking_enabled&&initiative.start_date){
+ if(initiative.tracking_enabled){
   const monthFirst=valid+"-01";
   const monthLast=`${y}-${String(m).padStart(2,"0")}-${String(new Date(Date.UTC(y,m,0)).getUTCDate()).padStart(2,"0")}`;
-  const from=initiative.start_date>monthFirst?initiative.start_date:monthFirst;
+  const from=initiative.start_date&&initiative.start_date>monthFirst?initiative.start_date:monthFirst;
   const until=initiative.end_date&&initiative.end_date<monthLast?initiative.end_date:monthLast;
   if(from<=until){
    const cursor=new Date(from+"T12:00:00Z"),last=new Date(until+"T12:00:00Z");
