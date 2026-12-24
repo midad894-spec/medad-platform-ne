@@ -48,8 +48,9 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{mo
  ];
  const monthFirst=`${year}-${String(monthNumber).padStart(2,"0")}-01`;
  const monthLast=`${year}-${String(monthNumber).padStart(2,"0")}-${String(new Date(Date.UTC(year,monthNumber,0)).getUTCDate()).padStart(2,"0")}`;
- for(const participation of participations||[]){
-  const initiative=participation.initiatives;
+ for(const participation of (participations||[]) as any[]){
+  const linkedInitiative=participation.initiatives;
+  const initiative=Array.isArray(linkedInitiative)?linkedInitiative[0]:linkedInitiative;
   if(participation.status!=="active"||!initiative?.tracking_enabled)continue;
   const from=initiative.start_date&&initiative.start_date>monthFirst?initiative.start_date:monthFirst;
   const until=initiative.end_date&&initiative.end_date<monthLast?initiative.end_date:monthLast;
@@ -66,7 +67,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{mo
   ...(todayLessonsResult.data||[]).map((lesson:any)=>({id:"today-lesson-"+lesson.id,date:lesson.release_at,title:lesson.title,description:lesson.description,courseTitle:courseNames.get(lesson.course_id)||"دورة",kind:"lesson" as const,status:"neutral" as const,href:"/learn/"+lesson.id})),
   ...(todayQuizzesResult.data||[]).map((quiz:any)=>({id:"today-quiz-"+quiz.id,date:quiz.available_from,title:quiz.title,description:quiz.description,courseTitle:courseNames.get(quiz.course_id)||"دورة",kind:"quiz" as const,status:"neutral" as const,href:"/courses/"+quiz.course_id+"#quiz"})),
   ...(todayEventsResult.data||[]).map((event:any)=>({id:"today-event-"+event.id,date:event.starts_at,title:event.title,description:event.description,kind:"event" as const,status:"neutral" as const,href:event.initiative_id?"/initiatives/"+event.initiative_id+"/calendar":"/calendar"})),
- ...(participations||[]).filter((p:any)=>p.status==="active"&&p.initiatives?.tracking_enabled&&(!p.initiatives.start_date||todayKey>=p.initiatives.start_date)&&(!p.initiatives.end_date||todayKey<=p.initiatives.end_date)).map((p:any)=>({id:"today-initiative-daily-"+p.initiatives.id,date:todayKey+"T09:00:00+03:00",title:p.initiatives.tracking_title||"المقرر اليومي",description:p.initiatives.tracking_description,courseTitle:p.initiatives.title,kind:"event" as const,status:"neutral" as const,href:"/initiatives/"+p.initiatives.id}))
+ ...(participations||[]).flatMap((p:any)=>{const initiative=Array.isArray(p.initiatives)?p.initiatives[0]:p.initiatives;return p.status==="active"&&initiative?.tracking_enabled&&(!initiative.start_date||todayKey>=initiative.start_date)&&(!initiative.end_date||todayKey<=initiative.end_date)?[{id:"today-initiative-daily-"+initiative.id,date:todayKey+"T09:00:00+03:00",title:initiative.tracking_title||"المقرر اليومي",description:initiative.tracking_description,courseTitle:initiative.title,kind:"event" as const,status:"neutral" as const,href:"/initiatives/"+initiative.id}]:[]})
  ];
  const {data:dashboardLayout}=await supabase.from("student_dashboard_settings").select("section_order,points_visible").eq("id",true).maybeSingle();const defaultOrder=["welcome","calendar","reviews","quizzes","stats","admin_leaderboard","points","tasks_projects","announcements_initiatives","courses_certificates"];const sectionOrder=(dashboardLayout?.section_order as string[]|null)||defaultOrder;const pointsVisible=dashboardLayout?.points_visible!==false;const orderOf=(key:string)=>({order:sectionOrder.indexOf(key)<0?99:sectionOrder.indexOf(key)});
  const total=enrollments?.length||0;const completed=enrollments?.filter(e=>e.status==="completed").length||0;const {data:leaderboard}=profile?.role==="admin"?await supabase.from("admin_points_leaderboard").select("user_id,full_name,total_points,awards_count").order("total_points",{ascending:false}).limit(10):{data:null};const readIds=new Set((notificationReads||[]).map((x:any)=>x.notification_id));const unreadCount=(notificationRows||[]).filter((x:any)=>!readIds.has(x.id)).length;
