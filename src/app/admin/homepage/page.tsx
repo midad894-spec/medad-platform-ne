@@ -15,7 +15,7 @@ export default async function HomepageAdmin({searchParams}:{searchParams?:Promis
  const c={...defaults,...(data?.content||{})} as typeof defaults & {pillars?:{title:string;text:string}[];stages?:{title:string;text:string}[];visible_sections?:string[];featured_course_ids?:string[];featured_initiative_ids?:string[]};
  const visible=c.visible_sections||["courses","initiatives","calendar","reviews","about","features","journey","cta"];
  const pillars=defaultPillars.map((x,i)=>c.pillars?.[i]||{title:x[0],text:x[1]});const stages=defaultStages.map((x,i)=>c.stages?.[i]||{title:x[0],text:x[1]});
- const selected=new Set(c.featured_course_ids||[]);const selectedInitiatives=new Set(c.featured_initiative_ids||[]);
+ const selected=new Set(c.featured_course_ids||[]);const selectedInitiatives=new Set(Array.isArray(c.featured_initiative_ids)?c.featured_initiative_ids:(initiatives||[]).filter(x=>x.status==="published"&&x.is_visible).map(x=>x.id));
  return <AdminFrame title="إدارة الصفحة الرئيسية" description="تحرير نصوص الواجهة وترتيب أقسامها واختيار ما يظهر للزوار؛ أما بيانات الدورات والمبادرات ومواعيدها فتُدار من صفحاتها الأصلية.">
  <AdminActionToast message={params?.saved==="1"?"تم حفظ إعدادات الصفحة الرئيسية بنجاح.":undefined}/>
  {params?.error&&<div className="mb-4 rounded-xl border border-[#edcfca] bg-[#fff0ed] p-4 text-sm font-bold text-[#9b4038]">تعذّر إتمام العملية: {params.error}</div>}
