@@ -968,3 +968,26 @@ input,textarea,select{border-color:var(--line);color:var(--ink)}button{-webkit-t
 :where(.feature-card,.admin-panel,.student-panel){border-radius:16px}
 :where(.header-register,.hero-primary,.cta-button,.admin-course-form button){transition:transform .2s ease,background-color .2s ease,box-shadow .2s ease}
 :where(.header-register,.hero-primary,.cta-button,.admin-course-form button):hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(24,43,45,.14)}
+
+
+/* تجربة استخدام أوضح: مركز انطلاق الإدارة واختصارات مساحة الطالب */
+.admin-launchpad{margin:0 0 18px;padding:21px;background:linear-gradient(135deg,#fffdf8 0%,#f1f4ec 100%);border:1px solid #dfe5d8;border-radius:20px;box-shadow:0 8px 24px #182b2d08}
+.admin-launchpad-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:15px}
+.admin-launchpad-heading h2{margin:7px 0 0;color:#214632;font-size:19px;font-weight:800}
+.admin-launchpad-heading p{margin:6px 0 0;color:#788278;font-size:11px;line-height:1.8}
+.admin-launch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.admin-launch-card{display:flex;align-items:center;gap:11px;min-width:0;min-height:74px;padding:12px;border:1px solid #e5e8de;border-radius:14px;background:#fffefa;transition:transform .18s,border-color .18s,box-shadow .18s}
+.admin-launch-card:hover{transform:translateY(-2px);border-color:#b7c9b5;box-shadow:0 9px 20px #182b2d0b}
+.admin-launch-card>span,.student-quick-actions a>span{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:12px;background:#eaf0e8;color:#35665a}
+.admin-launch-card>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.admin-launch-card b{font-size:11px;color:#244f43}
+.admin-launch-card small{font-size:9px;line-height:1.6;color:#899186}
+.admin-launch-card>svg{flex:none;color:#9a8657}
+.student-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:17px 0 4px}
+.student-quick-actions a{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:3px;min-width:0;padding:13px;border:1px solid #e2e8df;border-radius:15px;background:#fffdf8;transition:transform .18s,border-color .18s,box-shadow .18s}
+.student-quick-actions a:hover{transform:translateY(-2px);border-color:#b7c9b5;box-shadow:0 8px 20px #182b2d0b}
+.student-quick-actions a>span{grid-row:1/3;width:42px;height:42px}
+.student-quick-actions b{align-self:end;color:#244f43;font-size:12px}
+.student-quick-actions small{align-self:start;color:#879087;font-size:9px;line-height:1.5}
+@media(max-width:850px){.admin-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.admin-launchpad{padding:15px 12px;border-radius:16px}.admin-launchpad-heading h2{font-size:16px}.admin-launch-grid{grid-template-columns:1fr;gap:7px}.admin-launch-card{min-height:62px;padding:9px 10px}.admin-launch-card>span{width:35px;height:35px}.student-quick-actions{gap:8px;margin-top:13px}.student-quick-actions a{padding:10px;grid-template-columns:35px minmax(0,1fr);column-gap:8px;border-radius:12px}.student-quick-actions a>span{width:35px;height:35px}.student-quick-actions b{font-size:11px}.student-quick-actions small{font-size:8px}}
