@@ -12,7 +12,7 @@ drop policy if exists "assignees and operations staff read task updates" on publ
 create policy "assignees and operations staff read task updates"
 on public.task_updates for select to authenticated
 using (
-  has_staff_permission('manage_operations')
+  is_admin() or has_staff_permission('manage_operations')
   or exists (select 1 from public.tasks t where t.id = task_id and t.assigned_to = (select auth.uid()))
 );
 revoke all on public.task_updates from anon, authenticated;
