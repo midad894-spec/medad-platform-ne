@@ -968,3 +968,227 @@ input,textarea,select{border-color:var(--line);color:var(--ink)}button{-webkit-t
 :where(.feature-card,.admin-panel,.student-panel){border-radius:16px}
 :where(.header-register,.hero-primary,.cta-button,.admin-course-form button){transition:transform .2s ease,background-color .2s ease,box-shadow .2s ease}
 :where(.header-register,.hero-primary,.cta-button,.admin-course-form button):hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(24,43,45,.14)}
+
+
+/* تجربة استخدام أوضح: مركز انطلاق الإدارة واختصارات مساحة الطالب */
+.admin-launchpad{margin:0 0 18px;padding:21px;background:linear-gradient(135deg,#fffdf8 0%,#f1f4ec 100%);border:1px solid #dfe5d8;border-radius:20px;box-shadow:0 8px 24px #182b2d08}
+.admin-launchpad-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:15px}
+.admin-launchpad-heading h2{margin:7px 0 0;color:#214632;font-size:19px;font-weight:800}
+.admin-launchpad-heading p{margin:6px 0 0;color:#788278;font-size:11px;line-height:1.8}
+.admin-launch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.admin-launch-card{display:flex;align-items:center;gap:11px;min-width:0;min-height:74px;padding:12px;border:1px solid #e5e8de;border-radius:14px;background:#fffefa;transition:transform .18s,border-color .18s,box-shadow .18s}
+.admin-launch-card:hover{transform:translateY(-2px);border-color:#b7c9b5;box-shadow:0 9px 20px #182b2d0b}
+.admin-launch-card>span,.student-quick-actions a>span{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:12px;background:#eaf0e8;color:#35665a}
+.admin-launch-card>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.admin-launch-card b{font-size:11px;color:#244f43}
+.admin-launch-card small{font-size:9px;line-height:1.6;color:#899186}
+.admin-launch-card>svg{flex:none;color:#9a8657}
+.student-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:17px 0 4px}
+.student-quick-actions a{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:3px;min-width:0;padding:13px;border:1px solid #e2e8df;border-radius:15px;background:#fffdf8;transition:transform .18s,border-color .18s,box-shadow .18s}
+.student-quick-actions a:hover{transform:translateY(-2px);border-color:#b7c9b5;box-shadow:0 8px 20px #182b2d0b}
+.student-quick-actions a>span{grid-row:1/3;width:42px;height:42px}
+.student-quick-actions b{align-self:end;color:#244f43;font-size:12px}
+.student-quick-actions small{align-self:start;color:#879087;font-size:9px;line-height:1.5}
+@media(max-width:850px){.admin-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.admin-launchpad{padding:15px 12px;border-radius:16px}.admin-launchpad-heading h2{font-size:16px}.admin-launch-grid{grid-template-columns:1fr;gap:7px}.admin-launch-card{min-height:62px;padding:9px 10px}.admin-launch-card>span{width:35px;height:35px}.student-quick-actions{gap:8px;margin-top:13px}.student-quick-actions a{padding:10px;grid-template-columns:35px minmax(0,1fr);column-gap:8px;border-radius:12px}.student-quick-actions a>span{width:35px;height:35px}.student-quick-actions b{font-size:11px}.student-quick-actions small{font-size:8px}}
+
+
+/* ━━━ مِداد | هوية تحريرية جديدة: رصانة، جرأة، ومساحة للنَّفَس ━━━ */
+:root{
+ --canvas:#f3eee3;--surface:#fbf8f0;--surface-raised:#fffdf7;--paper:#e6dfd0;
+ --ink:#172d28;--ink-soft:#29453b;--muted:#69776b;--line:#d7cebd;
+ --accent:#71856a;--accent-strong:#355b46;--accent-soft:#e4e9dc;
+ --highlight:#b46d4d;--highlight-soft:#f0e2d5;--success:#456c51;
+ --green:#172d28;--green-2:#355b46;--green-3:#71856a;--gold:#b46d4d;--cream:#f3eee3;
+ --shadow-editorial:0 18px 55px rgba(23,45,40,.08);
+}
+body{background:var(--canvas);color:var(--ink);font-family:"Noto Naskh Arabic","Geeza Pro","Traditional Arabic",Tahoma,serif}
+.container{width:min(1240px,calc(100% - 52px))}
+.site-header{background:rgba(243,238,227,.94);border-bottom:1px solid #cfc5b3;box-shadow:none}
+.site-header .container{height:88px}
+.brand-lockup{gap:13px}
+.brand-mark{width:48px;height:48px;border-radius:4px 17px 4px 17px;background:var(--ink);color:#e7c79e;border:1px solid #b46d4d80;box-shadow:5px 5px 0 #b46d4d25}
+.brand-lockup b{font-size:25px;letter-spacing:0}
+.brand-lockup small{font-size:9px;letter-spacing:1.5px;color:var(--highlight)}
+.site-header nav{gap:clamp(10px,1.35vw,21px)!important;font-size:12px!important}
+.site-header nav a{position:relative;white-space:nowrap;transition:color .2s}
+.site-header nav a:hover{color:var(--highlight)}
+.header-login,.header-register{min-height:43px;border-radius:4px 14px 4px 14px;padding-inline:17px}
+.header-login{border-color:#aeb6a6;color:var(--ink)}
+.header-register{background:var(--highlight);color:#fffaf2}
+.header-register:hover{background:#96583f}
+.medad-hero{isolation:isolate;min-height:620px;background:#172d28;color:#f8f2e7}
+.medad-hero:before{opacity:.19;background-image:linear-gradient(45deg,transparent 49.5%,#c4a77d 50%,transparent 50.5%),linear-gradient(-45deg,transparent 49.5%,#c4a77d 50%,transparent 50.5%);background-size:42px 42px;mask-image:linear-gradient(90deg,#000,transparent 88%)}
+.medad-hero:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 12% 90%,#42604a70,transparent 40%),linear-gradient(110deg,transparent 45%,#b46d4d12 45.2%,transparent 45.5%)}
+.medad-hero .container{padding-top:112px;padding-bottom:112px;gap:clamp(34px,7vw,100px)}
+.hero-kicker{border:0;border-radius:0;border-right:2px solid #c48a65;background:transparent;color:#e1c39c;padding:4px 13px 4px 0;font-size:12px;letter-spacing:.8px}
+.medad-hero h1{max-width:740px;margin-top:28px;font-size:clamp(44px,6.2vw,82px);line-height:1.5;letter-spacing:-.055em;font-weight:900;color:#fff9ef}
+.medad-hero h1 span{color:#d6a77f}
+.hero-lead{max-width:600px;margin-top:25px;color:#d8ded2;font-size:clamp(15px,1.5vw,18px);line-height:2.25}
+.hero-primary,.hero-secondary{min-height:56px;border-radius:4px 17px 4px 17px;padding-inline:25px;font-size:14px}
+.hero-primary{background:#c17b58;color:#fffaf2;box-shadow:5px 5px 0 #e6c69a30}
+.hero-primary:hover{background:#d18d68}
+.hero-secondary{border-color:#aab8a5;color:#f7f0e3}
+.hero-trust{color:#d6dfd1;font-size:11px;gap:22px}
+.hero-trust svg{color:#d3a77f}
+.hero-showcase{position:relative;max-width:465px;padding:25px 23px 22px;border:1px solid #c49b70;border-radius:3px 27px 3px 27px;background:#f6f0e4;color:#172d28;box-shadow:18px 20px 0 #b46d4d20,0 35px 80px #07171370;transform:rotate(1.2deg)}
+.hero-showcase:before{content:"";position:absolute;inset:9px;border:1px solid #cdbd9f;pointer-events:none}
+.showcase-top{position:relative;height:27px;border-color:#d8cdb9}
+.showcase-dot{background:#b46d4d}
+.showcase-top small{color:#8d775e}
+.showcase-heading{padding:27px 10px 21px}
+.showcase-heading span{color:#8b7860;font-size:12px}
+.showcase-heading b{font-family:"Noto Naskh Arabic",serif;font-size:22px}
+.showcase-course{position:relative;border:1px solid #e2d8c7;border-radius:3px 13px 3px 13px;background:#fffdf7;box-shadow:0 5px 15px #172d2808;padding:15px;margin-top:11px}
+.showcase-course b{font-size:13px}
+.showcase-course small{color:#737d6e;font-size:11px}
+.showcase-icon{width:43px;height:43px;border-radius:3px 13px 3px 13px;background:#e5e9dc;color:#355b46}
+.showcase-foot{padding-top:22px}
+.showcase-seal{border-radius:3px 50% 3px 50%;border-color:#b46d4d;color:#a45f43}
+.hero-bottom-line{height:5px;background:linear-gradient(90deg,#b46d4d 0 18%,#d7c39e 18% 38%,#71856a 38% 72%,#172d28 72%)}
+.intro-section{padding-block:112px 105px;max-width:1000px}
+.section-eyebrow{color:#a55f43;font-size:10px;letter-spacing:1.7px}
+.intro-section h2,.journey-section h2,.section-heading-row h2{font-size:clamp(30px,4vw,48px);line-height:1.55;color:var(--ink);letter-spacing:-.04em}
+.intro-section h2{max-width:850px;margin-inline:auto}
+.intro-section>p{max-width:760px;color:#687568;font-size:16px;line-height:2.35}
+.features-section{position:relative;padding-block:100px;background:#e8e1d3;border-block:1px solid #d0c5b2}
+.features-section:before{content:"";position:absolute;top:0;right:0;width:9px;height:100%;background:linear-gradient(var(--highlight),#d3b98f,var(--accent))}
+.section-heading-row{margin-bottom:43px}
+.section-heading-row h2{margin-top:8px}
+.section-heading-row>p{font-size:14px;line-height:2.2;color:#687568}
+.feature-grid{gap:13px}
+.feature-card{position:relative;min-height:225px;padding:26px 25px 24px;border-radius:3px 21px 3px 21px;border:1px solid #d8cfbf;background:#fbf8f0;box-shadow:0 8px 22px #172d2808}
+.feature-card:after{content:"";position:absolute;bottom:0;right:25px;width:34px;height:3px;background:var(--highlight);transition:width .25s}
+.feature-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-editorial);border-color:#b8b09f}
+.feature-card:hover:after{width:calc(100% - 50px)}
+.feature-icon{width:48px;height:48px;border-radius:3px 15px 3px 15px;background:#e3e8db;color:#355b46}
+.feature-number{font-family:Georgia,serif;font-size:13px;color:#ad795d}
+.feature-card h3{font-size:19px;color:var(--ink);margin-top:22px}
+.feature-card p{font-size:13px;line-height:2.1;color:#687568}
+.journey-section{padding-block:112px 120px}
+.journey-grid{gap:0;margin-top:52px}
+.journey-step{min-height:180px;padding:22px 22px 0;border-top:1px solid #bcae98;border-right:1px solid #d4cbbb}
+.journey-step:first-child{border-right:0}
+.journey-step>span{font-family:Georgia,serif;font-size:14px;color:var(--highlight)}
+.journey-step h3{font-size:19px;color:var(--ink);margin-top:18px}
+.journey-step p{font-size:13px;line-height:2.1;color:#687568}
+.final-cta{position:relative;overflow:hidden;margin-bottom:90px;padding:clamp(34px,6vw,76px);border-radius:3px 28px 3px 28px;border:1px solid #b98a6a;background:#172d28;box-shadow:16px 16px 0 #b46d4d20}
+.final-cta:after{content:"مِداد";position:absolute;left:2%;bottom:-24%;font-family:serif;font-size:clamp(150px,25vw,330px);font-weight:900;color:#fff1e8;opacity:.035;pointer-events:none}
+.final-cta h2{max-width:760px;font-size:clamp(30px,4vw,49px);line-height:1.65;color:#fff8ed}
+.final-cta p{max-width:650px;color:#d6ded2;line-height:2.2;font-size:15px}
+.cta-button{min-height:52px;border-radius:3px 15px 3px 15px;background:#c17b58;color:#fffaf2}
+.cta-button:hover{background:#d18d68}
+.cta-link{color:#f0d6b5}
+.site-footer{background:#e8e1d3;border-top:1px solid #d0c5b2}
+.site-footer p{color:#657266}
+.site-footer>div>div:last-child{color:var(--ink)}
+/* لوحات الطالب والإدارة: وضوح عملي بملامح الهوية الجديدة */
+.admin-shell,.student-shell,.courses-shell{background:var(--canvas);color:var(--ink)}
+.admin-topbar,.student-topbar{background:rgba(251,248,240,.96);border-bottom:1px solid var(--line);box-shadow:0 5px 22px #172d2808}
+.admin-layout{gap:25px;padding-top:28px;padding-bottom:60px}
+.admin-sidebar{top:18px;border:1px solid var(--line);border-radius:3px 19px 3px 19px;background:#ebe5d8;box-shadow:none;padding:18px 13px}
+.sidebar-label{font-size:10px;letter-spacing:1.2px;color:#a55f43}
+.admin-nav-link{min-height:43px;border-radius:3px 11px 3px 11px;color:#5d6d60;font-size:12px}
+.admin-nav-link:hover{background:#dfe5d8;color:var(--ink)}
+.admin-nav-link.active{background:var(--ink);color:#fff7e9;box-shadow:4px 4px 0 #b46d4d30}
+.admin-nav-link.active span{background:#d4a27d}
+.sidebar-divider{background:#cfc5b3}
+.admin-sidebar-note{border-radius:3px 13px 3px 13px;background:#e2daca;border-color:#d2c6b2}
+.admin-main{min-width:0}
+.admin-page-heading{margin-bottom:25px}
+.admin-page-heading h1,.student-welcome h1{font-size:clamp(28px,3.4vw,42px);line-height:1.5;letter-spacing:-.04em;color:var(--ink)}
+.admin-page-heading p{font-size:13px;line-height:2;color:#687568}
+.admin-date-chip{border:1px solid #d3c7b5;border-radius:3px 13px 3px 13px;background:#fbf8f0;color:#526455}
+.admin-stat-grid{gap:12px}
+.admin-stat-card{border:1px solid var(--line);border-radius:3px 15px 3px 15px;background:#fbf8f0;box-shadow:none;padding:17px}
+.admin-stat-card:hover{border-color:#b9a78f;box-shadow:0 10px 25px #172d280d;transform:translateY(-2px)}
+.admin-stat-icon{border-radius:3px 12px 3px 12px;background:#e3e8db;color:#355b46}
+.admin-stat-card small{color:#7b806f}
+.admin-stat-card b{font-family:Georgia,serif;color:var(--ink);font-size:29px}
+.admin-panel{border:1px solid var(--line);border-radius:3px 18px 3px 18px;background:#fbf8f0;box-shadow:none}
+.admin-panel-heading h2{font-size:19px;color:var(--ink)}
+.admin-panel-desc{color:#687568;line-height:2}
+.admin-panel-icon{background:#f0e2d5;color:#a55f43;border-radius:3px 12px 3px 12px}
+.admin-shortcut,.admin-course-row{border-color:#e1d8c8}
+.admin-shortcut:hover{background:#f1ede3;border-color:#c7b69e}
+.admin-shortcut>span,.admin-course-symbol{background:#e3e8db;color:#355b46;border-radius:3px 11px 3px 11px}
+.admin-launchpad{background:#e9e2d5;border:1px solid #d0c5b2;border-radius:3px 19px 3px 19px;box-shadow:none;padding:24px}
+.admin-launchpad-heading h2{color:var(--ink);font-size:22px}
+.admin-launchpad-heading p{color:#687568;font-size:12px}
+.admin-launch-grid{gap:11px}
+.admin-launch-card{min-height:82px;border:1px solid #d9cfbd;border-radius:3px 14px 3px 14px;background:#fbf8f0;padding:14px}
+.admin-launch-card:hover{border-color:#ad795d;box-shadow:0 9px 22px #172d280d}
+.admin-launch-card>span{background:#e3e8db;color:#355b46;border-radius:3px 11px 3px 11px}
+.admin-launch-card b{font-size:12px;color:var(--ink)}
+.admin-launch-card small{font-size:10px;color:#747c6d}
+.student-content{padding-top:30px;padding-bottom:70px}
+.student-welcome{position:relative;overflow:hidden;padding:clamp(23px,4vw,42px);border:1px solid #a98a6d;border-radius:3px 23px 3px 23px;background:#172d28;color:#fff8ed;box-shadow:10px 10px 0 #b46d4d20}
+.student-welcome:after{content:"مِداد";position:absolute;left:4%;bottom:-45%;font-family:serif;font-size:clamp(120px,20vw,260px);font-weight:900;color:#fff;opacity:.04;pointer-events:none}
+.student-welcome h1{color:#fff8ed}
+.student-welcome p{color:#d6ded2;line-height:2.1}
+.student-welcome .section-eyebrow{color:#d4a27d}
+.student-welcome-icon{color:#d4a27d}
+.student-stats{gap:11px}
+.student-stats article{border:1px solid var(--line);border-radius:3px 14px 3px 14px;background:#fbf8f0;box-shadow:none}
+.student-stats article>span{border-radius:3px 10px 3px 10px;background:#e3e8db;color:#355b46}
+.student-stats article b{font-family:Georgia,serif;color:var(--ink);font-size:25px}
+.student-quick-actions{gap:11px}
+.student-quick-actions a{border:1px solid var(--line);border-radius:3px 14px 3px 14px;background:#fbf8f0;padding:16px;box-shadow:none}
+.student-quick-actions a:hover{border-color:#ad795d;box-shadow:0 9px 22px #172d280d}
+.student-quick-actions a>span{background:#e3e8db;color:#355b46;border-radius:3px 12px 3px 12px}
+.student-quick-actions b{font-size:13px;color:var(--ink)}
+.student-quick-actions small{font-size:10px;color:#747c6d}
+.student-panel{border:1px solid var(--line);border-radius:3px 18px 3px 18px;background:#fbf8f0;box-shadow:none}
+.student-panel-heading h2{color:var(--ink)}
+.student-certificate{border:1px solid #ded4c2;border-radius:3px 12px 3px 12px;background:#f7f2e8}
+.student-empty{border:1px dashed #c9bda9;border-radius:3px 14px 3px 14px;background:#f8f4eb}
+.admin-view-site,.student-admin-link{color:#355b46}
+.admin-view-site{border-color:#cfc5b3}
+.admin-course-form input:not([type=checkbox]),.admin-course-form textarea{border-color:#d4c9b8;border-radius:3px 10px 3px 10px;background:#fffdf7}
+.admin-course-form button{border-radius:3px 12px 3px 12px;background:var(--ink)}
+/* Mobile: preserve the editorial composition without squeezing the content */
+@media(max-width:900px){
+ .site-header nav{gap:10px!important}
+ .medad-hero .container{padding-top:76px;padding-bottom:78px;gap:42px}
+ .hero-showcase{transform:none}
+ .admin-layout{gap:15px}
+}
+@media(max-width:700px){
+ .container{width:min(100% - 30px,1240px)}
+ .site-header .container{height:72px}
+ .brand-mark{width:42px;height:42px}
+ .medad-hero{min-height:0}
+ .medad-hero .container{padding-top:65px;padding-bottom:66px;gap:40px}
+ .medad-hero h1{font-size:clamp(38px,10vw,57px);line-height:1.55}
+ .hero-lead{font-size:14px;line-height:2.15}
+ .hero-showcase{width:100%;padding:20px 17px}
+ .intro-section{padding-block:76px 70px}
+ .features-section{padding-block:72px}
+ .section-heading-row{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:25px}
+ .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .feature-card{min-height:0;padding:17px 14px 20px}
+ .feature-card h3{font-size:15px;margin-top:16px}
+ .feature-card p{font-size:11px;line-height:1.9}
+ .feature-icon{width:39px;height:39px}
+ .journey-section{padding-block:75px}
+ .journey-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px;margin-top:34px}
+ .journey-step{min-height:150px;padding:16px 13px 0}
+ .final-cta{margin-bottom:55px;padding:29px 22px}
+ .admin-layout{padding-top:15px}
+ .admin-sidebar{border-radius:3px 13px 3px 13px}
+ .admin-launchpad{padding:17px 13px}
+ .admin-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-launch-card{min-height:70px;padding:10px;gap:8px}
+ .admin-launch-card b{font-size:10px}
+ .admin-launch-card small{font-size:9px}
+ .student-content{padding-top:16px}
+ .student-welcome{padding:22px 18px}
+ .student-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .student-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){
+ .feature-grid{grid-template-columns:1fr}
+ .journey-grid{grid-template-columns:1fr}
+ .admin-launch-grid{grid-template-columns:1fr}
+ .hero-trust{gap:10px}
+}

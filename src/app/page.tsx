@@ -8,21 +8,21 @@ import {buildProgramCalendarItems} from "@/lib/program-calendar";
 import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
 
 const defaultPillars = [
-  { icon: BookOpen, title: "مسارات علمية مرتبة", text: "دورات وسلاسل ومقررات تُعرض في بنية واضحة، حتى يعرف الطالب من أين يبدأ وإلى أين يمضي." },
-  { icon: Video, title: "محتوى في موضعه", text: "الدروس وموادها وروابطها واختباراتها ضمن صفحة الدورة، بدل تشتت الطالب بين صفحات متفرقة." },
-  { icon: CheckCircle2, title: "متابعة الإنجاز", text: "مساحة شخصية تجمع الدورات الملتحق بها، ونسبة التقدم، وما أتمّه الطالب وما بقي له." },
-  { icon: Award, title: "شهادات قابلة للتحقق", text: "إصدارات يدوية وآلية، بأرقام مستقلة ورمز تحقق وصفحة مخصصة لكل شهادة." },
-  { icon: Users, title: "إدارة تعليمية", text: "تنظيم الطلاب والتسجيلات والمحتوى من لوحة إدارة محمية بالصلاحيات." },
-  { icon: LibraryBig, title: "مكتبة ومواد إثرائية", text: "مساحة قابلة للتوسع لتجميع الكتب والملفات والمواد المرتبطة بالبرامج." },
-  { icon: CalendarDays, title: "مبادرات وتقويم", text: "مساحات للمشاركة العملية، ومواعيد البرامج واللقاءات والأنشطة في تقويم واحد." },
-  { icon: MessageCircle, title: "دعم وتواصل", text: "إجابات للأسئلة الشائعة، وقناة مباشرة لإرسال الاستفسارات والمقترحات إلى الإدارة." },
+  { icon: BookOpen, title: "مَسَارٌ يُحْكِمُ الْخُطَى", text: "مساراتٌ متآلفة، ومقرراتٌ متدرجة، وخطواتٌ معلومة؛ فلا يتيه الطالب بين البدايات، ولا ينقطع به الطريق عن غايته." },
+  { icon: Video, title: "مَعْرِفَةٌ تَجِدُ مَوْضِعَهَا", text: "تجتمع مادة الدرس ووسائله وتقويمه في موضعٍ واحد؛ لتبقى عناية المتعلم منصرفةً إلى الفهم والتحصيل، لا إلى ملاحقة الروابط." },
+  { icon: CheckCircle2, title: "أَثَرٌ يُرَى وَيُتَابَع", text: "موضعٌ يحفظ للطالب سيره: ما تلقّاه، وما أتمّه، وما ينتظره؛ فيعود إلى تعلّمه من حيث انتهى، لا من حيث بدأ." },
+  { icon: Award, title: "إِنْجَازٌ مَوْثُوق", text: "توثيقٌ للمنجزات بإصداراتٍ منضبطة، وأرقامٍ مستقلة، ووسائل تحقق تصون موثوقية الشهادة." },
+  { icon: Users, title: "عَمَلٌ يُدَارُ بِبَصِيرَة", text: "إدارةٌ تجمع شؤون البرامج والمنتسبين وفريق العمل، وتوزّع المسؤوليات بصلاحياتٍ واضحة ومساراتٍ قابلة للمتابعة." },
+  { icon: LibraryBig, title: "مَكْتَبَةٌ تُوَسِّعُ الْمَدَارِكَ", text: "وعاءٌ للكتب والمراجع والمواد المساندة، يقرّب مصادر المعرفة ويصلها بسياقاتها التعليمية." },
+  { icon: CalendarDays, title: "مَبَادَرَاتٌ تُحَوِّلُ الْعِلْمَ إِلَى عَمَل", text: "مبادراتٌ تنقل المعاني من حيّز التلقي إلى ميدان الممارسة، ومواعيدٌ تنتظم في تقويمٍ جامع." },
+  { icon: MessageCircle, title: "صِلَةٌ لَا تَنْقَطِع", text: "نافذةٌ للسؤال والاقتراح، وصلةٌ تحفظ وضوح التواصل بين المتعلم والقائمين على المنصة." },
 ];
 
 const defaultStages = [
-  { n: "01", title: "تعرّف إلى المسار", text: "استكشف البرامج والدورات، واقرأ وصف كل مسار ومحتواه." },
-  { n: "02", title: "التحق وابدأ", text: "سجّل دخولك، والتحق بالدورة المتاحة، وابدأ دروسك بالترتيب." },
-  { n: "03", title: "تابع تقدّمك", text: "أكمل الدروس والاختبارات، وارجع إلى مساحة الطالب لمراجعة إنجازك." },
-  { n: "04", title: "وثّق ثمرة التعلّم", text: "اعرض شهادتك الصادرة وشارك رابط التحقق الخاص بها." },
+  { n: "01", title: "تبيّن وجهتك", text: "تأمّل المسارات المتاحة، واستبصر مقاصدها ومقرراتها، واختر منها ما يلائم وجهتك." },
+  { n: "02", title: "اعقد العزم وابدأ", text: "التحق ببرنامجك، وخذ موضعك من أول الطريق، وامضِ في وحداته على ترتيبها." },
+  { n: "03", title: "لازم طريقك", text: "تابع دروسك وتطبيقاتك، واستعن بمساحتك لتتبين ما استقرّ وما يحتاج إلى مزيد عناية." },
+  { n: "04", title: "اجنِ ثمرة السعي", text: "احتفِ بإنجازك الموثّق، وشارك شهادتك برابطٍ يتيح التحقق منها." },
 ];
 
 export default async function Home() {
@@ -64,9 +64,9 @@ export default async function Home() {
         <div className="hero-ornament hero-ornament-one" /><div className="hero-ornament hero-ornament-two" />
         <div className="container relative z-10 grid items-center gap-12 py-20 md:grid-cols-[1.12fr_.88fr] md:py-28">
           <div className="max-w-2xl">
-            <div className="hero-kicker"><Sparkles size={15}/> {home.hero_eyebrow||"مَسَاحَةٌ لِلْعِلْمِ وَالْبِنَاءِ وَالْأَثَر"}</div>
-            <h1>{home.hero_title||"لِلْعِلْمِ خُطًى، وَلِلْأَثَرِ امْتِدَاد."}</h1>
-            <p className="hero-lead">{home.hero_description||"مِداد بيئة تعليمية تجمع البرامج والدورات ومحتواها، وتعين الطالب على متابعة رحلته العلمية، وتمنح العمل التعليمي مساحةً أوضح للتنظيم والإدارة."}</p>
+            <div className="hero-kicker"><Sparkles size={15}/> {home.hero_eyebrow||"مِنْ مَشْكَاةِ الْعِلْمِ… إِلَى سَعَةِ الْأَثَر"}</div>
+            <h1>{home.hero_title||"هُنَا يَتَشَكَّلُ الْعِلْمُ، وَيَمْتَدُّ أَثَرُهُ."}</h1>
+            <p className="hero-lead">{home.hero_description||"ليست المعرفة صفحاتٍ تُطوى؛ إنما بناءٌ يتدرّج، وبصيرةٌ تنمو، وعملٌ يترك في الحياة أثرًا. في مِداد تلتقي المسارات العلمية بالتعلّم المنظّم، وتجد كل خطوة موضعها."}</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/courses" className="hero-primary">تصفّح الدورات <ArrowLeft size={18}/></Link>
               <Link href="/register" className="hero-secondary">ابدأ رحلتك <ArrowUpLeft size={17}/></Link>
@@ -75,11 +75,11 @@ export default async function Home() {
           </div>
           <div className="hero-showcase" aria-label="مكونات الرحلة التعليمية">
             <div className="showcase-top"><span className="showcase-dot"/><span className="showcase-dot"/><span className="showcase-dot"/><small>رِحْلَتُكَ فِي مِداد</small></div>
-            <div className="showcase-heading"><span>مسار التعلّم</span><b>خطوة بعد خطوة</b></div>
-            <div className="showcase-course"><span className="showcase-icon"><BookMarked size={22}/></span><div><b>الدورات والمسارات</b><small>محتوى مرتب ووحدات واضحة</small></div><ArrowLeft size={17}/></div>
-            <div className="showcase-course"><span className="showcase-icon"><ListChecks size={22}/></span><div><b>الدروس والاختبارات</b><small>تعلّم، طبّق، وتابع إنجازك</small></div><ArrowLeft size={17}/></div>
-            <div className="showcase-course"><span className="showcase-icon"><Award size={22}/></span><div><b>الشهادات والإنجازات</b><small>إصدارات موثّقة قابلة للتحقق</small></div><ArrowLeft size={17}/></div>
-            <div className="showcase-foot"><span className="showcase-seal"><GraduationCap size={22}/></span><div><b>العلمُ بناءٌ متدرّج</b><small>ومع كل خطوة يزداد الأثر</small></div></div>
+            <div className="showcase-heading"><span>مَعَالِمُ الرِّحْلَة</span><b>منهجٌ يقود إلى أثر</b></div>
+            <div className="showcase-course"><span className="showcase-icon"><BookMarked size={22}/></span><div><b>مساراتٌ محكمة</b><small>مقرراتٌ متآلفة ومقاصد واضحة</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><ListChecks size={22}/></span><div><b>تعلّمٌ يتبعه تطبيق</b><small>افهم، ومارِس، وتفقّد حصيلتك</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><Award size={22}/></span><div><b>ثمرةٌ موثّقة</b><small>إنجازاتٌ تحفظها وسائل تحقق موثوقة</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-foot"><span className="showcase-seal"><GraduationCap size={22}/></span><div><b>العِلْمُ رِفْعَةٌ بِالتَّدَرُّج</b><small>وَبِكُلِّ خُطْوَةٍ يَتَّسِعُ الْأَثَر</small></div></div>
           </div>
         </div>
         <div className="hero-bottom-line"/>
@@ -89,24 +89,24 @@ export default async function Home() {
 
       {visibleSections.includes("about")&&<section id="about" style={sectionPosition("about")} className="container intro-section">
         <div className="section-eyebrow">مِنْ هُنَا تَبْدَأُ الرِّحْلَة</div>
-        <h2>{home.about_title||"منصةٌ تجمع أطرافَ الرحلة العلمية"}</h2>
-        <p>{home.about_description||"ليست الغاية أن تجد درسًا فحسب؛ بل أن تجد مسارًا مفهومًا، ومادةً منظمة، ومتابعةً تحفظ لك موضعك، وإدارةً تعين القائمين على البرامج على أداء رسالتهم."}</p>
+        <h2>{home.about_title||"لَيْسَتْ مُجَرَّدَ مَنْصَّة؛ بَلْ بِيئَةٌ لِلنُّمُوِّ وَالْبِنَاءِ"}</h2>
+        <p>{home.about_description||"نهيّئ للعلم طريقًا واضح المعالم: محتوى محرّر، ومسارات متآلفة، ومتابعة تحفظ سياق التعلّم، وأدوات تعين أهل العلم والعمل على إحكام ما يحملونه من رسالة."}</p>
       </section>}
 
       {visibleSections.includes("features")&&<section id="features" style={sectionPosition("features")} className="features-section">
         <div className="container">
-          <div className="section-heading-row"><div><div className="section-eyebrow">{home.features_eyebrow||"مَاذَا تَجِدُ فِي مِداد؟"}</div><h2>{home.features_title||"كلُّ خطوةٍ في موضعها"}</h2></div><p>{home.features_description||"بنية تعليمية وإدارية تنمو مع البرامج، وتضع وضوح التجربة وسهولة الوصول في المقدمة."}</p></div>
+          <div className="section-heading-row"><div><div className="section-eyebrow">{home.features_eyebrow||"مَاذَا تَجِدُ فِي مِداد؟"}</div><h2>{home.features_title||"تَفَاصِيلُ تَخْدِمُ الْغَايَة"}</h2></div><p>{home.features_description||"من أول الطريق إلى تمام الإنجاز؛ صُمّمت التفاصيل لتكون خادمةً للمعنى، لا عبئًا على صاحبه."}</p></div>
           <div className="feature-grid">{pillars.map((item, i) => { const Icon = item.icon; return <article className="feature-card" key={item.title}><div className="feature-card-top"><span className="feature-icon"><Icon size={22}/></span><span className="feature-number">0{i+1}</span></div><h3>{item.title}</h3><p>{item.text}</p></article>; })}</div>
         </div>
       </section>}
 
       {visibleSections.includes("journey")&&<section id="journey" style={sectionPosition("journey")} className="container journey-section">
-        <div className="section-eyebrow">{home.journey_eyebrow||"خُطُوَاتٌ وَاضِحَة"}</div><h2>{home.journey_title||"كيف تسير رحلتك؟"}</h2>
+        <div className="section-eyebrow">{home.journey_eyebrow||"خُطُوَاتٌ وَاضِحَة"}</div><h2>{home.journey_title||"مِنَ الْبِدَايَةِ إِلَى تَمَامِ الثَّمَرَة"}</h2>
         <div className="journey-grid">{stages.map((stage) => <article className="journey-step" key={stage.n}><span>{stage.n}</span><h3>{stage.title}</h3><p>{stage.text}</p></article>)}</div>
       </section>}
 
       {visibleSections.includes("cta")&&<section style={sectionPosition("cta")} className="container final-cta">
-        <div className="cta-pattern"/><div className="relative z-10"><span className="section-eyebrow text-[#e9cf91]">مِداد | يَسْرِي بِنُورِ الْيَقِين</span><h2>{home.cta_title||"اجعل لطلب العلم مسارًا، وللعمل الصالح أثرًا."}</h2><p>{home.cta_description||"ابدأ بالتعرّف إلى الدورات المتاحة، أو ادخل إلى مساحتك لمتابعة ما بدأت."}</p><div className="mt-7 flex flex-wrap gap-3"><Link href="/courses" className="cta-button">استكشف الدورات <ArrowLeft size={18}/></Link><Link href="/login" className="cta-link">دخول مساحة الطالب</Link></div></div>
+        <div className="cta-pattern"/><div className="relative z-10"><span className="section-eyebrow text-[#e9cf91]">مِداد | يَسْرِي بِنُورِ الْيَقِين</span><h2>{home.cta_title||"خُذْ مِنَ الْعِلْمِ نُورًا، وَاجْعَلْ لَهُ فِي الْعَمَلِ أَثَرًا."}</h2><p>{home.cta_description||"اختر مسارك، وأقبل على التعلّم، ودع لكل خطوةٍ أثرًا يُرى."}</p><div className="mt-7 flex flex-wrap gap-3"><Link href="/courses" className="cta-button">استكشف الدورات <ArrowLeft size={18}/></Link><Link href="/login" className="cta-link">دخول مساحة الطالب</Link></div></div>
       </section>}
       </div>
 
