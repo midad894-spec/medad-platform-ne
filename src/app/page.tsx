@@ -110,7 +110,21 @@ export default async function Home() {
       </section>}
       </div>
 
-      <footer className="site-footer"><div className="container flex flex-col items-center justify-between gap-4 py-8 text-center sm:flex-row sm:text-right"><Link href="/" className="brand-lockup footer-brand"><span className="brand-mark"><BookOpen size={21}/></span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link><p>مِداد © {new Date().getFullYear()} — منصةٌ للعلم والبناء والأثر</p><div className="flex flex-wrap justify-center gap-4 text-xs sm:justify-end"><Link href="/courses">الدورات</Link><Link href="/initiatives">المبادرات</Link><Link href="/calendar">التقويم</Link><Link href="/library">المكتبة</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/contact">تواصل معنا</Link><Link href="/login">تسجيل الدخول</Link><Link href="/register">إنشاء حساب</Link></div><FooterSocialLinks links={footerLinks}/></div></footer>
+      <footer className="site-footer site-footer-directory">
+        <div className="footer-top-rule" />
+        <div className="container footer-directory-grid">
+          <div className="footer-brand-column">
+            <Link href="/" className="brand-lockup footer-brand"><span className="brand-mark"><BookOpen size={23}/></span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link>
+            <p className="footer-manifesto">مساحةٌ للعلمِ والبناءِ والأثر؛ نقرّب فيها المسارات، وننظّم رحلة التعلّم، ونفتح للمعرفة طريقًا أوضح.</p>
+            <div className="footer-motto"><span>مِداد</span><i/> <span>يَسْرِي بِنُورِ الْيَقِين</span></div>
+          </div>
+          <nav className="footer-link-group" aria-label="روابط التعلّم"><h3>مسارات التعلّم</h3><Link href="/courses">الدورات العلمية</Link><Link href="/initiatives">المبادرات</Link><Link href="/challenges">التحديات</Link><Link href="/library">المكتبة والمواد</Link><Link href="/calendar">التقويم والمواعيد</Link></nav>
+          <nav className="footer-link-group" aria-label="روابط المنصة"><h3>في مِداد</h3><Link href="/announcements">الإعلانات</Link><Link href="/reviews">آراء المشاركين</Link><Link href="/verify">التحقق من الشهادات</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/contact">تواصل معنا</Link></nav>
+          <nav className="footer-link-group" aria-label="روابط الحساب"><h3>مساحتك</h3><Link href="/login">تسجيل الدخول</Link><Link href="/register">إنشاء حساب</Link><Link href="/dashboard">لوحة الطالب</Link><Link href="/certificates">الشهادات</Link></nav>
+        </div>
+        <div className="container footer-social-row"><div><h3>امتدادات مِداد</h3><p>تابع جديد البرامج والمواد عبر روابطنا.</p></div><FooterSocialLinks links={footerLinks}/></div>
+        <div className="footer-bottom"><div className="container footer-bottom-inner"><p>مِداد © {new Date().getFullYear()} — جميع الحقوق محفوظة.</p><span>للعلمِ خُطًى، وللأثرِ امتداد.</span><Link href="/">العودة إلى الأعلى ↑</Link></div></div>
+      </footer>
     </main>
   );
 }

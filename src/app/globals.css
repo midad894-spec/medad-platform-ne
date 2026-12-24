@@ -968,3 +968,32 @@ input,textarea,select{border-color:var(--line);color:var(--ink)}button{-webkit-t
 :where(.feature-card,.admin-panel,.student-panel){border-radius:16px}
 :where(.header-register,.hero-primary,.cta-button,.admin-course-form button){transition:transform .2s ease,background-color .2s ease,box-shadow .2s ease}
 :where(.header-register,.hero-primary,.cta-button,.admin-course-form button):hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(24,43,45,.14)}
+
+/* Structured footer directory */
+.site-footer-directory{position:relative;overflow:hidden;padding-top:0;background:radial-gradient(ellipse at 8% 0%,#b78a5330,transparent 35%),linear-gradient(145deg,#e8e1d3,#f0ecdf 55%,#e2e5d9);border-top:1px solid #d0c3ad;color:#29463a}
+.footer-top-rule{height:5px;background:linear-gradient(90deg,#18372f 0%,#477564 34%,#bd8756 68%,#e2c28c 100%)}
+.footer-directory-grid{display:grid;grid-template-columns:1.45fr repeat(3,minmax(130px,.72fr));gap:clamp(26px,4vw,58px);padding-block:58px 44px}
+.footer-brand-column{max-width:350px}
+.footer-brand .brand-mark{width:48px;height:48px}
+.footer-brand .brand-lockup b,.footer-brand b{font-family:"Noto Naskh Arabic","Geeza Pro",serif;font-size:28px;color:#19382f}
+.footer-manifesto{max-width:330px;margin-top:21px;color:#65766c;font-size:13px;line-height:2.25}
+.footer-motto{display:flex;align-items:center;gap:10px;margin-top:20px;color:#946d43;font-family:"Noto Naskh Arabic","Geeza Pro",serif;font-size:13px;font-weight:800}
+.footer-motto i{width:24px;height:1px;background:#bd8756}
+.footer-link-group{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+.footer-link-group h3,.footer-social-row h3{margin-bottom:7px;color:#1d4235;font-family:"Noto Naskh Arabic","Geeza Pro",serif;font-size:17px;font-weight:800}
+.footer-link-group a{position:relative;color:#64766b;font-size:12px;line-height:1.8;transition:color .18s,transform .18s}
+.footer-link-group a:before{content:"";position:absolute;right:0;bottom:-3px;width:0;height:1px;background:#bd8756;transition:width .18s}
+.footer-link-group a:hover{color:#285b49;transform:translateX(-2px)}
+.footer-link-group a:hover:before{width:100%}
+.footer-social-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:22px;border-top:1px solid #d5cbbb}
+.footer-social-row h3{margin:0 0 3px;font-size:15px}
+.footer-social-row p{color:#7c877e;font-size:11px}
+.footer-social-row>div:last-child{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.footer-social-row a{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;padding:0 12px;border:1px solid #d2d8cb;border-radius:999px;background:#fffdf7;color:#315e49;font-size:11px;transition:all .18s}
+.footer-social-row a:hover{border-color:#bd8756;background:#f7eee0;transform:translateY(-2px)}
+.footer-bottom{border-top:1px solid #d5cbbb;background:#e0d9ca88}
+.footer-bottom-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-block:17px}
+.footer-bottom-inner p,.footer-bottom-inner span,.footer-bottom-inner>a{color:#7b8177;font-size:10px}
+.footer-bottom-inner>a{color:#315e49;font-weight:800}
+@media(max-width:800px){.footer-directory-grid{grid-template-columns:1.2fr 1fr;gap:32px 24px;padding-block:42px 30px}.footer-brand-column{grid-column:1/-1;max-width:520px}.footer-manifesto{max-width:480px}}
+@media(max-width:520px){.footer-directory-grid{grid-template-columns:1fr 1fr;gap:28px 18px}.footer-brand-column{grid-column:1/-1}.footer-link-group{gap:11px}.footer-link-group h3{font-size:16px}.footer-social-row{align-items:flex-start;flex-direction:column}.footer-bottom-inner{align-items:flex-start;flex-wrap:wrap;gap:10px}.footer-bottom-inner p{width:100%}}
