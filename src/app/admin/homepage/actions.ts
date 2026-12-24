@@ -29,7 +29,7 @@ export async function saveHomepageContent(form:FormData){
   if(selected.length){const {data:valid,error}=await db.from("courses").select("id").in("id",selected).eq("published",true);if(error)throw new Error("تعذّر التحقق من الدورات المختارة: "+error.message);if((valid||[]).length!==selected.length)throw new Error("توجد دورة مختارة غير منشورة أو لم تعد متاحة.");}
   content.featured_course_ids=selected;
   const selectedInitiatives=Array.from(new Set(form.getAll("featured_initiative_ids").map(String).filter(Boolean)));
-  if(selectedInitiatives.length){const {data:valid,error}=await db.from("initiatives").select("id").in("id",selectedInitiatives).eq("status","published").eq("is_visible",true);if(error)throw new Error("تعذّر التحقق من المبادرات المختارة: "+error.message);if((valid||[]).length!==selectedInitiatives.length)throw new Error("توجد مبادرة مختارة غير منشورة أو مخفية.");}
+  if(selectedInitiatives.length){const {data:valid,error}=await db.from("initiatives").select("id").in("id",selectedInitiatives).in("status",["published","closed"]).eq("is_visible",true);if(error)throw new Error("تعذّر التحقق من المبادرات المختارة: "+error.message);if((valid||[]).length!==selectedInitiatives.length)throw new Error("توجد مبادرة مختارة غير منشورة أو مخفية.");}
   content.featured_initiative_ids=selectedInitiatives;
   const footerLinks=Array.from({length:6},(_,i)=>({label:text(form,"footer_label_"+i),url:text(form,"footer_url_"+i)})).filter(x=>x.label&&x.url);
   if(footerLinks.some(x=>x.label.length>50||x.url.length>500||!/^https:\/\//i.test(x.url)))throw new Error("روابط التذييل يجب أن تكون روابط HTTPS صحيحة، وعناوينها لا تتجاوز 50 حرفًا.");
