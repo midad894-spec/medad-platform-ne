@@ -46,8 +46,8 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{mo
   ...quizzesForMonth.map((quiz:any)=>{const attempt=attempts.get(quiz.id);return {id:"quiz-"+quiz.id,date:quiz.available_from,title:quiz.title,description:quiz.description,courseTitle:courseNames.get(quiz.course_id)||"دورة",kind:"quiz" as const,status:!attempt?"yellow" as const:attempt.passed?"green" as const:"red" as const,href:"/courses/"+quiz.course_id}}),
   ...(eventResult.data||[]).map((event:any)=>({id:"event-"+event.id,date:event.starts_at,title:event.title,description:event.description,kind:"event" as const,status:"neutral" as const,href:event.initiative_id?"/initiatives/"+event.initiative_id+"/calendar":"/calendar"}))
  ];
- const monthFirst=${year}-${String(monthNumber).padStart(2,"0")}-01;
- const monthLast=${year}-${String(monthNumber).padStart(2,"0")}-${String(new Date(Date.UTC(year,monthNumber,0)).getUTCDate()).padStart(2,"0")};
+ const monthFirst=`${year}-${String(monthNumber).padStart(2,"0")}-01`;
+ const monthLast=`${year}-${String(monthNumber).padStart(2,"0")}-${String(new Date(Date.UTC(year,monthNumber,0)).getUTCDate()).padStart(2,"0")}`;
  for(const participation of participations||[]){
   const initiative=participation.initiatives;
   if(participation.status!=="active"||!initiative?.tracking_enabled)continue;
