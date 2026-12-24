@@ -5,12 +5,20 @@ import {createClient} from "@/lib/supabase/server";
 export async function saveDailyLog(initiativeId:string,form:FormData){
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
  const note=String(form.get("note")||"").trim().slice(0,500);
+ const completed=String(form.get("completed")||"yes")==="yes";
+ const quantityRaw=String(form.get("quantity")||"").trim();
+ const quantity=quantityRaw===""?null:Number(quantityRaw);
+ if(quantity!==null&&(!Number.isInteger(quantity)||quantity<0||quantity>100000))throw new Error("أدخل عددًا صحيحًا بين صفر و100000.");
  const [{data:initiative},{data:participation}]=await Promise.all([
-  db.from("initiatives").select("id,tracking_enabled,is_visible,status").eq("id",initiativeId).maybeSingle(),
+  db.from("initiatives").select("id,tracking_enabled,is_visible,status,tracking_mode").eq("id",initiativeId).maybeSingle(),
   db.from("initiative_participations").select("id").eq("initiative_id",initiativeId).eq("user_id",user.id).eq("status","active").maybeSingle()
  ]);
  if(!initiative||!initiative.tracking_enabled||!participation)throw new Error("المتابعة غير متاحة لهذه المشاركة.");
- const {error}=await db.from("initiative_daily_logs").upsert({participation_id:participation.id,initiative_id:initiativeId,user_id:user.id,log_date:new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Qatar",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()),completed:true,note},{onConflict:"participation_id,log_date"});
- if(error)throw new Error("تعذر تسجيل الورد اليومي: "+error.message);
+ const mode=initiative.tracking_mode||"yes_no";
+ if(mode==="quantity"&&quantity===null)throw new Error("أدخل العدد الذي أنجزته اليوم.");
+ const finalCompleted=mode==="quantity"?(quantity||0)>0:completed;
+ const finalQuantity=mode==="yes_no"?null:quantity;
+ const {error}=await db.from("initiative_daily_logs").upsert({participation_id:participation.id,initiative_id:initiativeId,user_id:user.id,log_date:new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Qatar",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()),completed:finalCompleted,quantity:finalQuantity,note},{onConflict:"participation_id,log_date"});
+ if(error)throw new Error("تعذر تسجيل متابعة اليوم: "+error.message);
  revalidatePath("/initiatives/"+initiativeId);revalidatePath("/dashboard");
 }
