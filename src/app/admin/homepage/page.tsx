@@ -13,7 +13,7 @@ export default async function HomepageAdmin({searchParams}:{searchParams?:Promis
  const {db}=await requireStaffPermission("manage_homepage");const params=await searchParams;
  const [{data},{data:courses},{data:initiatives}]=await Promise.all([db.from("homepage_settings").select("content").eq("id",true).maybeSingle(),db.from("courses").select("id,title,description,published,starts_at,ends_at,cover_url").order("created_at",{ascending:false}),db.from("initiatives").select("id,title,status,is_visible,cover_url").order("created_at",{ascending:false})]);
  const c={...defaults,...(data?.content||{})} as typeof defaults & {pillars?:{title:string;text:string}[];stages?:{title:string;text:string}[];visible_sections?:string[];featured_course_ids?:string[];featured_initiative_ids?:string[]};
- const visible=c.visible_sections||["courses","calendar","reviews","about","features","journey","cta"];
+ const visible=c.visible_sections||["courses","initiatives","calendar","reviews","about","features","journey","cta"];
  const pillars=defaultPillars.map((x,i)=>c.pillars?.[i]||{title:x[0],text:x[1]});const stages=defaultStages.map((x,i)=>c.stages?.[i]||{title:x[0],text:x[1]});
  const selected=new Set(c.featured_course_ids||[]);const selectedInitiatives=new Set(c.featured_initiative_ids||[]);
  return <AdminFrame title="إدارة الصفحة الرئيسية" description="تحرير نصوص الواجهة وترتيب أقسامها واختيار ما يظهر للزوار؛ أما بيانات الدورات والمبادرات ومواعيدها فتُدار من صفحاتها الأصلية.">
