@@ -10,10 +10,13 @@ export async function saveDailyLog(initiativeId:string,form:FormData){
  const quantity=quantityRaw===""?null:Number(quantityRaw);
  if(quantity!==null&&(!Number.isInteger(quantity)||quantity<0||quantity>100000))throw new Error("أدخل عددًا صحيحًا بين صفر و100000.");
  const [{data:initiative},{data:participation}]=await Promise.all([
-  db.from("initiatives").select("id,tracking_enabled,is_visible,status,tracking_mode").eq("id",initiativeId).maybeSingle(),
+  db.from("initiatives").select("id,tracking_enabled,is_visible,status,tracking_mode,start_date,end_date").eq("id",initiativeId).maybeSingle(),
   db.from("initiative_participations").select("id").eq("initiative_id",initiativeId).eq("user_id",user.id).eq("status","active").maybeSingle()
  ]);
  if(!initiative||!initiative.tracking_enabled||!participation)throw new Error("المتابعة غير متاحة لهذه المشاركة.");
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Qatar",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ if(initiative.start_date&&today<initiative.start_date)throw new Error("لم يبدأ موعد المقرر اليومي لهذه المبادرة بعد.");
+ if(initiative.end_date&&today>initiative.end_date)throw new Error("انتهت مدة المبادرة، وأُغلقت المتابعة اليومية.");
  const mode=initiative.tracking_mode||"yes_no";
  if(mode==="quantity"&&quantity===null)throw new Error("أدخل العدد الذي أنجزته اليوم.");
  const finalCompleted=mode==="quantity"?(quantity||0)>0:completed;
