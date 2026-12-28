@@ -50,3 +50,23 @@ export async function setParticipantCompletion(participationId:string,completed:
  revalidatePath("/initiatives");
  revalidatePath("/dashboard");
 }
+
+export async function addHarvestPeriod(initiativeId:string,form:FormData){
+ const {db}=await context();
+ const title=String(form.get("title")||"").trim();
+ const type=String(form.get("harvest_type")||"secondary");
+ const start=String(form.get("start_date")||"");
+ const end=String(form.get("end_date")||"");
+ if(!title||!start||!end)throw new Error("عنوان الحصاد وبدايته ونهايته مطلوبة.");
+ if(end<start)throw new Error("نهاية فترة الحصاد يجب أن تأتي بعد بدايتها.");
+ if(type!=="primary"&&type!=="secondary")throw new Error("نوع الحصاد غير صحيح.");
+ const {error}=await db.from("initiative_harvest_periods").insert({initiative_id:initiativeId,title,harvest_type:type,start_date:start,end_date:end});
+ if(error)throw new Error("تعذر حفظ فترة الحصاد: "+error.message);
+ revalidatePath("/admin/initiatives/"+initiativeId+"/tracking");
+}
+export async function deleteHarvestPeriod(initiativeId:string,periodId:string){
+ const {db}=await context();
+ const {error}=await db.from("initiative_harvest_periods").delete().eq("id",periodId).eq("initiative_id",initiativeId);
+ if(error)throw new Error("تعذر حذف فترة الحصاد: "+error.message);
+ revalidatePath("/admin/initiatives/"+initiativeId+"/tracking");
+}
