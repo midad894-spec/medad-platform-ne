@@ -28,3 +28,7 @@ using (exists (
 ));
 comment on table public.initiative_harvest_periods is
   'Configured secondary (weekly/custom) and primary (overall) harvest periods for initiative nightly logs.';
+
+alter table public.initiatives drop constraint if exists initiatives_tracking_mode_check;
+alter table public.initiatives add constraint initiatives_tracking_mode_check
+  check (tracking_mode in ('yes_no','quantity','both','nightly'));
