@@ -6,7 +6,7 @@ export async function saveDailyLog(initiativeId:string,form:FormData){
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
  const note=String(form.get("note")||"").trim().slice(0,500);
  const completed=String(form.get("completed")||"yes")==="yes";
- const quantityRaw=String(form.get("quantity")||"").trim();
+ const quantityRaw=String(form.get("quantity")||"").trim().replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
  const quantity=quantityRaw===""?null:Number(quantityRaw);
  if(quantity!==null&&(!Number.isInteger(quantity)||quantity<0||quantity>100000))throw new Error("أدخل عددًا صحيحًا بين صفر و100000.");
  const [{data:initiative},{data:participation}]=await Promise.all([
@@ -18,9 +18,10 @@ export async function saveDailyLog(initiativeId:string,form:FormData){
  if(initiative.start_date&&today<initiative.start_date)throw new Error("لم يبدأ موعد المقرر اليومي لهذه المبادرة بعد.");
  if(initiative.end_date&&today>initiative.end_date)throw new Error("انتهت مدة المبادرة، وأُغلقت المتابعة اليومية.");
  const mode=initiative.tracking_mode||"yes_no";
- if(mode==="quantity"&&quantity===null)throw new Error("أدخل العدد الذي أنجزته اليوم.");
- const finalCompleted=mode==="quantity"?(quantity||0)>0:completed;
- const finalQuantity=mode==="yes_no"?null:quantity;
+ if(completed&&quantity===null)throw new Error("أدخل عدد الآيات التي قرأتها الليلة.");
+ if(completed&&quantity===0)throw new Error("إذا أقمت الليل فأدخل عدد الآيات التي قرأتها.");
+ const finalCompleted=completed;
+ const finalQuantity=completed?quantity:0;
  const {error}=await db.from("initiative_daily_logs").upsert({participation_id:participation.id,initiative_id:initiativeId,user_id:user.id,log_date:new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Qatar",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()),completed:finalCompleted,quantity:finalQuantity,note},{onConflict:"participation_id,log_date"});
  if(error)throw new Error("تعذر تسجيل متابعة اليوم: "+error.message);
  revalidatePath("/initiatives/"+initiativeId);revalidatePath("/dashboard");
