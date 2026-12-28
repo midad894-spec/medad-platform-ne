@@ -21,7 +21,6 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   {href:"/admin/initiatives",label:"المبادرات والأنشطة",icon:CalendarDays,permission:"manage_initiatives"},
   {href:"/admin/announcements",label:"الإعلانات والتنويهات",icon:Megaphone,permission:"manage_announcements"},
   {href:"/admin/notifications",label:"مركز الإشعارات",icon:Bell,permission:"manage_notifications"},
-  {href:"/admin/occasions",label:"المناسبات الإيمانية",icon:CalendarHeart,permission:"manage_homepage"},
   {href:"/admin/reports",label:"التقارير والتصدير",icon:FileSpreadsheet,permission:"view_reports"}
  ];
  const visible=items.filter(item=>isAdmin||permissions.includes(item.permission||""));
@@ -30,6 +29,7 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   <div className="sidebar-label">مساحة الإدارة</div>
   {isAdmin&&<Link href="/admin" aria-current={active("/admin")?"page":undefined} className={"admin-nav-link"+(active("/admin")?" active":"")}><LayoutDashboard size={18}/>الرئيسية{active("/admin")&&<span/>}</Link>}
   {visible.map(item=>{const Icon=item.icon;const selected=active(item.href);return <Link key={item.href} href={item.href} aria-current={selected?"page":undefined} className={"admin-nav-link"+(selected?" active":"")}><Icon size={18}/>{item.label}{selected&&<span/>}</Link>})}
+  {isAdmin&&<Link href="/admin/occasions" aria-current={active("/admin/occasions")?"page":undefined} className={"admin-nav-link"+(active("/admin/occasions")?" active":"")}><CalendarHeart size={18}/>المناسبات الإيمانية{active("/admin/occasions")&&<span/>}</Link>}
   {(isAdmin||permissions.includes("manage_homepage"))&&<Link href="/admin/homepage" aria-current={active("/admin/homepage")?"page":undefined} className={"admin-nav-link"+(active("/admin/homepage")?" active":"")}><PanelsTopLeft size={18}/>إدارة الصفحة الرئيسية{active("/admin/homepage")&&<span/>}</Link>}{(isAdmin||permissions.includes("manage_dashboard_layout"))&&<Link href="/admin/dashboard-layout" aria-current={active("/admin/dashboard-layout")?"page":undefined} className={"admin-nav-link"+(active("/admin/dashboard-layout")?" active":"")}><Settings2 size={18}/>ترتيب لوحة الطالب{active("/admin/dashboard-layout")&&<span/>}</Link>}{isAdmin&&<><div className="sidebar-divider"/><div className="sidebar-label">إدارة الصلاحيات</div><Link href="/admin/staff-access" aria-current={active("/admin/staff-access")?"page":undefined} className={"admin-nav-link"+(active("/admin/staff-access")?" active":"")}><ShieldCheck size={18}/>صلاحيات المشرفين{active("/admin/staff-access")&&<span/>}</Link></>}
   <div className="sidebar-divider"/><div className="sidebar-label">إدارة المحتوى</div><Link href="/courses" className="admin-nav-link"><BookOpen size={18}/>معاينة الدورات</Link>
  </aside>;
