@@ -1,4 +1,4 @@
-import {MoonStar,Sparkles,Star} from "lucide-react";
+
 type Occasion="ramadan"|"eid_fitr"|"eid_adha";
 const content:Record<Occasion,{title:string;subtitle:string;mark:string}>={
  ramadan:{title:"رَمَضَانُ كَرِيم",subtitle:"شَهْرُ الْقُرْآنِ وَالْغُفْرَان",mark:"☾"},
