@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck,MessageCircle,Settings2,PanelsTopLeft} from "lucide-react";
+import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck,MessageCircle,Settings2,PanelsTopLeft,CalendarHeart} from "lucide-react";
 
 type Item={href:string;label:string;permission?:string;icon:any};
 export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;permissions:string[]}){
@@ -21,6 +21,7 @@ export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;p
   {href:"/admin/initiatives",label:"المبادرات والأنشطة",icon:CalendarDays,permission:"manage_initiatives"},
   {href:"/admin/announcements",label:"الإعلانات والتنويهات",icon:Megaphone,permission:"manage_announcements"},
   {href:"/admin/notifications",label:"مركز الإشعارات",icon:Bell,permission:"manage_notifications"},
+  {href:"/admin/occasions",label:"المناسبات الإيمانية",icon:CalendarHeart,permission:"manage_homepage"},
   {href:"/admin/reports",label:"التقارير والتصدير",icon:FileSpreadsheet,permission:"view_reports"}
  ];
  const visible=items.filter(item=>isAdmin||permissions.includes(item.permission||""));
