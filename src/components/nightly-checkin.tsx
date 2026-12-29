@@ -21,9 +21,9 @@ export default function NightlyCheckin({initiativeId,initialQuantity,initialComp
    </div>
   </div>
   <div className="rounded-2xl border border-[#e7e1d2] p-4">
-   <label className="mb-3 block text-sm font-extrabold text-[#214631]">عدد الآيات التي قرأتها في الصلاة</label>
+   <label className="mb-3 block text-sm font-extrabold text-[#214631]">عدد الآيات التي قرأتها في الصلاة</label><p className="mb-3 text-xs leading-6 text-stone-500">اختر مقدارًا سريعًا أو أدخل عددًا مخصصًا بنفسك.</p>
    <div className="mb-3 grid grid-cols-3 gap-2">{presets.map(n=><button key={n} type="button" disabled={completed!==true} onClick={()=>setQuantity(String(n))} className={quantity===String(n)?"rounded-xl border border-[#8eae91] bg-[#e9f3e8] px-2 py-3 text-base font-black text-[#205b36] disabled:opacity-40":"rounded-xl border border-[#e5e0d4] bg-[#fbfaf5] px-2 py-3 text-base font-black text-[#31533d] disabled:opacity-40"}>{n.toLocaleString("en-US")}</button>)}</div>
-   <input type="text" inputMode="numeric" value={quantity} onChange={e=>setQuantity(normalizeDigits(e.target.value))} disabled={!completed} placeholder="أو اكتب العدد: ١٠ / 100 / ١٠٠٠" className="w-full rounded-xl border border-[#e0e5da] bg-white p-3 text-sm text-[#244633] outline-none focus:border-[#86a68c] disabled:bg-stone-100"/>
+   <input type="text" inputMode="numeric" value={quantity} onChange={e=>setQuantity(normalizeDigits(e.target.value))} disabled={!completed} placeholder="اكتب عددًا مخصصًا: مثل ٢٥٠ أو ١٥٠٠" className="w-full rounded-xl border border-[#e0e5da] bg-white p-3 text-sm text-[#244633] outline-none focus:border-[#86a68c] disabled:bg-stone-100"/>
    <p className="mt-2 text-[11px] text-stone-500">يمكنك إدخال الأرقام العربية أو الإنجليزية، والعدد قابل للتعديل.</p>
   </div>
   <label className="grid gap-2 text-xs font-bold text-[#315b41]">ملحوظة (اختيارية)<textarea name="note" rows={2} maxLength={500} value={note} onChange={e=>setNote(e.target.value)} className="w-full rounded-xl border border-[#e0e5da] bg-white p-3 text-sm font-normal text-[#244633]"/></label>
