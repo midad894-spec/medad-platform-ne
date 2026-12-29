@@ -1445,3 +1445,30 @@ body{
  .courses-search-panel>button{padding:0 12px}
  .courses-results-line,.initiatives-results-line{font-size:9px}
 }
+
+
+/* Course and initiative discovery: clear availability, enrollment and next steps */
+.course-carousel-actions{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:15px}
+.course-carousel-card .content-carousel-body>.course-carousel-actions>a{margin-top:0}
+.course-carousel-card .content-carousel-body>.course-carousel-actions>.course-calendar-link{justify-content:center;border:1px solid #dfe7dc;background:#f7faf5;color:#41694a}
+.course-enrolled-pill{background:#e7f2e6!important;color:#326541!important}
+.course-ended-pill{background:#f5e9e4!important;color:#955a47!important}
+.initiatives-view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 15px}
+.initiatives-view-tabs a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 15px;border:1px solid #e2e5db;border-radius:999px;background:#fffefa;color:#647468;font-size:11px;font-weight:800;transition:background .18s,border-color .18s,color .18s}
+.initiatives-view-tabs a.active{border-color:#174832;background:#174832;color:#fff}
+.initiative-card-actions{display:grid;gap:9px;margin-top:16px}
+.initiative-card-actions form{width:100%}
+.initiative-details-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border:1px solid #dfe6dc;border-radius:12px;background:#fff;color:#41694a;font-size:11px;font-weight:850}
+.initiative-joined-tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:#e8f2e7;padding:5px 9px;color:#326541;font-size:9px;font-weight:800}
+.initiative-tile .course-tile-content{display:flex;min-height:360px;flex-direction:column}
+.initiative-tile .initiative-card-actions{margin-top:auto;padding-top:15px}
+.initiative-tile .initiative-dates>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){
+ .initiatives-view-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .initiatives-view-tabs a{padding:8px 5px;font-size:9px}
+ .initiative-tile .course-tile-content{min-height:0}
+ .initiative-tile .initiative-card-actions{padding-top:12px}
+ .initiative-tile .initiative-dates{gap:6px}
+ .initiative-tile .initiative-dates>span{padding:8px}
+ .course-carousel-actions{gap:7px}
+}
