@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useState,type FormEvent} from "react";
 import {CheckCircle2,MoonStar,Sparkles,LoaderCircle} from "lucide-react";
 import {saveDailyLog} from "@/app/initiatives/[id]/actions";
 
@@ -35,7 +35,7 @@ export default function NightlyCheckin({initiativeId,initialLogs}:{initiativeId:
  const unchanged=!!baseline&&same(current,baseline);
  const dirty=!!baseline&&!unchanged;
  const canSave=completed!==null&&(!completed||!!quantity&&Number(quantity)<=100000)&&!saving&&(!baseline||dirty);
- async function handleSubmit(event:React.FormEvent<HTMLFormElement>){
+ async function handleSubmit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!canSave)return;
   setSaving(true);
   const form=new FormData(event.currentTarget);form.set("completed",completed===true?"yes":"no");form.set("quantity",quantity);form.set("timeZone",timeZone);form.set("note",note);
