@@ -6,7 +6,7 @@ type NameLayout={x:number;y:number;fontSize:number;color:string;fontFamily:strin
 const DEFAULT_NAME:NameLayout={x:50,y:52,fontSize:30,color:"#173f2d",fontFamily:"Arial",align:"center",bold:true};
 export default async function CertificatePage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
- const {data:c}=await db.from("certificates").select("id,user_id,student_id,template_id,issue_type,certificate_number,issued_at,revoked_at,pdf_path,metadata,profiles!certificates_student_id_fkey(full_name),courses(title),initiatives(title)").eq("id",id).maybeSingle();
+ const {data:c}=await db.from("certificates").select("id,user_id,student_id,template_id,issue_type,certificate_number,issued_at,available_at,revoked_at,pdf_path,metadata,profiles!certificates_student_id_fkey(full_name),courses(title),initiatives(title)").eq("id",id).maybeSingle();
  if(!c)notFound();if((c as any).available_at&&new Date((c as any).available_at)>new Date()){if((c as any).user_id===user.id||(c as any).student_id===user.id)redirect("/dashboard");notFound();}const {data:p}=await db.from("profiles").select("role").eq("id",user.id).single();
  if(c.user_id!==user.id&&c.student_id!==user.id&&p?.role!=="admin")redirect("/dashboard");
  let template:any=null;
