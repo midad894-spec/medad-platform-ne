@@ -5,7 +5,7 @@ import MonthlyLearningCalendar,{type LearningCalendarItem} from "@/components/mo
 import {ArrowRight,BookOpen,CalendarDays} from "lucide-react";
 
 function validMonth(value?:string){
- if(!value||!/^\\d{4}-\\d{2}$/.test(value))return new Date();
+ if(!value||!/^\d{4}-\d{2}$/.test(value))return new Date();
  const [year,month]=value.split("-").map(Number);
  return month>=1&&month<=12&&year>=2000&&year<=2100?new Date(Date.UTC(year,month-1,1)):new Date();
 }
