@@ -19,7 +19,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{mo
   ...enrolledRows.filter((row:any)=>row.courses?.id).map((row:any)=>supabase.rpc("issue_certificate_if_eligible",{p_course_id:row.courses.id})),
   ...(participations||[]).filter((row:any)=>row.status==="completed"||Number(row.progress)>=100).map((row:any)=>supabase.rpc("issue_initiative_certificate_if_eligible",{p_initiative_id:row.initiatives?.id}))
  ]);
- const {data:certs}=await supabase.from("certificates").select("id,certificate_number,issued_at,courses(title),initiatives(title)").eq("user_id",user.id).is("revoked_at",null).order("issued_at",{ascending:false});
+ const {data:certs}=await supabase.from("certificates").select("id,certificate_number,issued_at,courses(title),initiatives(title)").eq("user_id",user.id).is("revoked_at",null).or("available_at.is.null,available_at.lte."+new Date().toISOString()).order("issued_at",{ascending:false});
  const enrolledCourses=(enrollments||[]).filter((row:any)=>["active","completed"].includes(row.status)).map((row:any)=>row.courses).filter(Boolean);
  const courseIds=enrolledCourses.map((course:any)=>course.id);
  const [lessonResult,quizResult,eventResult]=await Promise.all([
