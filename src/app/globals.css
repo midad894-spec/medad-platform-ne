@@ -1575,3 +1575,26 @@ input:focus,textarea:focus,select:focus{border-color:#8AA894;box-shadow:0 0 0 3p
  .admin-stat-card b{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Shared navigation and component polish */
+.mobile-quick-nav{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:10px 14px;scrollbar-width:none;overscroll-behavior-inline:contain}
+.mobile-quick-nav::-webkit-scrollbar{display:none}
+.mobile-quick-nav a{flex:0 0 auto;border:1px solid #E5E0D3;border-radius:999px;background:#FFFEFA;padding:7px 13px;color:#315B42;font-size:11px;font-weight:700}
+.mobile-quick-nav a:hover{background:#EAF0E8;border-color:#C5D5C8}
+.hero-verse-card{background:linear-gradient(155deg,#FFFEFA,#F3F0E6);border:1px solid #E8C77F99;box-shadow:0 24px 65px #071B1050}
+.hero-verse-label,.hero-verse-reference{color:#98763A}
+.hero-verse-text{color:#123D2C;font-family:"Amiri",serif}
+.admin-page-heading .section-eyebrow{color:#98763A}
+.admin-text-link{color:#24583D}
+.admin-date-chip{background:#FFFEFA;border-color:#E5E0D3;color:#536B5A}
+.admin-live-dot{background:#6D9A70}
+.admin-panel-icon{background:#F3F0E6;color:#98763A}
+.admin-course-symbol{background:#E8EFE7;color:#315B42}
+input[type=checkbox]{accent-color:#174B36}
+@media(max-width:767px){
+ .site-header .container{height:70px}
+ .site-header nav{display:none}
+ .mobile-quick-nav{position:sticky;top:0;z-index:19}
+ .hero-verse-card{margin-inline:auto;width:min(100%,460px)}
+ .admin-sidebar{overflow-x:auto}
+}
