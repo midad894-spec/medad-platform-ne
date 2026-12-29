@@ -30,7 +30,7 @@ export async function saveDailyLog(initiativeId:string,form:FormData){
  if(mode==="nightly"&&completed&&quantity===0)throw new Error("إذا أقمت الليل فأدخل عدد الآيات التي قرأتها.");
  const finalCompleted=mode==="nightly"?completed:(mode==="quantity"?(quantity||0)>0:completed);
  const finalQuantity=mode==="yes_no"?null:(mode==="nightly"?(completed?quantity:0):quantity);
- const {error}=await db.from("initiative_daily_logs").upsert({participation_id:participation.id,initiative_id:initiativeId,user_id:user.id,log_date:new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Qatar",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()),completed:finalCompleted,quantity:finalQuantity,note},{onConflict:"participation_id,log_date"});
+ const {error}=await db.from("initiative_daily_logs").upsert({participation_id:participation.id,initiative_id:initiativeId,user_id:user.id,log_date:today,completed:finalCompleted,quantity:finalQuantity,note},{onConflict:"participation_id,log_date"});
  if(error)throw new Error("تعذر تسجيل متابعة اليوم: "+error.message);
  revalidatePath("/initiatives/"+initiativeId);revalidatePath("/dashboard");
 }
