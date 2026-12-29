@@ -25,7 +25,7 @@ export default async function InitiativeCalendar({params,searchParams}:{params:P
   }
  }
  const scheduleRows=[...rows,...dailyRows];
- const selectedDate=q.day&&/^\\d{4}-\\d{2}-\\d{2}$/.test(q.day)&&q.day.slice(0,7)===valid?q.day:null;
+ const selectedDate=q.day&&/^\d{4}-\d{2}-\d{2}$/.test(q.day)&&q.day.slice(0,7)===valid?q.day:null;
  const selectedRows=selectedDate?((map.get(selectedDate)||[]).slice()):[];
  const days=Array.from({length:42},(_,i)=>new Date(gridStart.getTime()+i*86400000+12*60*60*1000));
  const map=new Map<string,any[]>();
