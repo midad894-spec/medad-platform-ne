@@ -6,7 +6,7 @@ import HomepageFeaturedInitiatives from "@/components/homepage-featured-initiati
 import HomepageCalendar from "@/components/homepage-calendar";
 import FooterSocialLinks from "@/components/footer-social-links";
 import {buildProgramCalendarItems} from "@/lib/program-calendar";
-import { ArrowLeft, ArrowUpLeft, Award, BookOpen, CalendarDays, CheckCircle2, Compass, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Award, BookOpen, CalendarDays, CheckCircle2, LibraryBig, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
 
 const defaultPillars = [
   { icon: BookOpen, title: "مسارات علمية مرتبة", text: "دورات وسلاسل ومقررات تُعرض في بنية واضحة، حتى يعرف الطالب من أين يبدأ وإلى أين يمضي." },
