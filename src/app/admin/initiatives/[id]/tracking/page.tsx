@@ -2,7 +2,7 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {requireStaffPermission} from "@/lib/admin-access";
 import AdminFrame from "@/components/admin-frame";
-import {CalendarCheck,ArrowRight,Users,CheckCircle2,Clock3,BookOpen,BarChart3} from "lucide-react";
+import {CalendarCheck,ArrowRight,Users,CheckCircle2,Clock3,BookOpen,BarChart3,MoonStar,Settings2,AlertCircle} from "lucide-react";
 import {setParticipantCompletion,addHarvestPeriod,deleteHarvestPeriod} from "@/app/admin/initiatives/actions";
 
 function dateLabel(value:string){return new Date(value+"T12:00:00+03:00").toLocaleDateString("ar-QA",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Qatar"});}
@@ -15,6 +15,19 @@ export default async function InitiativeTrackingAdmin({params}:{params:Promise<{
  const completedLogs=(logs||[]).filter((x:any)=>x.completed);const totalVerses=completedLogs.reduce((sum:number,x:any)=>sum+(Number(x.quantity)||0),0);const missedLogs=(logs||[]).filter((x:any)=>!x.completed).length;
  return <AdminFrame title="متابعة المبادرة" description={"متابعة ليالي القيام وحصاد الآيات للمشاركين في: "+initiative.title}>
  <div className="mb-4 flex flex-wrap gap-3"><Link href="/admin/initiatives" className="student-more"><ArrowRight size={15}/> العودة إلى المبادرات</Link><Link href={"/initiatives/"+id+"/calendar"} target="_blank" className="student-more">تقويم المبادرة</Link></div>
+ <section className="admin-panel mt-4 border-[#d9e3d7] bg-gradient-to-l from-[#f1f6ef] to-[#fffefa]">
+  <div className="flex flex-wrap items-start justify-between gap-4">
+   <div className="flex min-w-0 items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#e1ecdf] text-[#245d3b]"><MoonStar size={22}/></span><div><span className="section-eyebrow">تهيئة المشاركة</span><h2 className="mt-1 text-lg font-extrabold text-[#214631]">إعدادات المقرر وجاهزية المتابعة</h2><p className="mt-1 text-xs leading-6 text-stone-600">{initiative.tracking_enabled?"المتابعة مفعّلة للمشاركين. تأكد من طريقة التسجيل وفترات الحصاد قبل الإعلان عن بدء المشاركة.":"المتابعة اليومية غير مفعّلة؛ لن يظهر نموذج التسجيل للمشاركين."}</p></div></div>
+   <Link href="/admin/initiatives" className="inline-flex items-center gap-2 rounded-xl border border-[#d5dfd3] bg-white px-4 py-2.5 text-xs font-bold text-[#315b41]"><Settings2 size={15}/> إعدادات المبادرة</Link>
+  </div>
+  <div className="mt-4 grid gap-2 sm:grid-cols-3">
+   <div className="rounded-xl border border-[#e2e8df] bg-white p-3"><small className="text-[10px] text-stone-500">حالة المتابعة</small><b className="mt-1 block text-sm text-[#214631]">{initiative.tracking_enabled?"مفعّلة":"متوقفة"}</b></div>
+   <div className="rounded-xl border border-[#e2e8df] bg-white p-3"><small className="text-[10px] text-stone-500">طريقة التسجيل</small><b className="mt-1 block text-sm text-[#214631]">{initiative.tracking_mode==="nightly"?"قيام الليل وعدد الآيات":initiative.tracking_mode==="quantity"?"عدد أو كمية":initiative.tracking_mode==="both"?"حالة الإنجاز والعدد":"نعم / لا"}</b></div>
+   <div className="rounded-xl border border-[#e2e8df] bg-white p-3"><small className="text-[10px] text-stone-500">مدة المبادرة</small><b className="mt-1 block text-sm text-[#214631]">{initiative.start_date||"غير محددة"} — {initiative.end_date||"غير محددة"}</b></div>
+  </div>
+  {initiative.tracking_mode==="nightly"&&<p className="mt-3 flex items-start gap-2 rounded-xl border border-[#e7dfc9] bg-[#fffdf6] p-3 text-xs leading-6 text-[#705b32]"><AlertCircle size={16} className="mt-0.5 shrink-0"/> يظهر للمشارك اختيار «قمت الليل / لم أقم»، ثم مقادير ١٠ و١٠٠ و١٠٠٠ آية أو إدخال عدد مخصص. أضف فترات الحصاد أدناه ليظهر حصاد كل فترة في صفحة المشارك.</p>}
+  {initiative.tracking_mode==="nightly"&&periods?.length===0&&<p className="mt-2 text-xs font-bold text-[#9a6540]">لم تُنشأ فترات حصاد بعد؛ أضف حصادًا أساسيًا وفترات مرحلية قبل إعلان النتائج.</p>}
+ </section>
  <div className="admin-stat-grid"><article className="admin-stat-card"><span className="admin-stat-icon"><Users size={20}/></span><div><small>عدد المشاركين</small><b>{participants?.length||0}</b></div></article><article className="admin-stat-card"><span className="admin-stat-icon"><CalendarCheck size={20}/></span><div><small>ليالٍ أُنجزت</small><b>{completedLogs.length}</b></div></article><article className="admin-stat-card"><span className="admin-stat-icon"><BookOpen size={20}/></span><div><small>مجموع الآيات الكلي</small><b>{totalVerses.toLocaleString("en-US")}</b></div></article><article className="admin-stat-card"><span className="admin-stat-icon"><Clock3 size={20}/></span><div><small>ليالٍ لم يُقم فيها</small><b>{missedLogs}</b></div></article></div>
  <section className="admin-panel mt-4"><div className="admin-panel-heading"><div><span className="section-eyebrow">الحصاد العام</span><h2>حصاد المبادرة الكلي</h2><p className="mt-1 text-xs text-stone-500">إجمالي الآيات المسجلة في جميع ليالي المبادرة، لجميع المشاركين.</p></div><span className="admin-panel-icon"><BarChart3 size={20}/></span></div><div className="rounded-2xl border border-[#d8e4d5] bg-[#f2f7ef] p-5"><b className="block text-3xl text-[#205b36]">{totalVerses.toLocaleString("en-US")}</b><span className="mt-1 block text-xs font-bold text-[#52745a]">آية في الحصاد العام</span></div></section>
  <section className="admin-panel mt-4"><div className="admin-panel-heading"><div><span className="section-eyebrow">تقسيم الحصاد</span><h2>حصاد ثانوي وحصاد أساسي</h2><p className="mt-1 text-xs text-stone-500">أنشئ حصادًا أسبوعيًا أو لفترة محددة، أو حصادًا أساسيًا يغطي المدة التي تختارها.</p></div><span className="admin-panel-icon"><BarChart3 size={20}/></span></div>
