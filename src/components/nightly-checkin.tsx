@@ -13,7 +13,7 @@ function localNightDate(date:Date,timeZone:string){
  return new Date(Date.UTC(y,m-1,d-(h<17?1:0))).toISOString().slice(0,10);
 }
 function same(a:{completed:boolean|null;quantity:string;note:string},b:{completed:boolean|null;quantity:string;note:string}){return a.completed===b.completed&&a.quantity===b.quantity&&a.note===b.note;}
-export default function NightlyCheckin({initiativeId,initialLogs}:{initiativeId:string;initialLogs:DailyLog[]}){
+export default function NightlyCheckin({initiativeId,initialLogs,startDate,endDate}:{initiativeId:string;initialLogs:DailyLog[];startDate:string|null;endDate:string|null}){
  const timeZone=useMemo(()=>Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",[]);
  const [now,setNow]=useState(()=>new Date());
  const nightDate=localNightDate(now,timeZone);
@@ -32,9 +32,10 @@ export default function NightlyCheckin({initiativeId,initialLogs}:{initiativeId:
  },[nightDate,initialLogs]);
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(null),3200);return()=>window.clearTimeout(timer);},[toast]);
  const current={completed,quantity,note};
+ const withinDates=(!startDate||nightDate>=startDate)&&(!endDate||nightDate<=endDate);
  const unchanged=!!baseline&&same(current,baseline);
  const dirty=!!baseline&&!unchanged;
- const canSave=completed!==null&&(!completed||!!quantity&&Number(quantity)<=100000)&&!saving&&(!baseline||dirty);
+ const canSave=withinDates&&completed!==null&&(!completed||!!quantity&&Number(quantity)<=100000)&&!saving&&(!baseline||dirty);
  async function handleSubmit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!canSave)return;
   setSaving(true);
@@ -51,6 +52,7 @@ export default function NightlyCheckin({initiativeId,initialLogs}:{initiativeId:
   <input type="hidden" name="completed" value={completed===true?"yes":"no"}/>
   <input type="hidden" name="quantity" value={quantity}/>
   <input type="hidden" name="timeZone" value={timeZone}/>
+  {!withinDates&&<div role="status" className="rounded-xl border border-[#e5e0d4] bg-[#f7f5ee] p-3 text-xs font-bold text-stone-600">{startDate&&nightDate<startDate?"لم تبدأ المتابعة بعد. تبدأ في "+startDate:"انتهت مدة المتابعة اليومية لهذه المبادرة."}</div>}
   <div className="rounded-2xl border border-[#e7e1d2] bg-[#fbfaf5] p-4">
    <div className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#214631]"><MoonStar size={18}/> إقرار الليلة</div>
    <p className="mb-3 text-xs leading-6 text-stone-600">هل أقمتَ الليل هذه الليلة؟ تُحتسب الليلة من الخامسة مساءً حتى ما قبل الخامسة مساءً من اليوم التالي، وفق توقيت جهازك المحلي.</p>
