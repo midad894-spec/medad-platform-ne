@@ -19,7 +19,7 @@ export default async function InitiativeCalendar({params,searchParams}:{params:P
    const cursor=new Date(from+"T12:00:00Z"),last=new Date(until+"T12:00:00Z");
    while(cursor<=last){
     const date=cursor.toISOString().slice(0,10);
-    const log:any=logMap.get(date);const isPast=date<key(new Date());const status=log?(log.completed?"green":"red"):(isPast?"yellow":"neutral");dailyRows.push({id:"daily-"+date,title:initiative.tracking_title||"المقرر اليومي",description:initiative.tracking_description||"",date,daily:true,status,quantity:log?.quantity??null,starts_at:date+"T00:00:00+03:00"});
+    const log:any=logMap.get(date);const isPast=date<key(new Date());const status=log?(log.completed?"green":"red"):(participation&&isPast?"yellow":"neutral");dailyRows.push({id:"daily-"+date,title:initiative.tracking_title||"المقرر اليومي",description:initiative.tracking_description||"",date,daily:true,status,quantity:log?.quantity??null,starts_at:date+"T00:00:00+03:00"});
     cursor.setUTCDate(cursor.getUTCDate()+1);
    }
   }
