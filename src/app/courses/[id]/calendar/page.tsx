@@ -24,11 +24,11 @@ export default async function CourseCalendar({params,searchParams}:{params:Promi
  if(!course)notFound();
  if(!enrollment)redirect("/courses/"+id);
  const [{data:lessons},{data:quizzes},{data:events}]=await Promise.all([
-  db.from("lessons").select("id,title,description,release_at,course_id").eq("course_id",id).not("release_at","is",null).gte("release_at",monthStart.toISOString()).lt("release_at",monthEnd.toISOString()).order("release_at"),
+  db.rpc("get_course_lesson_outline",{p_course_id:id}),
   db.from("quizzes").select("id,title,description,available_from,course_id").eq("course_id",id).eq("published",true).not("available_from","is",null).gte("available_from",monthStart.toISOString()).lt("available_from",monthEnd.toISOString()).order("available_from"),
   db.from("activities").select("id,title,description,starts_at").eq("course_id",id).eq("is_published",true).eq("is_visible",true).not("starts_at","is",null).gte("starts_at",monthStart.toISOString()).lt("starts_at",monthEnd.toISOString()).order("starts_at")
  ]);
- const lessonIds=(lessons||[]).map((item:any)=>item.id),quizIds=(quizzes||[]).map((item:any)=>item.id);
+ const visibleLessons=(lessons||[]).filter((item:any)=>item.release_at&&new Date(item.release_at)>=monthStart&&new Date(item.release_at)<monthEnd);const lessonIds=visibleLessons.map((item:any)=>item.id),quizIds=(quizzes||[]).map((item:any)=>item.id);
  const [{data:doneRows},{data:attemptRows}]=await Promise.all([
   lessonIds.length?db.from("lesson_progress").select("lesson_id").eq("student_id",user.id).in("lesson_id",lessonIds):Promise.resolve({data:[] as any[]}),
   quizIds.length?db.from("quiz_attempts").select("quiz_id,passed,submitted_at").eq("student_id",user.id).in("quiz_id",quizIds).order("submitted_at",{ascending:false}):Promise.resolve({data:[] as any[]})
@@ -36,7 +36,7 @@ export default async function CourseCalendar({params,searchParams}:{params:Promi
  const done=new Set((doneRows||[]).map((row:any)=>row.lesson_id));const attempts=new Map<string,any>();
  for(const row of attemptRows||[])if(!attempts.has(row.quiz_id))attempts.set(row.quiz_id,row);
  const items:LearningCalendarItem[]=[
-  ...(lessons||[]).map((item:any)=>({id:"lesson-"+item.id,date:item.release_at,title:item.title,description:item.description,courseTitle:course.title,kind:"lesson" as const,status:done.has(item.id)?"green" as const:"red" as const,href:"/learn/"+item.id})),
+  ...visibleLessons.map((item:any)=>({id:"lesson-"+item.id,date:item.release_at,title:item.title,description:item.description,courseTitle:course.title,kind:"lesson" as const,status:done.has(item.id)?"green" as const:"red" as const,href:"/learn/"+item.id})),
   ...(quizzes||[]).map((item:any)=>{const attempt=attempts.get(item.id);return{id:"quiz-"+item.id,date:item.available_from,title:item.title,description:item.description,courseTitle:course.title,kind:"quiz" as const,status:!attempt?"yellow" as const:attempt.passed?"green" as const:"red" as const,href:"/courses/"+id+"#quiz"};}),
   ...(events||[]).map((item:any)=>({id:"activity-"+item.id,date:item.starts_at,title:item.title,description:item.description,courseTitle:course.title,kind:"event" as const,status:"neutral" as const,href:"/activities/"+item.id}))
  ];
