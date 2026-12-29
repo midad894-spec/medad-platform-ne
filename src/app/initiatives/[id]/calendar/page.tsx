@@ -24,13 +24,12 @@ export default async function InitiativeCalendar({params,searchParams}:{params:P
    }
   }
  }
- const scheduleRows=[...rows,...dailyRows];
  const selectedDate=q.day&&/^\d{4}-\d{2}-\d{2}$/.test(q.day)&&q.day.slice(0,7)===valid?q.day:null;
- const selectedRows=selectedDate?((map.get(selectedDate)||[]).slice()):[];
  const days=Array.from({length:42},(_,i)=>new Date(gridStart.getTime()+i*86400000+12*60*60*1000));
  const map=new Map<string,any[]>();
  for(const e of rows){const k=key(new Date(e.starts_at));map.set(k,[...(map.get(k)||[]),e]);}
  for(const e of dailyRows){map.set(e.date,[...(map.get(e.date)||[]),e]);}
+ const selectedRows=selectedDate?((map.get(selectedDate)||[]).slice()):[];
  const prev=new Date(Date.UTC(y,m-2,1)),next=new Date(Date.UTC(y,m,1));const label=new Intl.DateTimeFormat("ar-QA",{month:"long",year:"numeric",timeZone:"UTC"}).format(month);const weekdays=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
  return <main className="courses-shell min-h-screen"><header className="student-topbar"><div className="container flex h-[76px] items-center justify-between"><Link href="/" className="brand-lockup"><span className="brand-mark">م</span><span><b>مِداد</b><small>تقويم المبادرات</small></span></Link><Link href="/initiatives" className="student-admin-link">المبادرات <ArrowLeft size={15}/></Link></div></header>
  <section className="courses-hero"><div className="container"><span className="section-eyebrow">جدول خاص بالمبادرة</span><h1>{initiative.title}</h1><p>{initiative.description||"المواعيد والمهام المجدولة لهذه المبادرة."}</p><Link href={"/initiatives/"+id} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#e8c77f]">صفحة المبادرة <ArrowLeft size={15}/></Link></div></section>
