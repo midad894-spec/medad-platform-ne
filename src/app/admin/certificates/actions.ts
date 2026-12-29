@@ -29,6 +29,8 @@ export async function saveGlobalCertificateSchedule(form:FormData){
  if(raw&&Number.isNaN(new Date(release_at as string).getTime()))throw new Error("موعد الإصدار العام غير صالح.");
  const {error}=await db.from("certificate_release_settings").upsert({id:true,release_at,updated_at:new Date().toISOString()},{onConflict:"id"});
  if(error)throw new Error("تعذّر حفظ موعد الإصدار العام: "+error.message);
+ const {error:certificateError}=await db.from("certificates").update({available_at:release_at}).is("revoked_at",null);
+ if(certificateError)throw new Error("حُفظ الموعد العام لكن تعذّر تحديث الشهادات الموجودة: "+certificateError.message);
  const {error:templateError}=await db.from("certificate_templates").update({available_at:release_at}).not("id","is",null);
  if(templateError)throw new Error("حُفظ الموعد العام لكن تعذّر تحديث مواعيد القوالب: "+templateError.message);
  revalidatePath("/admin/certificates");revalidatePath("/dashboard");
