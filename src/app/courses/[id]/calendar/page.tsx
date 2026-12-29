@@ -19,7 +19,7 @@ export default async function CourseCalendar({params,searchParams}:{params:Promi
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
  const [{data:course},{data:enrollment}]=await Promise.all([
   db.from("courses").select("id,title,starts_at,ends_at").eq("id",id).maybeSingle(),
-  db.from("enrollments").select("id,status").eq("course_id",id).or(`user_id.eq.${user.id},student_id.eq.${user.id}`).in("status",["active","completed"]).maybeSingle()
+  db.from("enrollments").select("id,status").eq("course_id",id).or(`user_id.eq.${user.id},student_id.eq.${user.id}`).in("status",["active","completed"]).limit(1).maybeSingle()
  ]);
  if(!course)notFound();
  if(!enrollment)redirect("/courses/"+id);
