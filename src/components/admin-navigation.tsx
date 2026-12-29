@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck,MessageCircle,Settings2,PanelsTopLeft,CalendarHeart,Activity,ChevronDown} from "lucide-react";
+import {Award,BookOpen,GraduationCap,LayoutDashboard,Users,CalendarDays,Megaphone,ClipboardList,HelpCircle,Bell,FileSpreadsheet,ShieldCheck,ClipboardCheck,MessageCircle,Settings2,PanelsTopLeft,CalendarHeart,Activity} from "lucide-react";
 
-type Item={href:string;label:string;permission?:string;icon:any};
+type Item={href:string;label:string;permission?:string;adminOnly?:boolean;icon:any};
 type Group={label:string;items:Item[]};
 export default function AdminNavigation({isAdmin,permissions}:{isAdmin:boolean;permissions:string[]}){
  const pathname=usePathname();
