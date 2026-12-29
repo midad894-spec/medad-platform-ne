@@ -24,6 +24,13 @@ export default async function CertificatesAdmin(){
     <button type="submit">حفظ موعد الإصدار العام</button>
    </form>
   </section>
+  <section id="certificate-preview" className="admin-panel mt-4">
+   <div className="admin-panel-heading"><div><span className="section-eyebrow">مراجعة اختيارية</span><h2>معاينة شهادات الدورات</h2><p className="admin-panel-desc">اختر دورة أو أكثر لمراجعة شكل الشهادة وموضع الاسم وبيانات الدورة قبل موعد الإصدار. المعاينة لا تصدر شهادة ولا تغيّر بيانات الطلاب.</p></div></div>
+   <form action="/admin/certificates/preview" method="get" className="admin-course-form">
+    <label>الدورات المراد معاينتها<select name="course_id" multiple size={Math.min(Math.max(courses?.length||1,3),8)} className="min-h-28">{courses?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select><small className="text-xs text-stone-500">يمكن تحديد أكثر من دورة بالضغط المطوّل على الهاتف أو باستخدام Ctrl على الحاسوب.</small></label>
+    <button type="submit">فتح المعاينة</button>
+   </form>
+  </section>
   <section id="manual-certificates" className="admin-panel">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">إصدار مباشر</span><h2>إصدار شهادة يدوية</h2></div><span className="admin-panel-icon"><Award size={20}/></span></div>
    <form action={issueManual} className="admin-course-form">
