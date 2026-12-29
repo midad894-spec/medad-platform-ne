@@ -1472,3 +1472,106 @@ body{
  .initiative-tile .initiative-dates>span{padding:8px}
  .course-carousel-actions{gap:7px}
 }
+
+
+
+/* Medad visual identity — unified evergreen, ivory and muted-gold system */
+:root{
+  color-scheme:light;
+  --green:#123D2C;--green-2:#174B36;--green-3:#32634A;
+  --gold:#C5A45D;--gold-soft:#E8C77F;
+  --cream:#F3F0E6;--paper:#FBFAF6;--ink:#24372D;--muted:#718075;
+  --line:#E5E0D3;--surface:#FFFEFA;
+  --shadow-soft:0 12px 36px rgba(28,55,39,.07);
+  --shadow-card:0 18px 46px rgba(28,55,39,.10);
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--cream);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.brand-lockup b{font-family:"Amiri","IBM Plex Sans Arabic",serif;letter-spacing:0}
+::selection{background:#E8C77F66;color:var(--green)}
+a,button,input,textarea,select{transition:color .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #C5A45D88;outline-offset:3px}
+.container{width:min(1180px,calc(100% - 44px))}
+.site-header{background:rgba(251,250,246,.94);border-color:var(--line);box-shadow:0 4px 22px rgba(18,61,44,.035)}
+.brand-lockup{color:var(--green)}
+.brand-lockup b{font-size:27px}
+.brand-lockup small{font-family:"IBM Plex Sans Arabic",sans-serif;color:#9A7B3D;letter-spacing:.2px}
+.brand-mark{background:var(--green);color:var(--gold-soft);border:1px solid #E8C77F55;box-shadow:0 8px 20px #123D2C20}
+.header-login{border-color:#C9D7CC;color:var(--green);background:#fffefa}
+.header-login:hover{background:#EDF2EA;border-color:#AFC4B3}
+.header-register{background:var(--green);color:#fff}
+.header-register:hover{background:var(--green-3)}
+.medad-hero{background:radial-gradient(ellipse at 82% 12%,#32634A 0%,transparent 38%),linear-gradient(125deg,#123D2C 0%,#174B36 58%,#285B42 100%)}
+.medad-hero:before{opacity:.13;background-image:linear-gradient(30deg,transparent 48%,#E8C77F 49%,transparent 50%),linear-gradient(150deg,transparent 48%,#E8C77F 49%,transparent 50%)}
+.hero-kicker{color:var(--gold-soft);border-color:#E8C77F66;background:#FFFFFF0D}
+.medad-hero h1{font-family:"Amiri",serif;font-weight:700;line-height:1.35;letter-spacing:0}
+.medad-hero h1 span{color:var(--gold-soft)}
+.hero-primary{background:var(--gold-soft);color:var(--green)}
+.hero-primary:hover{background:#F0D99E}
+.hero-secondary{border-color:#FFFFFF66}
+.hero-bottom-line{background:linear-gradient(90deg,transparent,var(--gold-soft),transparent)}
+.hero-showcase{border-color:#E8C77F88;box-shadow:0 30px 75px #061B1255}
+.section-eyebrow{color:#98763A;letter-spacing:.3px}
+.intro-section h2,.journey-section h2,.section-heading-row h2{color:var(--green);font-family:"Amiri",serif}
+.intro-section>p,.section-heading-row>p{color:#68796D}
+.features-section{background:#EEEBDD;border-color:var(--line)}
+.feature-card{background:var(--surface);border-color:var(--line);box-shadow:0 4px 16px #123D2C08}
+.feature-card:hover{box-shadow:var(--shadow-card)}
+.feature-icon,.showcase-icon{background:#E8EFE7;color:var(--green-2)}
+.feature-card h3,.journey-step h3{color:var(--green)}
+.feature-number,.journey-step>span{color:#9A7B3D}
+.journey-step{border-color:#C5A45D}
+.final-cta{background:linear-gradient(120deg,#123D2C,#24583D);box-shadow:var(--shadow-card)}
+.cta-button{background:var(--gold-soft);color:var(--green)}
+.site-footer{background:#F8F6EF;border-color:var(--line)}
+.site-footer a:hover{color:var(--green-3)}
+/* Consistent cards, fields and controls across student and admin screens */
+.glass,.admin-sidebar,.admin-panel,.admin-stat-card,.admin-course-row,.admin-shortcut,
+.student-card,.course-card,.initiative-card,.dashboard-card,.learning-card{
+  border-color:var(--line);box-shadow:var(--shadow-soft)
+}
+.glass{background:rgba(255,254,250,.97);border:1px solid var(--line);box-shadow:0 24px 70px rgba(18,61,44,.11);backdrop-filter:blur(14px)}
+.admin-topbar{background:var(--surface);border-color:var(--line)}
+.admin-sidebar,.admin-panel,.admin-stat-card{background:var(--surface);border-color:var(--line);border-radius:18px}
+.admin-nav-link{border-radius:12px}
+.admin-nav-link:hover,.admin-nav-link.active{background:#EAF0E8;color:var(--green)}
+.admin-nav-link.active span{background:var(--gold)}
+.admin-sidebar-note{background:#F3F0E6}
+.admin-page-heading h1,.admin-panel-heading h2{color:var(--green);font-family:"Amiri",serif}
+.admin-stat-icon,.admin-shortcut>span{background:#E8EFE7;color:var(--green-2)}
+.admin-stat-card b{color:var(--green)}
+.admin-course-form input:not([type=checkbox]),.admin-course-form textarea,
+input,textarea,select{accent-color:var(--green-2)}
+.admin-course-form input:not([type=checkbox]):focus,.admin-course-form textarea:focus,
+input:focus,textarea:focus,select:focus{border-color:#8AA894;box-shadow:0 0 0 3px #174B3612;outline:none}
+.admin-course-form button{background:var(--green)}
+.admin-course-form button:hover{background:var(--green-3)}
+.mobile-quick-nav{background:#FBFAF6;border-bottom:1px solid var(--line)}
+/* Authentication pages share the same visual language */
+.auth-page{background:radial-gradient(ellipse at 15% 10%,#E8C77F33,transparent 32%),linear-gradient(145deg,#F3F0E6,#E9EBDD)}
+.auth-panel{position:relative;border:1px solid #E4DDCB;border-radius:28px;background:rgba(255,254,250,.96);box-shadow:0 28px 80px rgba(18,61,44,.12);padding:clamp(25px,5vw,42px)}
+.auth-panel:before{content:"";position:absolute;inset:0 28px auto;height:3px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.auth-panel h1{font-family:"Amiri",serif;color:var(--green);font-size:2rem}
+.auth-panel input{min-height:48px;border:1px solid var(--line);border-radius:13px;background:#fffefa;padding:12px 14px;color:var(--ink)}
+.auth-panel input:focus{border-color:#86A18D;box-shadow:0 0 0 4px #174B3610;outline:none}
+.auth-submit{min-height:49px;border-radius:13px;background:var(--green);color:white;font-weight:700}
+.auth-submit:hover{background:var(--green-3);transform:translateY(-1px)}
+.auth-brand{display:inline-flex;align-items:center;gap:12px;color:var(--green)}
+.auth-brand-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--green);color:var(--gold-soft)}
+@media(max-width:800px){
+ .container{width:calc(100% - 36px)}
+ .admin-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ .admin-sidebar{position:relative;top:auto;min-height:0}
+ .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-content-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+ .container{width:calc(100% - 28px)}
+ .brand-lockup b{font-size:24px}
+ .medad-hero h1{font-size:clamp(35px,10vw,44px)}
+ .auth-panel{border-radius:22px;padding:25px 20px}
+ .admin-page-heading{align-items:flex-start;flex-direction:column}
+ .admin-stat-card{padding:13px 11px}
+ .admin-stat-card b{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
