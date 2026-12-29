@@ -26,7 +26,7 @@ export default async function CourseCalendar({params,searchParams}:{params:Promi
  const [{data:lessons},{data:quizzes},{data:events}]=await Promise.all([
   db.from("lessons").select("id,title,description,release_at,course_id").eq("course_id",id).not("release_at","is",null).gte("release_at",monthStart.toISOString()).lt("release_at",monthEnd.toISOString()).order("release_at"),
   db.from("quizzes").select("id,title,description,available_from,course_id").eq("course_id",id).eq("published",true).not("available_from","is",null).gte("available_from",monthStart.toISOString()).lt("available_from",monthEnd.toISOString()).order("available_from"),
-  db.from("events").select("id,title,description,starts_at,initiative_id").eq("course_id",id).gte("starts_at",monthStart.toISOString()).lt("starts_at",monthEnd.toISOString()).in("visibility",["public","members"]).order("starts_at")
+  db.from("activities").select("id,title,description,starts_at").eq("course_id",id).eq("is_published",true).eq("is_visible",true).not("starts_at","is",null).gte("starts_at",monthStart.toISOString()).lt("starts_at",monthEnd.toISOString()).order("starts_at")
  ]);
  const lessonIds=(lessons||[]).map((item:any)=>item.id),quizIds=(quizzes||[]).map((item:any)=>item.id);
  const [{data:doneRows},{data:attemptRows}]=await Promise.all([
@@ -38,7 +38,7 @@ export default async function CourseCalendar({params,searchParams}:{params:Promi
  const items:LearningCalendarItem[]=[
   ...(lessons||[]).map((item:any)=>({id:"lesson-"+item.id,date:item.release_at,title:item.title,description:item.description,courseTitle:course.title,kind:"lesson" as const,status:done.has(item.id)?"green" as const:"red" as const,href:"/learn/"+item.id})),
   ...(quizzes||[]).map((item:any)=>{const attempt=attempts.get(item.id);return{id:"quiz-"+item.id,date:item.available_from,title:item.title,description:item.description,courseTitle:course.title,kind:"quiz" as const,status:!attempt?"yellow" as const:attempt.passed?"green" as const:"red" as const,href:"/courses/"+id+"#quiz"};}),
-  ...(events||[]).map((item:any)=>({id:"event-"+item.id,date:item.starts_at,title:item.title,description:item.description,courseTitle:course.title,kind:"event" as const,status:"neutral" as const,href:"/courses/"+id}))
+  ...(events||[]).map((item:any)=>({id:"activity-"+item.id,date:item.starts_at,title:item.title,description:item.description,courseTitle:course.title,kind:"event" as const,status:"neutral" as const,href:"/activities/"+item.id}))
  ];
  if(course.starts_at&&course.starts_at>=monthStart.toISOString()&&course.starts_at<monthEnd.toISOString())items.push({id:"course-start-"+id,date:course.starts_at,title:"بداية الدورة",courseTitle:course.title,kind:"course",status:"neutral"});
  if(course.ends_at&&course.ends_at>=monthStart.toISOString()&&course.ends_at<monthEnd.toISOString())items.push({id:"course-end-"+id,date:course.ends_at,title:"ختام الدورة",courseTitle:course.title,kind:"course",status:"neutral"});
