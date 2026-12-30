@@ -2048,3 +2048,143 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:560px){
   .courses-shell .courses-hero{padding-block:42px}
 }
+
+/* Medad visual identity reset — restore the intended calm editorial system */
+:root{
+  color-scheme:light;
+  --green:#123D2C;
+  --green-2:#1D563D;
+  --green-3:#52745D;
+  --gold:#D6B56D;
+  --cream:#F3F0E6;
+  --ink:#24372D;
+  --muted:#788477;
+  --surface:#FBFAF5;
+  --surface-raised:#FFFDF8;
+  --line:#E5E0D3;
+}
+html,body{background:var(--cream);color:var(--ink)}
+body{font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
+h1,h2,h3,.brand-lockup b{font-family:"Amiri","IBM Plex Sans Arabic",serif}
+.site-header,.student-topbar,.admin-topbar{
+  background:rgba(251,250,245,.96);
+  border-color:var(--line);
+  box-shadow:0 5px 22px rgba(18,61,44,.045);
+  backdrop-filter:blur(16px)
+}
+.brand-lockup{color:var(--green)}
+.brand-mark{background:var(--green);color:var(--gold);border-radius:50%;box-shadow:0 7px 20px rgba(18,61,44,.16)}
+.brand-lockup small{color:#A58A50}
+.header-register,.admin-course-form button{background:var(--green);color:#fff}
+.header-register:hover,.admin-course-form button:hover{background:var(--green-2)}
+.medad-hero,.final-cta{background:radial-gradient(ellipse at 82% 12%,rgba(214,181,109,.22),transparent 37%),linear-gradient(125deg,#102F23 0%,#174B36 58%,#285B42 100%)}
+.medad-hero:before{opacity:.09}
+.hero-kicker{color:#E8D7AC;border-color:rgba(214,181,109,.4)}
+.medad-hero h1 span,.hero-trust svg{color:var(--gold)}
+.hero-primary,.cta-button{background:var(--gold);color:#183B2B}
+.hero-primary:hover{background:#E6CB8D}
+.hero-bottom-line{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.section-eyebrow{color:#9A793E}
+.intro-section h2,.journey-section h2,.section-heading-row h2{color:var(--green)}
+.features-section{background:#EEEBDD;border-color:#E2DCCB}
+.feature-card{border:1px solid #E9E3D5;border-radius:26px 26px 26px 8px;background:#FFFEFA;box-shadow:0 8px 25px rgba(18,61,44,.035)}
+.feature-card:hover{box-shadow:0 18px 38px rgba(18,61,44,.09)}
+.feature-icon,.showcase-icon{background:#E9EEE5;color:var(--green-2);border-radius:50%}
+.feature-card h3,.journey-step h3{color:var(--green)}
+.journey-step{border-color:#D6B56D}
+.admin-sidebar,.admin-panel,.admin-stat-card,.admin-date-chip,.student-panel,.student-overview{
+  background:var(--surface-raised);
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  box-shadow:none
+}
+.admin-sidebar{border-inline-start:3px solid #D6B56D}
+.admin-nav-link{border-radius:999px;color:#647568}
+.admin-nav-link:hover,.admin-nav-link.active{background:#E9EEE5;color:var(--green)}
+.admin-nav-link.active span{background:var(--gold)}
+.admin-stat-card{border-inline-start:1px solid var(--line)}
+.admin-stat-icon,.admin-shortcut>span,.admin-course-symbol{background:#E9EEE5;color:var(--green-2);border-radius:50%}
+.admin-stat-card b,.admin-panel-heading h2{color:var(--green)}
+.admin-panel{padding:24px 0}
+.admin-course-form input:not([type=checkbox]),.admin-course-form textarea{border-color:var(--line);border-radius:14px;background:#fffefa}
+.admin-course-form input:focus,.admin-course-form textarea:focus{outline:2px solid rgba(214,181,109,.35);border-color:#B99A5C}
+.admin-status.published{background:#E7EFE5;color:#315E42}
+.admin-status.draft{background:#F4EEDC;color:#8A713F}
+.student-shell,.courses-shell{background:var(--cream);color:var(--ink)}
+.student-content{max-width:1180px;padding-block:34px 76px}
+.student-welcome{
+  min-height:250px;padding:42px 46px;position:relative;overflow:hidden;
+  border:0;border-radius:34px 34px 34px 9px;
+  background:radial-gradient(ellipse at 82% 8%,rgba(214,181,109,.22),transparent 34%),linear-gradient(118deg,#103525 0%,#174B36 57%,#285B42 100%);
+  box-shadow:0 22px 52px rgba(18,61,44,.13)
+}
+.student-welcome:after{content:"";position:absolute;inset:16px;border:1px solid rgba(214,181,109,.16);border-radius:26px 26px 26px 7px;pointer-events:none}
+.student-welcome h1{font-family:"Amiri",serif;font-size:clamp(30px,3vw,40px)}
+.student-welcome .section-eyebrow{color:#E8D7AC}
+.student-welcome p{color:rgba(255,255,255,.78)}
+.student-welcome-emblem{color:#E5CD93}
+.student-welcome-emblem>span{width:76px;height:76px;display:grid;place-items:center;border:1px solid rgba(214,181,109,.5);border-radius:50%;background:rgba(255,255,255,.045)}
+.student-stats{gap:0;background:var(--surface-raised);border-block:1px solid var(--line)}
+.student-stats article{background:transparent;border:0;border-radius:0;padding:21px 18px}
+.student-stats article+article{border-right:1px solid var(--line)}
+.student-stats article>span{background:#E9EEE5;color:var(--green);border-radius:50%}
+.student-stats b{color:var(--green)}
+.student-overview{margin-top:24px;padding:20px 0 18px;background:transparent;border-bottom:1px solid var(--line)}
+.student-overview-heading h2{color:var(--green);font-family:"Amiri",serif;font-size:27px}
+.student-overview-note{border:0;border-radius:999px;background:#E9EEE5;color:#57705C}
+.student-quick-actions{gap:0;margin-top:22px;border-block:1px solid var(--line);background:rgba(255,253,248,.55)}
+.student-quick-actions>a{position:relative;display:grid;grid-template-columns:48px 1fr 18px;grid-template-rows:auto auto;column-gap:13px;align-items:center;padding:18px 16px;border:0;border-radius:0;background:transparent;box-shadow:none;transition:background .2s}
+.student-quick-actions>a+a{border-right:1px solid var(--line)}
+.student-quick-actions>a:hover{background:#E9EEE5}
+.student-quick-actions>a>span{grid-row:1/3;width:44px;height:44px;border-radius:50%;background:#E9EEE5;color:var(--green);display:grid;place-items:center}
+.student-quick-actions>a>b{font-size:13px;color:var(--green)}
+.student-quick-actions>a>small{font-size:10px;color:var(--muted);margin-top:3px}
+.student-quick-actions>a>svg{grid-column:3;grid-row:1/3;color:#A58A50}
+.student-panel{
+  margin-top:24px;padding:23px 0;
+  background:transparent;border:0;border-top:1px solid var(--line);
+  border-radius:0;box-shadow:none
+}
+.student-panel-heading h2{font-family:"Amiri",serif;color:var(--green);font-size:25px}
+.student-panel-heading .section-eyebrow{color:#9A793E}
+.student-more,.student-continue,.student-admin-link{color:var(--green-2)}
+.student-course-card{padding:20px 8px;border-color:var(--line);border-radius:0;background:transparent}
+.student-course-card:hover{background:rgba(233,238,229,.55)}
+.student-course-icon{border-radius:50%;background:#E9EEE5;color:var(--green)}
+.student-pill.active{background:#E7EFE5;color:#315E42}
+.student-pill.done{background:#F4EEDC;color:#8A713F}
+.student-pill.paused{background:#F7ECE8;color:#985F50}
+.student-progress-track{background:#E5E5D9}
+.student-progress-track span{background:linear-gradient(90deg,#174B36,#D6B56D)}
+.student-cert-mark{color:#A58A50}
+.student-certificate{border-color:var(--line)}
+.student-certificate>span{background:#F2EEDC;color:#A58A50;border-radius:50%}
+.student-empty{color:#788477}
+.student-empty b{color:var(--green)}
+.student-dashboard-sortable{gap:0}
+.student-dashboard-sortable>[data-dashboard-section="calendar"],
+.student-dashboard-sortable>[data-dashboard-section="reviews"],
+.student-dashboard-sortable>[data-dashboard-section="today_schedule"]{margin-top:22px}
+.student-dashboard-sortable>[data-dashboard-section="activities"]{border-block:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.dashboard-order-item{border:1px solid var(--line);border-radius:16px;background:var(--surface-raised)}
+.dashboard-order-number{background:#E9EEE5;color:var(--green);border-radius:50%}
+.dashboard-order-save{background:var(--green);border-radius:999px}
+@media(max-width:700px){
+ .student-content{padding-top:20px}
+ .student-welcome{min-height:0;padding:29px 22px;border-radius:26px 26px 26px 8px}
+ .student-welcome:after{inset:10px;border-radius:20px 20px 20px 6px}
+ .student-welcome-emblem{display:none}
+ .student-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .student-stats article{padding:14px 10px}
+ .student-stats article+article{border-right:0}
+ .student-stats article:nth-child(even){border-right:1px solid var(--line)}
+ .student-stats article:nth-child(n+3){border-top:1px solid var(--line)}
+ .student-quick-actions{grid-template-columns:1fr 1fr}
+ .student-quick-actions>a{padding:13px 9px;grid-template-columns:38px 1fr 14px;column-gap:8px}
+ .student-quick-actions>a>span{width:36px;height:36px}
+ .student-quick-actions>a:nth-child(odd){border-right:0}
+ .student-quick-actions>a:nth-child(even){border-right:1px solid var(--line)}
+ .student-quick-actions>a:nth-child(n+3){border-top:1px solid var(--line)}
+ .student-panel{padding:19px 0}
+}
