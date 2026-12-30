@@ -55,7 +55,7 @@ export default function NightlyCheckin({initiativeId,initialLogs,startDate,endDa
   {!withinDates&&<div role="status" className="rounded-xl border border-[#e5e0d4] bg-[#f7f5ee] p-3 text-xs font-bold text-stone-600">{startDate&&nightDate<startDate?"لم تبدأ المتابعة بعد. تبدأ في "+startDate:"انتهت مدة المتابعة اليومية لهذه المبادرة."}</div>}
   <div className="rounded-2xl border border-[#e7e1d2] bg-[#fbfaf5] p-4">
    <div className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#214631]"><MoonStar size={18}/> إقرار الليلة</div>
-   <p className="mb-3 text-xs leading-6 text-stone-600">هل أقمتَ الليل هذه الليلة؟ تُحتسب الليلة من الخامسة مساءً حتى ما قبل الخامسة مساءً من اليوم التالي، وفق توقيت جهازك المحلي.</p>
+   <p className="mb-3 text-xs leading-6 text-stone-600">هل أقمتَ الليل هذه الليلة؟ اختر إجابتك لتكتمل متابعة هذا اليوم.</p>
    <div className="grid grid-cols-2 gap-2">
     <button type="button" onClick={()=>setCompleted(true)} className={completed===true?"rounded-xl border border-[#8eae91] bg-[#e9f3e8] p-3 text-sm font-extrabold text-[#205b36]":"rounded-xl border border-[#e5e0d4] bg-white p-3 text-sm font-bold text-stone-600"}>نعم، قمتُ الليل</button>
     <button type="button" onClick={()=>{setCompleted(false);setQuantity("0");}} className={completed===false?"rounded-xl border border-[#d8b8a9] bg-[#fbefea] p-3 text-sm font-extrabold text-[#8b4938]":"rounded-xl border border-[#e5e0d4] bg-white p-3 text-sm font-bold text-stone-600"}>لم أقم الليلة</button>
