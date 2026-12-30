@@ -2,11 +2,10 @@ import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 import ReviewsMarquee from "@/components/reviews-marquee";
 import HomepageFeaturedCourses from "@/components/homepage-featured-courses";
-import HomepageFeaturedInitiatives from "@/components/homepage-featured-initiatives";
 import HomepageCalendar from "@/components/homepage-calendar";
 import FooterSocialLinks from "@/components/footer-social-links";
 import {buildProgramCalendarItems} from "@/lib/program-calendar";
-import { ArrowLeft, ArrowUpLeft, Award, BookOpen, CalendarDays, CheckCircle2, LibraryBig, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
 
 const defaultPillars = [
   { icon: BookOpen, title: "مسارات علمية مرتبة", text: "دورات وسلاسل ومقررات تُعرض في بنية واضحة، حتى يعرف الطالب من أين يبدأ وإلى أين يمضي." },
@@ -28,21 +27,19 @@ const defaultStages = [
 
 export default async function Home() {
   const db=await createClient();
-  const [{data:reviews},{data:reviewSettings},{data:homeSettings},{data:publishedCourses},{data:publishedInitiatives},{data:{user}},{data:calendarEvents},{data:calendarCourses},{data:calendarInitiatives}]=await Promise.all([db.from("user_reviews").select("id,display_name,affiliation,content").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(30),db.from("user_reviews_settings").select("section_eyebrow,section_title,section_description,helper_text,is_enabled").eq("id",true).maybeSingle(),db.from("homepage_settings").select("content").eq("id",true).maybeSingle(),db.from("courses").select("id,title,description,cover_url,category,starts_at,ends_at,featured,show_coming_soon").eq("published",true).eq("status","published").order("featured",{ascending:false}).order("created_at",{ascending:false}).limit(12),db.from("initiatives").select("id,title,cover_url,status,is_visible,start_date,end_date,registration_opens_at,registration_closes_at").in("status",["published","closed"]).eq("is_visible",true).order("created_at",{ascending:false}).limit(12),db.auth.getUser(),db.from("events").select("id,title,description,starts_at,ends_at,initiative_id,course_id,course_event_type,initiative_event_type").eq("visibility","public").or("initiative_id.not.is.null,course_id.not.is.null").order("starts_at",{ascending:true}).limit(150),db.from("courses").select("id,title,description,starts_at,ends_at,registration_closes_at,calendar_visible,published,status").eq("published",true).eq("status","published"),db.from("initiatives").select("id,title,description,status,is_visible,calendar_visible,start_date,end_date,registration_opens_at,registration_closes_at").in("status",["published","closed"]).eq("is_visible",true)]);
+  const [{data:reviews},{data:reviewSettings},{data:homeSettings},{data:publishedCourses},{data:calendarEvents},{data:calendarCourses},{data:calendarInitiatives}]=await Promise.all([db.from("user_reviews").select("id,display_name,affiliation,content").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(30),db.from("user_reviews_settings").select("section_eyebrow,section_title,section_description,helper_text,is_enabled").eq("id",true).maybeSingle(),db.from("homepage_settings").select("content").eq("id",true).maybeSingle(),db.from("courses").select("id,title,description,cover_url,category,starts_at,ends_at,featured,show_coming_soon").eq("published",true).eq("status","published").order("featured",{ascending:false}).order("created_at",{ascending:false}).limit(12),db.from("events").select("id,title,description,starts_at,ends_at,initiative_id,course_id,course_event_type,initiative_event_type").eq("visibility","public").or("initiative_id.not.is.null,course_id.not.is.null").order("starts_at",{ascending:true}).limit(150),db.from("courses").select("id,title,description,starts_at,ends_at,registration_closes_at,calendar_visible,published,status").eq("published",true).eq("status","published"),db.from("initiatives").select("id,title,description,status,is_visible,calendar_visible,start_date,end_date,registration_opens_at,registration_closes_at").in("status",["published","closed"]).eq("is_visible",true)]);
   const derivedCalendar=buildProgramCalendarItems(calendarCourses||[],calendarInitiatives||[]);
   const manualCalendar=(calendarEvents||[]).filter((e:any)=>!e.course_event_type&&!e.initiative_event_type).map((e:any)=>({id:e.id,title:e.title,description:e.description,item_type:"event",starts_at:e.starts_at,ends_at:e.ends_at,course_id:e.course_id,initiative_id:e.initiative_id}));
   const calendarItems=[...derivedCalendar,...manualCalendar].sort((a:any,b:any)=>new Date(a.starts_at).getTime()-new Date(b.starts_at).getTime());
   const home={...((homeSettings?.content||{}) as Record<string,any>)};const footerLinks=Array.isArray(home.footer_links)?home.footer_links.filter((x:any)=>x&&typeof x.label==="string"&&typeof x.url==="string"&&/^https:\/\//i.test(x.url)):[];
   const pillars=defaultPillars.map((item,index)=>({...item,...(home.pillars?.[index]||{})}));
   const stages=defaultStages.map((item,index)=>({...item,...(home.stages?.[index]||{})}));
-  const sectionOrder=(Array.isArray(home.section_order)?home.section_order:["courses","initiatives","calendar","reviews","about","features","journey","cta"]) as string[];
+  const sectionOrder=(Array.isArray(home.section_order)?home.section_order:["courses","calendar","reviews","about","features","journey","cta"]) as string[];
   const sectionPosition=(key:string)=>({order:sectionOrder.indexOf(key)<0?99:sectionOrder.indexOf(key)});
   const visibleSections=(Array.isArray(home.visible_sections)?home.visible_sections:["courses","calendar","reviews","about","features","journey","cta"]) as string[];
   const hasCourseSelection=Array.isArray(home.featured_course_ids);
   const selectedCourseIds=hasCourseSelection?home.featured_course_ids as string[]:[];
   const courses=(publishedCourses||[]).filter((course:any)=>(hasCourseSelection?selectedCourseIds.includes(course.id):true)&&(!course.starts_at||new Date(course.starts_at).getTime()<=Date.now()||course.show_coming_soon===true)).sort((a:any,b:any)=>hasCourseSelection?selectedCourseIds.indexOf(a.id)-selectedCourseIds.indexOf(b.id):Number(b.featured)-Number(a.featured)).slice(0,8);
-  const hasInitiativeSelection=Array.isArray(home.featured_initiative_ids);const selectedInitiativeIds=hasInitiativeSelection?home.featured_initiative_ids as string[]:[];
-  const initiatives=(publishedInitiatives||[]).filter((item:any)=>hasInitiativeSelection?selectedInitiativeIds.includes(item.id):true).slice(0,8);
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="site-header">
@@ -76,21 +73,19 @@ export default async function Home() {
             </div>
             <div className="hero-trust"><span><CheckCircle2 size={16}/> تجربة عربية من اليمين إلى اليسار</span><span><LockKeyhole size={16}/> حساب ومساحة خاصة بالطالب</span></div>
           </div>
-          <div className="hero-verse-card" aria-label="آية قرآنية">
-            <span className="hero-verse-corner hero-verse-corner-top" aria-hidden="true">۞</span>
-            <div className="hero-verse-label"><span/> آيَةٌ تُنِيرُ الطَّرِيقَ <span/></div>
-            <div className="hero-verse-rule" aria-hidden="true"><i/></div>
-            <p className="hero-verse-text" lang="ar">وَقُلْ رَبِّ زِدْنِي عِلْمًا</p>
-            <div className="hero-verse-reference">سُورَةُ طه · الآيَةُ ١١٤</div>
-            <div className="hero-verse-rule hero-verse-rule-bottom" aria-hidden="true"><i/></div>
-            <p className="hero-verse-note">بالعلمِ تزكو الخطى، وبصدقِ القصدِ يمتدُّ الأثر.</p>
-            <span className="hero-verse-corner hero-verse-corner-bottom" aria-hidden="true">۞</span>
+          <div className="hero-showcase" aria-label="مكونات الرحلة التعليمية">
+            <div className="showcase-top"><span className="showcase-dot"/><span className="showcase-dot"/><span className="showcase-dot"/><small>رِحْلَتُكَ فِي مِداد</small></div>
+            <div className="showcase-heading"><span>مسار التعلّم</span><b>خطوة بعد خطوة</b></div>
+            <div className="showcase-course"><span className="showcase-icon"><BookMarked size={22}/></span><div><b>الدورات والمسارات</b><small>محتوى مرتب ووحدات واضحة</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><ListChecks size={22}/></span><div><b>الدروس والاختبارات</b><small>تعلّم، طبّق، وتابع إنجازك</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><Award size={22}/></span><div><b>الشهادات والإنجازات</b><small>إصدارات موثّقة قابلة للتحقق</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-foot"><span className="showcase-seal"><GraduationCap size={22}/></span><div><b>العلمُ بناءٌ متدرّج</b><small>ومع كل خطوة يزداد الأثر</small></div></div>
           </div>
         </div>
         <div className="hero-bottom-line"/>
       </section>
 
-      <div className="homepage-sections">{visibleSections.includes("courses")&&courses.length>0&&<div style={sectionPosition("courses")}><HomepageFeaturedCourses courses={courses} intervalSeconds={Number(home.carousel_interval_seconds)||6}/></div>}{visibleSections.includes("initiatives")&&initiatives.length>0&&<div style={sectionPosition("initiatives")}><HomepageFeaturedInitiatives initiatives={initiatives} intervalSeconds={Number(home.carousel_interval_seconds)||6} authenticated={!!user}/></div>}{visibleSections.includes("calendar")&&<div style={sectionPosition("calendar")}><HomepageCalendar items={calendarItems||[]}/></div>}{visibleSections.includes("reviews")&&<div style={sectionPosition("reviews")}><ReviewsMarquee reviews={reviews||[]} settings={reviewSettings||undefined}/></div>}
+      <div className="homepage-sections">{visibleSections.includes("courses")&&courses.length>0&&<div style={sectionPosition("courses")}><HomepageFeaturedCourses courses={courses} intervalSeconds={Number(home.carousel_interval_seconds)||6}/></div>}{visibleSections.includes("calendar")&&<div style={sectionPosition("calendar")}><HomepageCalendar items={calendarItems||[]}/></div>}{visibleSections.includes("reviews")&&<div style={sectionPosition("reviews")}><ReviewsMarquee reviews={reviews||[]} settings={reviewSettings||undefined}/></div>}
 
       {visibleSections.includes("about")&&<section id="about" style={sectionPosition("about")} className="container intro-section">
         <div className="section-eyebrow">مِنْ هُنَا تَبْدَأُ الرِّحْلَة</div>
@@ -115,7 +110,21 @@ export default async function Home() {
       </section>}
       </div>
 
-      <footer className="site-footer"><div className="container flex flex-col items-center justify-between gap-4 py-8 text-center sm:flex-row sm:text-right"><Link href="/" className="brand-lockup footer-brand"><span className="brand-mark"><BookOpen size={21}/></span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link><p>مِداد © {new Date().getFullYear()} — منصةٌ للعلم والبناء والأثر</p><div className="flex flex-wrap justify-center gap-4 text-xs sm:justify-end"><Link href="/courses">الدورات</Link><Link href="/initiatives">المبادرات</Link><Link href="/calendar">التقويم</Link><Link href="/library">المكتبة</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/contact">تواصل معنا</Link><Link href="/login">تسجيل الدخول</Link><Link href="/register">إنشاء حساب</Link></div><FooterSocialLinks links={footerLinks}/></div></footer>
+      <footer className="site-footer site-footer-directory">
+        <div className="footer-top-rule" />
+        <div className="container footer-directory-grid">
+          <div className="footer-brand-column">
+            <Link href="/" className="brand-lockup footer-brand"><span className="brand-mark"><BookOpen size={23}/></span><span><b>مِداد</b><small>يَسْرِي بِنُورِ الْيَقِين</small></span></Link>
+            <p className="footer-manifesto">مساحةٌ للعلمِ والبناءِ والأثر؛ نقرّب فيها المسارات، وننظّم رحلة التعلّم، ونفتح للمعرفة طريقًا أوضح.</p>
+            <div className="footer-motto"><span>مِداد</span><i/> <span>يَسْرِي بِنُورِ الْيَقِين</span></div>
+          </div>
+          <nav className="footer-link-group" aria-label="روابط التعلّم"><h3>مسارات التعلّم</h3><Link href="/courses">الدورات العلمية</Link><Link href="/initiatives">المبادرات</Link><Link href="/challenges">التحديات</Link><Link href="/library">المكتبة والمواد</Link><Link href="/calendar">التقويم والمواعيد</Link></nav>
+          <nav className="footer-link-group" aria-label="روابط المنصة"><h3>في مِداد</h3><Link href="/announcements">الإعلانات</Link><Link href="/reviews">آراء المشاركين</Link><Link href="/verify">التحقق من الشهادات</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/contact">تواصل معنا</Link></nav>
+          <nav className="footer-link-group" aria-label="روابط الحساب"><h3>مساحتك</h3><Link href="/login">تسجيل الدخول</Link><Link href="/register">إنشاء حساب</Link><Link href="/dashboard">لوحة الطالب</Link><Link href="/certificates">الشهادات</Link></nav>
+        </div>
+        <div className="container footer-social-row"><div><h3>امتدادات مِداد</h3><p>تابع جديد البرامج والمواد عبر روابطنا.</p></div><FooterSocialLinks links={footerLinks}/></div>
+        <div className="footer-bottom"><div className="container footer-bottom-inner"><p>مِداد © {new Date().getFullYear()} — جميع الحقوق محفوظة.</p><span>للعلمِ خُطًى، وللأثرِ امتداد.</span><Link href="/">العودة إلى الأعلى ↑</Link></div></div>
+      </footer>
     </main>
   );
 }
