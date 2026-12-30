@@ -6,7 +6,7 @@ import HomepageFeaturedInitiatives from "@/components/homepage-featured-initiati
 import HomepageCalendar from "@/components/homepage-calendar";
 import FooterSocialLinks from "@/components/footer-social-links";
 import {buildProgramCalendarItems} from "@/lib/program-calendar";
-import { ArrowLeft, ArrowUpLeft, Award, BookOpen, CalendarDays, CheckCircle2, LibraryBig, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
 
 const defaultPillars = [
   { icon: BookOpen, title: "مسارات علمية مرتبة", text: "دورات وسلاسل ومقررات تُعرض في بنية واضحة، حتى يعرف الطالب من أين يبدأ وإلى أين يمضي." },
@@ -76,15 +76,13 @@ export default async function Home() {
             </div>
             <div className="hero-trust"><span><CheckCircle2 size={16}/> تجربة عربية من اليمين إلى اليسار</span><span><LockKeyhole size={16}/> حساب ومساحة خاصة بالطالب</span></div>
           </div>
-          <div className="hero-verse-card" aria-label="آية قرآنية">
-            <span className="hero-verse-corner hero-verse-corner-top" aria-hidden="true">۞</span>
-            <div className="hero-verse-label"><span/> آيَةٌ تُنِيرُ الطَّرِيقَ <span/></div>
-            <div className="hero-verse-rule" aria-hidden="true"><i/></div>
-            <p className="hero-verse-text" lang="ar">وَقُلْ رَبِّ زِدْنِي عِلْمًا</p>
-            <div className="hero-verse-reference">سُورَةُ طه · الآيَةُ ١١٤</div>
-            <div className="hero-verse-rule hero-verse-rule-bottom" aria-hidden="true"><i/></div>
-            <p className="hero-verse-note">بالعلمِ تزكو الخطى، وبصدقِ القصدِ يمتدُّ الأثر.</p>
-            <span className="hero-verse-corner hero-verse-corner-bottom" aria-hidden="true">۞</span>
+          <div className="hero-showcase" aria-label="مكونات الرحلة التعليمية">
+            <div className="showcase-top"><span className="showcase-dot"/><span className="showcase-dot"/><span className="showcase-dot"/><small>رِحْلَتُكَ فِي مِداد</small></div>
+            <div className="showcase-heading"><span>مسار التعلّم</span><b>خطوة بعد خطوة</b></div>
+            <div className="showcase-course"><span className="showcase-icon"><BookMarked size={22}/></span><div><b>الدورات والمسارات</b><small>محتوى مرتب ووحدات واضحة</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><ListChecks size={22}/></span><div><b>الدروس والاختبارات</b><small>تعلّم، طبّق، وتابع إنجازك</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-course"><span className="showcase-icon"><Award size={22}/></span><div><b>الشهادات والإنجازات</b><small>إصدارات موثّقة قابلة للتحقق</small></div><ArrowLeft size={17}/></div>
+            <div className="showcase-foot"><span className="showcase-seal"><GraduationCap size={22}/></span><div><b>العلمُ بناءٌ متدرّج</b><small>ومع كل خطوة يزداد الأثر</small></div></div>
           </div>
         </div>
         <div className="hero-bottom-line"/>
