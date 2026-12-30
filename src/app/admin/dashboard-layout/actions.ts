@@ -2,8 +2,9 @@
 
 import {revalidatePath} from "next/cache";
 import {requireStaffPermission} from "@/lib/admin-access";
+import {STUDENT_DASHBOARD_SECTIONS} from "@/lib/student-dashboard-sections";
 
-const keys=["welcome","calendar","reviews","quizzes","stats","admin_leaderboard","points","tasks_projects","announcements_initiatives","courses_certificates"];
+const keys=STUDENT_DASHBOARD_SECTIONS.map(section=>section.key);
 export async function saveStudentDashboardOrder(form:FormData){
  const {db}=await requireStaffPermission("manage_dashboard_layout");
  const values=keys.map(key=>Number(form.get(key)));
