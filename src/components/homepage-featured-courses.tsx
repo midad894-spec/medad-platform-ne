@@ -7,7 +7,8 @@ export default function HomepageFeaturedCourses({courses,intervalSeconds=6}:{cou
  const [active,setActive]=useState(0);const [paused,setPaused]=useState(false);
  useEffect(()=>{if(courses.length<2||paused)return;const timer=window.setInterval(()=>setActive(v=>(v+1)%courses.length),Math.max(3,intervalSeconds)*1000);return()=>window.clearInterval(timer)},[courses.length,intervalSeconds,paused]);
  if(!courses.length)return null;
- const course=courses[active];\n const comingSoon=!!course.show_coming_soon;
+ const course=courses[active];
+ const comingSoon=!!course.show_coming_soon;
  const dateLabel=course.starts_at?new Intl.DateTimeFormat("ar-QA",{dateStyle:"long",timeZone:"Asia/Qatar"}).format(new Date(course.starts_at)):null;
  return <section id="homepage-courses" className="homepage-featured-section">
   <div className="container">
