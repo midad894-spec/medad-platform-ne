@@ -7,13 +7,13 @@ export default function HomepageFeaturedCourses({courses,intervalSeconds=6}:{cou
  const [active,setActive]=useState(0);const [paused,setPaused]=useState(false);
  useEffect(()=>{if(courses.length<2||paused)return;const timer=window.setInterval(()=>setActive(v=>(v+1)%courses.length),Math.max(3,intervalSeconds)*1000);return()=>window.clearInterval(timer)},[courses.length,intervalSeconds,paused]);
  if(!courses.length)return null;
- const course=courses[active];
+ const course=courses[active];\n const comingSoon=!!course.show_coming_soon;
  const dateLabel=course.starts_at?new Intl.DateTimeFormat("ar-QA",{dateStyle:"long",timeZone:"Asia/Qatar"}).format(new Date(course.starts_at)):null;
  return <section id="homepage-courses" className="homepage-featured-section">
   <div className="container">
    <div className="homepage-section-heading"><div><span className="section-eyebrow">مَسَارَاتٌ تَسْتَحِقُّ الاكْتِشَاف</span><h2>دوراتٌ ومساراتٌ مختارة</h2><p>تعرّف إلى البرامج المتاحة، واختر خطوتك العلمية القادمة.</p></div><Link href="/courses">جميع الدورات <ArrowLeft size={16}/></Link></div>
    <div className="homepage-course-stage homepage-course-stage-premium" dir="rtl">
-    <div className="homepage-course-art">{course.cover_url?<img src={course.cover_url} alt={course.title}/>:<div className="homepage-course-art-placeholder"><span>مِداد</span><BookOpen size={54}/><small>يَسْرِي بِنُورِ الْيَقِين</small></div>}<span className="homepage-course-art-shade"/><b className="homepage-course-art-title">{course.title}</b><span className="homepage-course-art-mark">مِداد · يَسْرِي بِنُورِ الْيَقِين</span></div>
+    <div className="homepage-course-art">{course.cover_url?<img src={course.cover_url} alt={comingSoon?"دورة قادمة":""} className={comingSoon?"course-coming-soon-blur":""}/>:<div className="homepage-course-art-placeholder"><span>مِداد</span><BookOpen size={54}/><small>يَسْرِي بِنُورِ الْيَقِين</small></div>}<span className="homepage-course-art-shade"/><b className={`homepage-course-art-title ${comingSoon?"course-coming-soon-blur-text":""}`}>{comingSoon?"قريبًا":course.title}</b><span className="homepage-course-art-mark">مِداد · يَسْرِي بِنُورِ الْيَقِين</span></div>
     <article className="homepage-course-info">
      <span className="homepage-course-kicker">{course.starts_at&&new Date(course.starts_at).getTime()>Date.now()&&course.show_coming_soon?"قريبًا":"من مسارات مِداد العلمية"}</span>
      <h3>{course.title}</h3><p>{course.description||"مادة نافعة من مكتبة مِداد، في مسار تعليمي منظم."}</p>
