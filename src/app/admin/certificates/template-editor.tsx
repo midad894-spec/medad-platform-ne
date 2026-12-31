@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/client";
 import {saveTemplateDesign} from "./actions";
 
 type NameStyle={x:number;y:number;fontSize:number;color:string;fontFamily:string;align:"right"|"center"|"left";bold:boolean};
-const DEFAULT_NAME:NameStyle={x:50,y:52,fontSize:30,color:"#173f2d",fontFamily:"Arial",align:"center",bold:true};
+const DEFAULT_NAME:NameStyle={x:50,y:52,fontSize:30,color:"#173f2d",fontFamily:"Noto Sans Arabic",align:"center",bold:true};
 function readName(value:unknown):NameStyle{
  const raw=value as any;
  if(raw?.name)return {...DEFAULT_NAME,...raw.name};
@@ -39,7 +39,7 @@ export default function CertificateTemplateEditor({templateId,title,backgroundPa
    <div className="rounded-xl border border-[#e8e4d8] bg-white p-4">
     <h4 className="text-sm font-bold text-[#174832]">موضع اسم الطالب</h4>
     <div className="mt-3 space-y-3">
-     <label className="block text-xs text-stone-600">نوع الخط<select value={name.fontFamily} onChange={e=>update({fontFamily:e.target.value})} className="mt-1 w-full rounded-lg border border-stone-200 p-2"><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Amiri">Amiri</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Traditional Arabic">Traditional Arabic</option><option value="Cairo">Cairo</option></select></label>
+     <label className="block text-xs text-stone-600">نوع الخط<select value={name.fontFamily} onChange={e=>update({fontFamily:e.target.value})} className="mt-1 w-full rounded-lg border border-stone-200 p-2"><option value="Noto Sans Arabic">Noto Sans Arabic</option><option value="IBM Plex Sans Arabic">IBM Plex Sans Arabic</option><option value="Tajawal">Tajawal</option><option value="Cairo">Cairo</option><option value="Amiri">Amiri</option><option value="Aref Ruqaa">Aref Ruqaa</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Changa">Changa</option><option value="El Messiri">El Messiri</option><option value="Almarai">Almarai</option><option value="Tahoma">Tahoma</option><option value="Arial">Arial</option></select></label>
      <label className="block text-xs text-stone-600">حجم الاسم: {name.fontSize}px<input type="range" min="10" max="72" value={name.fontSize} onChange={e=>update({fontSize:Number(e.target.value)})} className="mt-1 w-full"/></label>
      <label className="flex items-center justify-between text-xs text-stone-600">لون الاسم<input type="color" value={name.color} onChange={e=>update({color:e.target.value})} className="h-9 w-14 rounded border p-1"/></label>
      <label className="block text-xs text-stone-600">الموضع الأفقي: {name.x}%<input type="range" min="5" max="95" value={name.x} onChange={e=>update({x:Number(e.target.value)})} className="mt-1 w-full"/></label>

@@ -14,7 +14,8 @@ export default async function CertificatePage({params}:{params:Promise<{id:strin
  const snapshot=(c.metadata as any)?.template_snapshot;if(!template&&snapshot)template=snapshot;
  const studentName=(c.profiles as any)?.full_name||"الطالب";const courseTitle=(c.courses as any)?.title||(c.initiatives as any)?.title||"برنامج تعليمي";const issueDate=new Intl.DateTimeFormat("ar-QA",{dateStyle:"long",timeZone:"Asia/Qatar"}).format(new Date(c.issued_at));
  const raw=(template?.layout as any)||{};const oldStudent=Array.isArray(raw.fields)?raw.fields.find((f:any)=>f.key==="student"):null;
- const name:NameLayout=raw.name?{...DEFAULT_NAME,...raw.name}:oldStudent?{...DEFAULT_NAME,x:Number(oldStudent.x)||50,y:Number(oldStudent.y)||52,fontSize:Number(oldStudent.fontSize)||30,color:oldStudent.color||DEFAULT_NAME.color,fontFamily:"Arial",align:oldStudent.align||"center",bold:oldStudent.bold===true}:DEFAULT_NAME;
+ const personalName=(c.metadata as any)?.personal_layout_override?.name;
+ const name:NameLayout=personalName?{...DEFAULT_NAME,...personalName}:raw.name?{...DEFAULT_NAME,...raw.name}:oldStudent?{...DEFAULT_NAME,x:Number(oldStudent.x)||50,y:Number(oldStudent.y)||52,fontSize:Number(oldStudent.fontSize)||30,color:oldStudent.color||DEFAULT_NAME.color,fontFamily:"Arial",align:oldStudent.align||"center",bold:oldStudent.bold===true}:DEFAULT_NAME;
  const fieldStyle=(key:string,fallback:any)=>{const fields=raw.fields;const item=Array.isArray(fields)?fields.find((x:any)=>x.key===key):fields?.[key];return {...fallback,...(item||{})};};
  const courseField=fieldStyle("course",{x:50,y:68,fontSize:21,color:"#173f2d",fontFamily:"Arial",align:"center",bold:true});
  const numberField=fieldStyle("number",{x:50,y:91,fontSize:11,color:"#4b5d50",fontFamily:"Arial",align:"center",bold:false});

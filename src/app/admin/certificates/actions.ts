@@ -31,13 +31,16 @@ export async function createTemplate(form:FormData){
  const {db}=await admin();
  const title=String(form.get("title")||"").trim();
  const course_id=String(form.get("course_id")||"")||null;const initiative_id=String(form.get("initiative_id")||"")||null;const availableRaw=String(form.get("available_at")||"").trim();const available_at=availableRaw?new Date(availableRaw+"+03:00").toISOString():null;
- const issue_mode=String(form.get("issue_mode")||"completion");
+ const eligibility_mode=String(form.get("eligibility_mode")||"completion");
+ const completion_percent=Number(form.get("completion_percent")??80);
+ const issue_mode="manual";
  const min_quiz_score=Number(form.get("min_quiz_score")??70);
- if(!title)throw new Error("اسم القالب مطلوب");if(course_id&&initiative_id)throw new Error("اختر دورة أو مبادرة واحدة، لا كليهما.");if(availableRaw&&(!available_at||Number.isNaN(new Date(available_at).getTime())))throw new Error("موعد إتاحة الشهادات غير صالح.");
+ if(!title)throw new Error("اسم القالب مطلوب");if(!course_id&&!initiative_id)throw new Error("اربط القالب بدورة أو مبادرة واحدة على الأقل.");if(course_id&&initiative_id)throw new Error("اختر دورة أو مبادرة واحدة، لا كليهما.");if(availableRaw&&(!available_at||Number.isNaN(new Date(available_at).getTime())))throw new Error("موعد إتاحة الشهادات غير صالح.");
  if(!["completion","quiz_score","lessons_only","manual"].includes(issue_mode))throw new Error("طريقة الاستحقاق غير صالحة");
+ if(!["completion","completion_percent","admin_approval"].includes(eligibility_mode)||!Number.isInteger(completion_percent)||completion_percent<1||completion_percent>100)throw new Error("شرط منح الشهادة أو نسبة الإتمام غير صالحين.");
  if(!Number.isInteger(min_quiz_score)||min_quiz_score<0||min_quiz_score>100)throw new Error("درجة الاختبار يجب أن تكون بين 0 و100");
- const layout={version:2,name:{x:50,y:50,fontFamily:"Arial",fontSize:30,color:"#173f2d",align:"center",bold:true}};
- const {error}=await db.from("certificate_templates").insert({title,course_id,initiative_id,available_at,issue_mode,completion_required:issue_mode==="completion"||issue_mode==="lessons_only",min_quiz_score,active:form.get("active")==="on",layout});
+ const layout={version:2,name:{x:50,y:50,fontFamily:"Noto Sans Arabic",fontSize:30,color:"#173f2d",align:"center",bold:true}};
+ const {error}=await db.from("certificate_templates").insert({title,course_id,initiative_id,available_at,issue_mode,completion_required:issue_mode==="completion"||issue_mode==="lessons_only",min_quiz_score,eligibility_mode,completion_percent,active:form.get("active")==="on",layout});
  if(error)throw new Error(error.message);
  revalidatePath("/admin/certificates");
 }
@@ -74,7 +77,7 @@ export async function saveTemplateDesign(templateId:string,layout:unknown,backgr
  const align=String(name.align||"center");
  if(!Number.isFinite(x)||x<0||x>100||!Number.isFinite(y)||y<0||y>100||!Number.isFinite(fontSize)||fontSize<10||fontSize>72)throw new Error("موضع الاسم أو حجم الخط غير صالح");
  if(!/^#[0-9a-fA-F]{6}$/.test(color))throw new Error("لون الاسم غير صالح");
- if(!["Arial","Tahoma","Amiri","Noto Naskh Arabic","Traditional Arabic","Cairo"].includes(fontFamily))throw new Error("نوع الخط غير صالح");
+ if(!["Arial","Tahoma","Amiri","Noto Naskh Arabic","Traditional Arabic","Cairo","Noto Sans Arabic","IBM Plex Sans Arabic","Tajawal","Aref Ruqaa","Changa","El Messiri","Almarai"].includes(fontFamily))throw new Error("نوع الخط غير صالح");
  if(!["right","center","left"].includes(align))throw new Error("محاذاة الاسم غير صالحة");
  if(backgroundPath&&!/^templates[/][a-zA-Z0-9_-]+[/][a-zA-Z0-9_.-]+$/.test(backgroundPath))throw new Error("مسار خلفية القالب غير صالح");
  const normalized={version:2,name:{x,y,fontSize,color,fontFamily,align,bold:name.bold===true}};
