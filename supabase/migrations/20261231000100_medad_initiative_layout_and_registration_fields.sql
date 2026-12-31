@@ -4,7 +4,7 @@
 create table if not exists public.initiative_page_settings (
   initiative_id uuid primary key references public.initiatives(id) on delete cascade,
   section_order text[] not null default array[
-    'hero','cover','welcome','certificate','calendar_links','stats',
+    'hero','cover','welcome','certificate','calendar_links','stats','join_date',
     'checkin','nightly_schedule','harvest','activity_log'
   ]::text[],
   hidden_sections text[] not null default '{}'::text[],
