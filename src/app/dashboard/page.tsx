@@ -70,7 +70,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{mo
   const cursor=new Date(from+"T12:00:00Z"),last=new Date(until+"T12:00:00Z");
   while(cursor<=last){
    const date=cursor.toISOString().slice(0,10);const log:any=initiativeLogMap.get(initiative.id+"|"+date);
-   const past=date<todayKey;const status=log?(log.completed?"green":"red"):past?"yellow":"neutral";
+   const past=date<todayKey;const status=log?(log.completed?"green":"red"):past?"red":"neutral";
    calendarItems.push({id:"initiative-daily-"+initiative.id+"-"+date,date:date+"T09:00:00+03:00",title:initiative.tracking_mode==="nightly"?"قيام الليل":initiative.tracking_title||"المقرر اليومي",description:log?(log.completed?(initiative.tracking_mode==="nightly"?(Number(log.quantity)||0)+" آية مسجلة":"تم إنجاز المطلوب"):"لم يُنجز المطلوب في هذا اليوم"):(past?"لم يُسجل إنجاز هذا اليوم":"موعد المتابعة اليومية"),courseTitle:initiative.title,kind:"event",status,href:"/initiatives/"+initiative.id});
    cursor.setUTCDate(cursor.getUTCDate()+1);
   }
