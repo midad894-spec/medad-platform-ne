@@ -1,6 +1,10 @@
 export const STUDENT_DASHBOARD_SECTIONS = [
   { key: "welcome", label: "الترحيب والتعريف" },
-  { key: "stats", label: "ملخص الإحصاءات" },
+  { key: "stats", label: "موضع مربعات الإحصاءات" },
+  { key: "stats_courses", label: "مربع دوراتي" },
+  { key: "stats_completed", label: "مربع الدورات المكتملة" },
+  { key: "stats_certificates", label: "مربع شهاداتي" },
+  { key: "stats_points", label: "مربع نقاطي" },
   { key: "initiatives", label: "المبادرات ومشاركاتي" },
   { key: "calendar", label: "التقويم العام" },
   { key: "reviews", label: "آراء المستخدمين" },
