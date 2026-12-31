@@ -81,12 +81,24 @@ begin
   ) values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-    nullif(new.raw_user_meta_data ->> 'age', '')::integer,
-    nullif(new.raw_user_meta_data ->> 'nationality', ''),
-    nullif(new.raw_user_meta_data ->> 'gender', ''),
-    nullif(new.raw_user_meta_data ->> 'residence_country', ''),
-    nullif(new.raw_user_meta_data ->> 'phone', ''),
-    coalesce(new.raw_user_meta_data -> 'custom_fields', '{}'::jsonb)
+    case
+      when coalesce(new.raw_user_meta_data ->> 'age', '') ~ '^[0-9]{1,3}
+  );
+  return new;
+end;
+$function$;
+
+       and (new.raw_user_meta_data ->> 'age')::integer between 1 and 120
+      then (new.raw_user_meta_data ->> 'age')::integer
+      else null
+    end,
+    nullif(left(new.raw_user_meta_data ->> 'nationality', 100), ''),
+    case when new.raw_user_meta_data ->> 'gender' in ('male','female')
+      then new.raw_user_meta_data ->> 'gender' else null end,
+    nullif(left(new.raw_user_meta_data ->> 'residence_country', 100), ''),
+    nullif(left(new.raw_user_meta_data ->> 'phone', 32), ''),
+    case when jsonb_typeof(new.raw_user_meta_data -> 'custom_fields') = 'object'
+      then new.raw_user_meta_data -> 'custom_fields' else '{}'::jsonb end
   );
   return new;
 end;
