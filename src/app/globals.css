@@ -1142,3 +1142,95 @@ body,.admin-shell,.student-shell,.courses-shell{background:var(--canvas);color:v
 .initiative-page-sections[data-theme="warm"] .student-panel-heading h2{color:#6d5429}
 .initiative-page-sections .student-panel{box-shadow:0 8px 24px rgba(37,55,37,.045)}
 .initiative-page-sections .student-cert-mark{background:#eee9d8;color:#8b713c}
+
+
+/* Medad signature palette — عن المضاجع */
+.initiative-page-sections[data-theme="olive"]{
+  --initiative-forest:#123d2c;
+  --initiative-deep:#0d3023;
+  --initiative-green:#24583d;
+  --initiative-sage:#e8eee4;
+  --initiative-paper:#f7f4e9;
+  --initiative-cream:#fffdf7;
+  --initiative-gold:#b99a5c;
+  --initiative-line:#d9dfd1;
+  --initiative-ink:#203b2c;
+  color:var(--initiative-ink);
+}
+.initiative-page-sections[data-theme="olive"] .student-welcome,
+.initiative-page-sections[data-theme="olive"] > section:first-child{
+  border-color:#b99a5c66;
+}
+.initiative-page-sections[data-theme="olive"] .student-welcome{
+  background:linear-gradient(122deg,#0d3023 0%,#174832 58%,#315d40 100%);
+  box-shadow:0 16px 38px rgba(18,61,44,.14);
+}
+.initiative-page-sections[data-theme="olive"] .student-welcome-icon{
+  color:#e2c98f;border-color:#d7bd7b70;background:#ffffff0d;
+}
+.initiative-page-sections[data-theme="olive"] .student-panel{
+  border:1px solid var(--initiative-line);
+  background:linear-gradient(145deg,var(--initiative-cream) 0%,var(--initiative-paper) 100%);
+  box-shadow:0 9px 26px rgba(18,61,44,.055);
+}
+.initiative-page-sections[data-theme="olive"] .student-panel-heading h2,
+.initiative-page-sections[data-theme="olive"] .student-welcome h1{color:var(--initiative-forest)}
+.initiative-page-sections[data-theme="olive"] .section-eyebrow{color:#98763b}
+.initiative-page-sections[data-theme="olive"] .student-cert-mark{
+  display:grid;place-items:center;width:42px;height:42px;border:1px solid #d8c79e;
+  border-radius:14px;background:#f2ead7;color:#98763b;
+}
+.initiative-page-sections[data-theme="olive"] .student-stats article{
+  border-color:var(--initiative-line);background:#fffdf8;box-shadow:0 6px 18px rgba(18,61,44,.035);
+}
+.initiative-page-sections[data-theme="olive"] .student-stats article>span{
+  background:#e8eee4;color:#24583d;border:1px solid #d8e2d4;
+}
+.initiative-page-sections[data-theme="olive"] .student-stats b{color:var(--initiative-forest)}
+.initiative-page-sections[data-theme="olive"] .student-more,
+.initiative-page-sections[data-theme="olive"] .student-admin-link{color:#315f42}
+.initiative-page-sections[data-theme="olive"] a.rounded-xl.border{
+  border-color:#d8e0d3!important;background:#fffdf8!important;color:#24533a!important;
+}
+.initiative-page-sections[data-theme="olive"] .hero-primary,
+.initiative-page-sections[data-theme="olive"] button.hero-primary{
+  background:linear-gradient(105deg,#b99a5c,#d7bd7b)!important;color:#173b2b!important;
+  box-shadow:0 8px 18px rgba(128,99,43,.15);
+}
+.initiative-page-sections[data-theme="olive"] input,
+.initiative-page-sections[data-theme="olive"] textarea,
+.initiative-page-sections[data-theme="olive"] select{
+  border-color:#d7dfd1!important;background:#fffefa!important;color:#203b2c!important;
+}
+.initiative-page-sections[data-theme="olive"] .calendar-detail-item,
+.initiative-page-sections[data-theme="olive"] .rounded-xl.border{
+  border-color:#dce2d6;
+}
+.initiative-page-sections[data-theme="olive"] .student-panel .text-stone-500{color:#69796b!important}
+
+/* Botanical classic: deeper Medad greens with a restrained brass accent */
+.initiative-page-sections[data-theme="classic"] .student-welcome{
+  background:linear-gradient(125deg,#102f23 0%,#174b36 62%,#3e694d 100%);
+  box-shadow:0 16px 38px rgba(18,61,44,.13);
+}
+.initiative-page-sections[data-theme="classic"] .student-panel{
+  border-color:#cbdccf;background:linear-gradient(145deg,#fff 0%,#f0f6ef 100%);
+}
+.initiative-page-sections[data-theme="classic"] .student-panel-heading h2,
+.initiative-page-sections[data-theme="classic"] .student-stats b{color:#123d2c}
+.initiative-page-sections[data-theme="classic"] .student-cert-mark{background:#e5eee4;color:#a1844a;border-radius:14px}
+.initiative-page-sections[data-theme="classic"] .student-stats article>span{background:#e5eee4;color:#24583d}
+
+/* Warm manuscript: parchment surfaces, olive text and antique gold */
+.initiative-page-sections[data-theme="warm"] .student-welcome{
+  background:linear-gradient(125deg,#283b2e 0%,#40543a 62%,#6c6848 100%);
+  box-shadow:0 16px 38px rgba(72,61,37,.12);
+}
+.initiative-page-sections[data-theme="warm"] .student-panel{
+  border-color:#e4d8bd;background:linear-gradient(145deg,#fffdf7 0%,#f6efdf 100%);
+}
+.initiative-page-sections[data-theme="warm"] .student-panel-heading h2,
+.initiative-page-sections[data-theme="warm"] .student-stats b{color:#4c5135}
+.initiative-page-sections[data-theme="warm"] .student-cert-mark{background:#f0e6cf;color:#96713b;border-radius:14px}
+.initiative-page-sections[data-theme="warm"] .student-stats article>span{background:#f1ead9;color:#846a3c}
+.initiative-page-sections[data-theme="warm"] .section-eyebrow{color:#94713b}
