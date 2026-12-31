@@ -38,7 +38,7 @@ export async function joinInitiative(form: FormData) {
   }
   if(initiative.registration_opens_at&&new Date(initiative.registration_opens_at).getTime()>now)
     throw new Error("لم يحن موعد فتح التسجيل في هذه المبادرة بعد.");
-  if(initiative.registration_closes_at&&new Date(initiative.registration_closes_at).getTime()<now)
+  if(initiative.registration_closes_at&&new Date(initiative.registration_closes_at).getTime()<=now)
     throw new Error("انتهى التسجيل في هذه المبادرة.");
 
   const {error} = await db.from("initiative_participations").insert({
