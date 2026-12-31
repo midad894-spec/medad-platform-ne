@@ -70,3 +70,5 @@ export async function deleteHarvestPeriod(initiativeId:string,periodId:string){
  if(error)throw new Error("تعذر حذف فترة الحصاد: "+error.message);
  revalidatePath("/admin/initiatives/"+initiativeId+"/tracking");
 }
+
+export async function setParticipantScoreboardVisibility(initiativeId:string,participationId:string,currentlyHidden:boolean){const {db}=await context();const {error}=await db.from("initiative_participations").update({scoreboard_hidden:!currentlyHidden}).eq("id",participationId).eq("initiative_id",initiativeId);if(error)throw new Error("تعذر تحديث ظهور المشارك في سجل النقاط: "+error.message);revalidatePath("/admin/initiatives/"+initiativeId+"/tracking");revalidatePath("/initiatives/"+initiativeId);}
