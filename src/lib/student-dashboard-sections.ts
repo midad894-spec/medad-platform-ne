@@ -9,7 +9,6 @@ export const STUDENT_DASHBOARD_SECTIONS = [
   { key: "points", label: "سجل النقاط" },
   { key: "tasks_projects", label: "المهام والمشروعات" },
   { key: "announcements", label: "الإعلانات والتنويهات" },
-  { key: "my_initiatives", label: "مبادراتي" },
   { key: "courses_certificates", label: "الدورات والشهادات" },
 ] as const;
 
