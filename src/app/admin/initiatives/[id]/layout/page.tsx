@@ -5,7 +5,7 @@ import {requireStaffPermission} from "@/lib/admin-access";
 import InitiativeLayoutEditor from "./initiative-layout-editor";
 import {saveInitiativePageLayout} from "./actions";
 const commonSections=[{"key":"cover","label":"صورة المبادرة"},{"key":"welcome","label":"عنوان المبادرة ووصفها"},{"key":"join_date","label":"تاريخ الانضمام"},{"key":"certificate","label":"الشهادة"},{"key":"calendar_links","label":"روابط التقويم"},{"key":"stats","label":"إحصاءات المشاركة"},{"key":"checkin","label":"المتابعة اليومية"},{"key":"activity_log","label":"سجل الإنجازات"},{"key":"points_board","label":"سجل نقاط المشاركين"}];
-const nightlySections=[{"key":"hero","label":"الآية الافتتاحية والواجهة"},...commonSections.filter(section=>section.key!=="points_board"),{"key":"nightly_schedule","label":"جدول القيام"},{"key":"harvest","label":"الحصاد المرحلي والعام"},{"key":"points_board","label":"سجل نقاط المشاركين"}];
+const nightlySections=[{"key":"hero","label":"الآية الافتتاحية والواجهة"},{"key":"cover","label":"صورة المبادرة"},{"key":"welcome","label":"عنوان المبادرة ووصفها"},{"key":"join_date","label":"تاريخ الانضمام"},{"key":"certificate","label":"الشهادة"},{"key":"calendar_links","label":"روابط التقويم"},{"key":"stats","label":"إحصاءات القيام والآيات"},{"key":"checkin","label":"تسجيل القيام اليومي"},{"key":"nightly_schedule","label":"جدول القيام"},{"key":"harvest","label":"الحصاد المرحلي والعام"},{"key":"activity_log","label":"سجل الإنجازات"},{"key":"points_board","label":"سجل نقاط المشاركين"}];
 export default async function InitiativePageLayout({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const {db}=await requireStaffPermission("manage_initiatives");
  const [{data:initiative},{data:settings}]=await Promise.all([
