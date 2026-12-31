@@ -33,7 +33,7 @@ export async function createTemplate(form:FormData){
  const course_id=String(form.get("course_id")||"")||null;const initiative_id=String(form.get("initiative_id")||"")||null;const availableRaw=String(form.get("available_at")||"").trim();const available_at=availableRaw?new Date(availableRaw+"+03:00").toISOString():null;
  const eligibility_mode=String(form.get("eligibility_mode")||"completion");
  const completion_percent=Number(form.get("completion_percent")??80);
- const issue_mode="manual";
+ const issue_mode:string="manual";
  const min_quiz_score=Number(form.get("min_quiz_score")??70);
  if(!title)throw new Error("اسم القالب مطلوب");if(!course_id&&!initiative_id)throw new Error("اربط القالب بدورة أو مبادرة واحدة على الأقل.");if(course_id&&initiative_id)throw new Error("اختر دورة أو مبادرة واحدة، لا كليهما.");if(availableRaw&&(!available_at||Number.isNaN(new Date(available_at).getTime())))throw new Error("موعد إتاحة الشهادات غير صالح.");
  if(!["completion","quiz_score","lessons_only","manual"].includes(issue_mode))throw new Error("طريقة الاستحقاق غير صالحة");
