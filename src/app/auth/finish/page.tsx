@@ -32,6 +32,7 @@ export default function AuthFinish(){
           if(active){setFailed(true);setMessage("تم فتح رابط المنصة، لكن تعذّر إنشاء جلسة الدخول في هذا المتصفح. افتح الرابط من نفس المتصفح الذي أنشأت منه الحساب، أو استخدم استعادة كلمة المرور.");}
           return;
         }
+        if(next==="/reset-password") sessionStorage.setItem("medad_password_recovery","1");
       }
 
       const {data,error}=await supabase.auth.getSession();
