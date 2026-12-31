@@ -29,7 +29,7 @@ export default function Register(){
  async function resend(){
   if(!email||existingAccount)return;
   setBusy(true);setMessage("");
-  const {error}=await createClient().auth.resend({type:"signup",email,options:{emailRedirectTo:`${process.env.NEXT_PUBLIC_SITE_URL||window.location.origin}/auth/callback`}});
+  const {error}=await createClient().auth.resend({type:"signup",email:email.trim().toLowerCase(),options:{emailRedirectTo:`${window.location.origin}/auth/callback`}});
   setBusy(false);
   setMessage(error?"لم تُرسل رسالة جديدة. قد يكون هناك حدّ أمان مؤقت؛ انتظر المدة الموضحة ثم حاول مرة واحدة.":"قُبل طلب الإرسال. إذا كان الحساب غير مؤكّد فقد تصلك رسالة؛ أما الحساب المؤكّد بالفعل فلن يحتاج إلى رسالة أخرى.");
  }
@@ -41,7 +41,7 @@ export default function Register(){
   for(const key of ["age","nationality","gender","residence_country","phone"]){if(activeFields.some(f=>f.key===key))metadata[key]=values[key]||"";}
   const age=metadata.age;
   if(age)metadata.age=String(Number(age));
-  const {data,error}=await createClient().auth.signUp({email,password,options:{data:metadata,emailRedirectTo:`${process.env.NEXT_PUBLIC_SITE_URL||window.location.origin}/auth/callback`}});
+  const {data,error}=await createClient().auth.signUp({email:email.trim().toLowerCase(),password,options:{data:metadata,emailRedirectTo:`${window.location.origin}/auth/callback`}});
   setBusy(false);
   if(error){setMessage(error.message.includes("rate")||error.status===429?"تم تجاوز حد إرسال الرسائل مؤقتًا. انتظر قليلًا قبل المحاولة مرة أخرى.":"تعذّر إنشاء الحساب. إذا كان البريد مستخدمًا من قبل، انتقل إلى تسجيل الدخول أو استعادة كلمة المرور.");return;}
   if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){setExistingAccount(true);setMessage("هذا البريد مسجّل بالفعل. لن نرسل رسالة تأكيد جديدة لحساب موجود؛ سجّل الدخول أو استعد كلمة المرور.");return;}
