@@ -75,6 +75,8 @@ language plpgsql
 security definer
 set search_path to ''
 as $function$
+declare
+  age_text text := coalesce(new.raw_user_meta_data ->> 'age', '');
 begin
   insert into public.profiles (
     id, full_name, age, nationality, gender, residence_country, phone, custom_fields
@@ -82,14 +84,11 @@ begin
     new.id,
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
     case
-      when coalesce(new.raw_user_meta_data ->> 'age', '') ~ '^[0-9]{1,3}
-  );
-  return new;
-end;
-$function$;
-
-       and (new.raw_user_meta_data ->> 'age')::integer between 1 and 120
-      then (new.raw_user_meta_data ->> 'age')::integer
+      when length(age_text) between 1 and 3 and age_text !~ '[^0-9]'
+      then case
+        when age_text::integer between 1 and 120 then age_text::integer
+        else null
+      end
       else null
     end,
     nullif(left(new.raw_user_meta_data ->> 'nationality', 100), ''),
