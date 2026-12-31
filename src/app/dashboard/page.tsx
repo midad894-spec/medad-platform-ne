@@ -56,8 +56,8 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{mo
  const monthFirst=`${year}-${String(monthNumber).padStart(2,"0")}-01`;
  const monthLast=`${year}-${String(monthNumber).padStart(2,"0")}-${String(new Date(Date.UTC(year,monthNumber,0)).getUTCDate()).padStart(2,"0")}`;
  const trackedIds=(participations||[]).filter((p:any)=>p.status==="active"&&p.initiatives?.tracking_enabled).map((p:any)=>p.initiatives.id);
- const {data:initiativeLogs}=trackedIds.length?await supabase.from("initiative_daily_logs").select("initiative_id,log_date,completed,quantity").eq("user_id",user.id).in("initiative_id",trackedIds).gte("log_date",monthFirst).lte("log_date",monthLast):{data:[] as any[]};
- const initiativeLogMap=new Map((initiativeLogs||[]).map((log:any)=>[log.initiative_id+"|"+log.log_date,log]));
+ const {data:initiativeCalendarLogs}=trackedIds.length?await supabase.from("initiative_daily_logs").select("initiative_id,log_date,completed,quantity").eq("user_id",user.id).in("initiative_id",trackedIds).gte("log_date",monthFirst).lte("log_date",monthLast):{data:[] as any[]};
+ const initiativeLogMap=new Map((initiativeCalendarLogs||[]).map((log:any)=>[log.initiative_id+"|"+log.log_date,log]));
  for(const participation of (participations||[]) as any[]){
   const linked=participation.initiatives;const initiative=Array.isArray(linked)?linked[0]:linked;
   if(participation.status!=="active"||!initiative?.tracking_enabled)continue;
