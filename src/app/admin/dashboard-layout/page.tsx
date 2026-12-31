@@ -12,7 +12,7 @@ export default async function StudentDashboardLayout(){
  return <AdminFrame title="ترتيب لوحة الطالب" description="تحكم في ترتيب جميع أقسام لوحة الطالب، ويظهر الترتيب الجديد لكل الطلاب.">
   <section className="admin-panel">
    <div className="admin-panel-heading"><div><span className="section-eyebrow">تخصيص مساحة الطالب</span><h2>ترتيب الأقسام</h2></div><span className="admin-status published">{sections.length} قسمًا</span></div>
-   <DashboardOrderEditor sections={sections.map(({key,label})=>({key,label}))} initialOrder={order} hiddenSections={(data?.hidden_sections as string[]|null)||[]} saveAction={saveStudentDashboardOrder}/>
+   <DashboardOrderEditor sections={sections.map(({key,label})=>({key,label}))} initialOrder={order} hiddenSections={[...((data?.hidden_sections as string[]|null)||[]),...(data?.points_visible===false?["points"]:[])]} saveAction={saveStudentDashboardOrder}/>
   </section>
  </AdminFrame>;
 }
