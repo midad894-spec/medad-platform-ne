@@ -1255,3 +1255,35 @@ body,.admin-shell,.student-shell,.courses-shell{background:var(--canvas);color:v
 .initiative-page-sections[data-theme="olive"] .student-certificate{border-color:#e8e0cf;background:#fffefa}
 .student-shell:has(.student-dashboard-sortable){background:radial-gradient(ellipse at 8% 4%,#e9e4d1 0,transparent 28%),linear-gradient(180deg,#f7f5ec 0%,#f1efe5 100%)}
 .student-shell:has(.student-dashboard-sortable) .student-panel{border-color:#e2dece;box-shadow:0 8px 24px rgba(25,57,39,.045)}
+
+
+/* Restore the previous editorial palette for the nightly initiative. */
+.initiative-page-sections[data-theme="olive"]{color:#344b3d}
+.initiative-page-sections[data-theme="olive"] .student-welcome{
+  border-color:#566d5c;
+  background:linear-gradient(118deg,#344b3d 0%,#405b48 58%,#596a50 100%);
+  box-shadow:0 18px 45px rgba(49,67,52,.12);
+}
+.initiative-page-sections[data-theme="olive"] .student-welcome h1{color:#fff8e9}
+.initiative-page-sections[data-theme="olive"] .student-welcome p{color:rgba(250,246,235,.78)}
+.initiative-page-sections[data-theme="olive"] .student-welcome .section-eyebrow{color:#e2cfa4}
+.initiative-page-sections[data-theme="olive"] .student-welcome-icon{
+  border-color:rgba(226,207,164,.55);background:rgba(255,255,255,.07);color:#e9d7ad;
+}
+.initiative-page-sections[data-theme="olive"] .student-stats article,
+.initiative-page-sections[data-theme="olive"] .student-panel{
+  border-color:#e5dfd2;background:#fffdf8;box-shadow:0 8px 24px rgba(59,66,49,.035);
+}
+.initiative-page-sections[data-theme="olive"] .student-stats article>span{background:#edf0e8;color:#657a62}
+.initiative-page-sections[data-theme="olive"] .student-stats b,
+.initiative-page-sections[data-theme="olive"] .student-panel-heading h2{color:#344b3d}
+.initiative-page-sections[data-theme="olive"] .student-certificate{border-color:#eee8dc}
+.initiative-page-sections[data-theme="olive"] .student-certificate>span{background:#f2eee4;color:#9a8150}
+.initiative-page-sections[data-theme="olive"] .student-more,
+.initiative-page-sections[data-theme="olive"] .student-admin-link{color:#657563}
+.initiative-page-sections[data-theme="olive"] .student-cert-mark{background:#eee9d8;color:#8b713c}
+.initiative-page-sections[data-theme="olive"] .hero-primary,
+.initiative-page-sections[data-theme="olive"] button.hero-primary{
+  background:linear-gradient(110deg,#405b48,#536f56);color:#fff8e9;
+  box-shadow:0 8px 20px rgba(49,67,52,.12);
+}
