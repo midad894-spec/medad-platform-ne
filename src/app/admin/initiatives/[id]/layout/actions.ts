@@ -1,7 +1,7 @@
 "use server";
 import {revalidatePath} from "next/cache";
 import {requireStaffPermission} from "@/lib/admin-access";
-const keys=["hero","cover","welcome","certificate","calendar_links","stats","join_date","checkin","nightly_schedule","harvest","activity_log"];
+const keys=["hero","cover","welcome","certificate","calendar_links","stats","join_date","checkin","nightly_schedule","harvest","activity_log","points_board"];
 export async function saveInitiativePageLayout(initiativeId:string,form:FormData){
  const {db}=await requireStaffPermission("manage_initiatives");
  const values=keys.map(key=>Number(form.get("order_"+key)));
