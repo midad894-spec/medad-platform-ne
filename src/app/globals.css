@@ -1244,3 +1244,14 @@ body,.admin-shell,.student-shell,.courses-shell{background:var(--canvas);color:v
 .course-coming-soon-teaser p{font-size:11px;line-height:1.8;color:#7e887d}
 .course-coming-soon-pill{display:inline-flex;align-items:center;border:1px solid #e8d9b6;border-radius:999px;background:#fff8e9;color:#80652f;padding:5px 12px;font-size:10px;font-weight:900}
 .course-coming-soon-card a{display:none!important}
+
+/* Refined identity for the nightly initiative and the student dashboard */
+.initiative-page-sections[data-theme="olive"]{--initiative-ink:#173d2d;--initiative-green:#24583b;--initiative-gold:#b69a58;--initiative-paper:#fffdf7}
+.initiative-page-sections[data-theme="olive"] .student-panel{border-color:#e5ddc9;background:linear-gradient(145deg,#fffefa,#f8f5eb);box-shadow:0 10px 28px rgba(31,62,43,.055)}
+.initiative-page-sections[data-theme="olive"] .student-welcome{border-color:#d8c58e;background:linear-gradient(115deg,#fffdf6 0%,#f1ead7 100%);color:#173d2d}
+.initiative-page-sections[data-theme="olive"] .student-welcome-icon,.initiative-page-sections[data-theme="olive"] .student-cert-mark{background:#eee7d4;color:#947b43}
+.initiative-page-sections[data-theme="olive"] .student-stats article{border-color:#e1d8c1;background:linear-gradient(145deg,#fffefa,#f5f0e3);box-shadow:0 5px 16px rgba(31,62,43,.045)}
+.initiative-page-sections[data-theme="olive"] .student-stats article>span{background:#e8eee4;color:#315c40}
+.initiative-page-sections[data-theme="olive"] .student-certificate{border-color:#e8e0cf;background:#fffefa}
+.student-shell:has(.student-dashboard-sortable){background:radial-gradient(ellipse at 8% 4%,#e9e4d1 0,transparent 28%),linear-gradient(180deg,#f7f5ec 0%,#f1efe5 100%)}
+.student-shell:has(.student-dashboard-sortable) .student-panel{border-color:#e2dece;box-shadow:0 8px 24px rgba(25,57,39,.045)}
