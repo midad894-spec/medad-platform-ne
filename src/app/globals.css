@@ -1131,3 +1131,14 @@ body,.admin-shell,.student-shell,.courses-shell{background:var(--canvas);color:v
 .occasion-admin-stop>div{display:flex;flex-direction:column;gap:5px}.occasion-admin-stop b{font-size:12px;color:#344d3b}.occasion-admin-stop small{font-size:10px;color:#838b80;line-height:1.8}.occasion-admin-stop button{display:flex;align-items:center;gap:7px;padding:10px 13px;border-radius:9px;background:#eeeae1;color:#6b6252;font-size:10px;font-weight:800;white-space:nowrap}.occasion-admin-stop button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:850px){.occasion-admin-grid{grid-template-columns:1fr}.occasion-admin-card{display:grid;grid-template-columns:46px 1fr;align-items:center}.occasion-admin-card form{grid-column:1/-1}}
 @media(max-width:520px){.occasion-banner{min-height:68px;padding:10px 12px;gap:10px}.occasion-ornament{font-size:19px}.occasion-copy small{font-size:8px;letter-spacing:.7px}.occasion-crescent{font-size:22px}.occasion-admin-stop{align-items:flex-start;flex-direction:column}.occasion-admin-stop form,.occasion-admin-stop button{width:100%;justify-content:center}}
+
+/* Initiative page palettes: calm, readable and consistent with Medad identity. */
+.initiative-page-sections{color:#243b2e}
+.initiative-page-sections[data-theme="olive"] .student-panel{border-color:#d9dfca;background:linear-gradient(145deg,#fffefa 0%,#f7f7ed 100%)}
+.initiative-page-sections[data-theme="olive"] .student-panel-heading h2{color:#294b34}
+.initiative-page-sections[data-theme="classic"] .student-panel{border-color:#cbdccf;background:linear-gradient(145deg,#fff 0%,#f1f6f1 100%)}
+.initiative-page-sections[data-theme="classic"] .student-panel-heading h2{color:#123d2c}
+.initiative-page-sections[data-theme="warm"] .student-panel{border-color:#e8ddc4;background:linear-gradient(145deg,#fffdf7 0%,#f8f1e3 100%)}
+.initiative-page-sections[data-theme="warm"] .student-panel-heading h2{color:#6d5429}
+.initiative-page-sections .student-panel{box-shadow:0 8px 24px rgba(37,55,37,.045)}
+.initiative-page-sections .student-cert-mark{background:#eee9d8;color:#8b713c}
