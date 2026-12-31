@@ -50,7 +50,7 @@ export default function Register(){
  }
  function renderField(field:RegistrationField){
   const common="mt-2 w-full rounded-xl border border-[#dedfd5] bg-white p-3 font-normal";
-  if(field.type==="age")return <select required={field.required} value={values[field.key]||""} onChange={e=>setField(field.key,e.target.value)} className={common}><option value="">اختر العمر</option>{Array.from({length:100},(_,i)=>i+1).map(age=><option key={age} value={age}>{age}</option>)}</select>;
+  if(field.type==="age")return <select required={field.required} value={values[field.key]||""} onChange={e=>setField(field.key,e.target.value)} className={common}><option value="">اختر العمر</option>{Array.from({length:120},(_,i)=>i+1).map(age=><option key={age} value={age}>{age}</option>)}</select>;
   if(field.type==="country")return <CountrySelect value={values[field.key]||""} onChange={v=>setField(field.key,v)} required={field.required}/>;
   if(field.type==="gender")return <select required={field.required} value={values[field.key]||""} onChange={e=>setField(field.key,e.target.value)} className={common}><option value="">اختر</option><option value="male">ذكر</option><option value="female">أنثى</option></select>;
   if(field.type==="number")return <input type="number" required={field.required} value={values[field.key]||""} onChange={e=>setField(field.key,e.target.value)} className={common}/>;
