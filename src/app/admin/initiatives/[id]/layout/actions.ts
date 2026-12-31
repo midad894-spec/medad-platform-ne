@@ -1,9 +1,12 @@
 "use server";
 import {revalidatePath} from "next/cache";
 import {requireStaffPermission} from "@/lib/admin-access";
-const keys=["hero","cover","welcome","certificate","calendar_links","stats","join_date","checkin","nightly_schedule","harvest","activity_log","points_board"];
 export async function saveInitiativePageLayout(initiativeId:string,form:FormData){
  const {db}=await requireStaffPermission("manage_initiatives");
+ const {data:initiative}=await db.from("initiatives").select("tracking_mode").eq("id",initiativeId).maybeSingle();
+ if(!initiative)throw new Error("المبادرة غير موجودة.");
+ const commonKeys=["cover","welcome","certificate","calendar_links","stats","join_date","checkin","activity_log","points_board"];
+ const keys=initiative.tracking_mode==="nightly"?["hero","cover","welcome","certificate","calendar_links","stats","join_date","checkin","nightly_schedule","harvest","activity_log","points_board"]:commonKeys;
  const values=keys.map(key=>Number(form.get("order_"+key)));
  if(values.some(v=>!Number.isInteger(v)||v<1||v>keys.length)||new Set(values).size!==keys.length)throw new Error("تحقق من ترتيب جميع الأقسام.");
  const section_order=[...keys].sort((a,b)=>values[keys.indexOf(a)]-values[keys.indexOf(b)]);

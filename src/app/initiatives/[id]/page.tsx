@@ -18,19 +18,11 @@ export default async function InitiativeDetails({params}:{params:Promise<{id:str
  const {data:initiativeCertificate}=await db.from("certificates").select("id,certificate_number,issued_at").or(`user_id.eq.${user.id},student_id.eq.${user.id}`).eq("initiative_id",id).is("revoked_at",null).order("issued_at",{ascending:false}).limit(1).maybeSingle();
  const today=dayKey(new Date());const todayLog=(logs||[]).find(x=>x.log_date===today);const trackingAvailable=(!initiative.start_date||today>=initiative.start_date)&&(!initiative.end_date||today<=initiative.end_date);const completed=(logs||[]).filter(x=>x.completed).length;const trackingMode=initiative.tracking_mode||"yes_no";const usesQuantity=trackingMode==="quantity"||trackingMode==="both";const isNightly=trackingMode==="nightly";
  const days=initiative.start_date&&initiative.end_date?daysBetween(initiative.start_date,initiative.end_date):[];
- const totalVerses=(logs||[]).filter(x=>x.completed).reduce((sum,x)=>sum+(Number(x.quantity)||0),0);const sectionKeys=["hero","cover","welcome","certificate","calendar_links","stats","join_date","checkin","nightly_schedule","harvest","activity_log","points_board"];const storedOrder=(layoutSettings?.section_order as string[]|null)||[];const sectionOrder=[...storedOrder.filter(k=>sectionKeys.includes(k)),...sectionKeys.filter(k=>!storedOrder.includes(k))];const hiddenSections=(layoutSettings?.hidden_sections as string[]|null)||[];const sectionStyle=(key:string)=>({order:sectionOrder.indexOf(key),display:hiddenSections.includes(key)?"none":"block"});const theme=layoutSettings?.theme||"olive";
- const [{data:scoreParticipants},{data:scoreLogs}]=await Promise.all([
-  db.from("initiative_participations").select("user_id").eq("initiative_id",id),
-  db.from("initiative_daily_logs").select("user_id,completed,quantity").eq("initiative_id",id)
- ]);
- const scoreUserIds=[...new Set((scoreParticipants||[]).map((row:any)=>row.user_id).filter(Boolean))];
- const {data:scoreProfiles}=scoreUserIds.length?await db.from("profiles").select("id,full_name").in("id",scoreUserIds):{data:[] as any[]};
- const scoreNames=new Map((scoreProfiles||[]).map((row:any)=>[row.id,row.full_name||"مشارك"]));
- const scoreTotals=new Map<string,number>();
- for(const log of scoreLogs||[]){const increment=isNightly?(log.completed?Number(log.quantity)||0:0):(log.completed?1:0);scoreTotals.set(log.user_id,(scoreTotals.get(log.user_id)||0)+increment);}
- const initials=(value:string)=>value.trim().split(/\s+/).filter(Boolean).map((word:string)=>Array.from(word)[0]||"").join(".");
- const pointsBoard=(scoreParticipants||[]).map((row:any)=>({user_id:row.user_id,initials:initials(scoreNames.get(row.user_id)||"مشارك"),points:scoreTotals.get(row.user_id)||0})).sort((a:any,b:any)=>b.points-a.points);
- const pointsUnit=isNightly?"آية":"نقطة";
+ const totalVerses=(logs||[]).filter(x=>x.completed).reduce((sum,x)=>sum+(Number(x.quantity)||0),0);const commonSectionKeys=["cover","welcome","certificate","calendar_links","stats","join_date","checkin","activity_log","points_board"];const sectionKeys=isNightly?["hero","cover","welcome","certificate","calendar_links","stats","join_date","checkin","nightly_schedule","harvest","activity_log","points_board"]:commonSectionKeys;const storedOrder=(layoutSettings?.section_order as string[]|null)||[];const sectionOrder=[...storedOrder.filter(k=>sectionKeys.includes(k)),...sectionKeys.filter(k=>!storedOrder.includes(k))];const hiddenSections=(layoutSettings?.hidden_sections as string[]|null)||[];const sectionStyle=(key:string)=>({order:sectionOrder.indexOf(key),display:hiddenSections.includes(key)?"none":"block"});const theme=layoutSettings?.theme||"olive";
+ const {data:pointsBoardData}=hiddenSections.includes("points_board")?{data:[] as any[]}:await db.rpc("get_initiative_scoreboard",{p_initiative_id:id});
+ const pointsBoard=(pointsBoardData||[]) as any[];
+ const quantityBased=["nightly","quantity","both"].includes(initiative.tracking_mode||"");
+ const pointsUnit=quantityBased?(isNightly?"آية":initiative.tracking_quantity_label||"وحدة"):"نقطة";
 
  return <main className="student-shell min-h-screen"><header className="student-topbar"><div className="container flex h-[76px] items-center justify-between"><Link href="/" className="brand-lockup"><span className="brand-mark">م</span><span><b>مِداد</b><small>متابعة المبادرات</small></span></Link><Link href="/dashboard" className="student-admin-link">مساحة الطالب <ArrowRight size={15}/></Link></div></header>
  <div className="container student-content"><Link href="/initiatives" className="review-back-link"><ArrowRight size={15}/> العودة إلى المبادرات</Link><div className="initiative-page-sections" data-theme={theme} style={{display:"flex",flexDirection:"column",gap:"1rem"}}>
