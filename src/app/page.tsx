@@ -8,6 +8,8 @@ import FooterSocialLinks from "@/components/footer-social-links";
 import {buildProgramCalendarItems} from "@/lib/program-calendar";
 import { ArrowLeft, ArrowUpLeft, Award, BookMarked, BookOpen, CalendarDays, CheckCircle2, Compass, GraduationCap, LibraryBig, ListChecks, LockKeyhole, Sparkles, Users, Video, MessageCircle } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 const defaultPillars = [
   { icon: BookOpen, title: "مسارات علمية مرتبة", text: "دورات وسلاسل ومقررات تُعرض في بنية واضحة، حتى يعرف الطالب من أين يبدأ وإلى أين يمضي." },
   { icon: Video, title: "محتوى في موضعه", text: "الدروس وموادها وروابطها واختباراتها ضمن صفحة الدورة، بدل تشتت الطالب بين صفحات متفرقة." },
@@ -39,12 +41,16 @@ export default async function Home() {
   const stages=defaultStages.map((item,index)=>({...item,...(home.stages?.[index]||{})}));
   const sectionOrder=(Array.isArray(home.section_order)?home.section_order:["courses","initiatives","calendar","reviews","about","features","journey","cta"]) as string[];
   const sectionPosition=(key:string)=>({order:sectionOrder.indexOf(key)<0?99:sectionOrder.indexOf(key)});
-  const visibleSections=(Array.isArray(home.visible_sections)?home.visible_sections:["courses","calendar","reviews","about","features","journey","cta"]) as string[];
+  const visibleSections=(Array.isArray(home.visible_sections)?home.visible_sections:["courses","initiatives","calendar","reviews","about","features","journey","cta"]) as string[];
   const hasCourseSelection=Array.isArray(home.featured_course_ids);
   const selectedCourseIds=hasCourseSelection?home.featured_course_ids as string[]:[];
-  const courses=(publishedCourses||[]).filter((course:any)=>(hasCourseSelection?selectedCourseIds.includes(course.id):true)&&(!course.starts_at||new Date(course.starts_at).getTime()<=Date.now()||course.show_coming_soon===true)).sort((a:any,b:any)=>hasCourseSelection?selectedCourseIds.indexOf(a.id)-selectedCourseIds.indexOf(b.id):Number(b.featured)-Number(a.featured)).slice(0,8);
+  const matchedCourseIds=(publishedCourses||[]).filter((course:any)=>selectedCourseIds.includes(course.id));
+  const useCourseSelection=hasCourseSelection&&matchedCourseIds.length>0;
+  const courses=(publishedCourses||[]).filter((course:any)=>(useCourseSelection?selectedCourseIds.includes(course.id):true)&&(!course.starts_at||new Date(course.starts_at).getTime()<=Date.now()||course.show_coming_soon===true)).sort((a:any,b:any)=>useCourseSelection?selectedCourseIds.indexOf(a.id)-selectedCourseIds.indexOf(b.id):Number(b.featured)-Number(a.featured)).slice(0,8);
   const hasInitiativeSelection=Array.isArray(home.featured_initiative_ids);const selectedInitiativeIds=hasInitiativeSelection?home.featured_initiative_ids as string[]:[];
-  const initiatives=(publishedInitiatives||[]).filter((item:any)=>hasInitiativeSelection?selectedInitiativeIds.includes(item.id):true).slice(0,8);
+  const matchedInitiativeIds=(publishedInitiatives||[]).filter((item:any)=>selectedInitiativeIds.includes(item.id));
+  const useInitiativeSelection=hasInitiativeSelection&&matchedInitiativeIds.length>0;
+  const initiatives=(publishedInitiatives||[]).filter((item:any)=>useInitiativeSelection?selectedInitiativeIds.includes(item.id):true).slice(0,8);
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="site-header">
