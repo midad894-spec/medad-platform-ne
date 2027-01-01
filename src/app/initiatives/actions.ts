@@ -11,6 +11,16 @@ export async function joinInitiative(form: FormData) {
   const {data: {user}} = await db.auth.getUser();
   if (!user) redirect("/login");
 
+  // Existing participants must always be able to resume their initiative, even after registration closes.
+  const {data: existingParticipation,error: participationLookupError} = await db
+    .from("initiative_participations")
+    .select("id,status")
+    .eq("initiative_id",id)
+    .eq("user_id",user.id)
+    .maybeSingle();
+  if(participationLookupError) throw new Error("تعذّر التحقق من مشاركتك في المبادرة.");
+  if(existingParticipation) redirect("/initiatives/"+id);
+
   // Validate eligibility on the server; never rely on the public page's button state.
   const {data: initiative,error: lookupError} = await db
     .from("initiatives")
@@ -28,7 +38,7 @@ export async function joinInitiative(form: FormData) {
   }
   if(initiative.registration_opens_at&&new Date(initiative.registration_opens_at).getTime()>now)
     throw new Error("لم يحن موعد فتح التسجيل في هذه المبادرة بعد.");
-  if(initiative.registration_closes_at&&new Date(initiative.registration_closes_at).getTime()<now)
+  if(initiative.registration_closes_at&&new Date(initiative.registration_closes_at).getTime()<=now)
     throw new Error("انتهى التسجيل في هذه المبادرة.");
 
   const {error} = await db.from("initiative_participations").insert({
